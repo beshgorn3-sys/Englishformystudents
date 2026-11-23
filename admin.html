@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة تحكم المدير - إدارة الدروس وإنجازات الطلاب</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-light: #eff6ff;
+      --secondary: #0f172a;
+      --success: #16a34a;
+      --success-light: #dcfce7;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --accent: #d97706;
+      --accent-light: #fef3c7;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #1e293b;
+      --muted: #64748b;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.65;
+    }
+
+    .hidden { display: none !important; }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #2563eb 100%);
+      color: #fff;
+      padding: 15px 22px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.16);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.18rem;
+      font-weight: 800;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      padding: 8px 15px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 700;
+      transition: background 0.18s ease;
+    }
+
+    .nav-link:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 24px auto;
+      padding: 0 16px 64px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid #e2e8f0;
+      margin-bottom: 22px;
+    }
+
+    .login-box {
+      max-width: 460px;
+      margin: 42px auto;
+      text-align: center;
+      padding: 32px 26px;
+    }
+
+    .login-badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .login-box h2 {
+      font-size: 1.52rem;
+      color: var(--secondary);
+      margin-bottom: 8px;
+    }
+
+    .login-box p {
+      color: var(--muted);
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: var(--secondary);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      border-bottom: 1.5px solid #e2e8f0;
+    }
+
+    .section-header h2,
+    .section-header h3 {
+      color: var(--secondary);
+      font-weight: 800;
+    }
+
+    .lessons-bar {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .lessons-bar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .active-lesson-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--success-light);
+      color: #166534;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .lessons-selector-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .form-group {
+      text-align: right;
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 7px;
+      font-size: 0.95rem;
+      color: var(--secondary);
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="url"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      font-size: 0.98rem;
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.13);
+    }
+
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 11px;
+      border: none;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn:active { transform: scale(0.99); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #15803d; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-sm { padding: 7px 13px; font-size: 0.85rem; border-radius: 9px; }
+    .btn-block { width: 100%; }
+
+    .speed-grid {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 15px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .extractor-toolbar {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 11px;
+      align-items: end;
+    }
+
+    .admin-pair-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+
+    .logs-filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      margin-bottom: 10px;
+    }
+
+    .logs-filter-bar input,
+    .logs-filter-bar select {
+      width: auto;
+      min-width: 185px;
+      padding: 9px 13px;
+      font-size: 0.92rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 0.94rem;
+    }
+
+    th, td {
+      border: 1px solid #e2e8f0;
+      padding: 12px 14px;
+      text-align: right;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 800;
+      color: var(--secondary);
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .ops-pill {
+      display: inline-block;
+      background: var(--success-light);
+      color: #166534;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-right: 6px;
+    }
+
+    .actions-summary {
+      font-size: 0.86rem;
+      color: #334155;
+      line-height: 1.55;
+    }
+
+    .count-badge {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      margin-right: 6px;
+    }
+
+    .status-note {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 22px;
+      border-radius: 11px;
+      font-weight: 700;
+      z-index: 9999;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25);
+    }
+
+    @media (max-width: 720px) {
+      .lessons-selector-row { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .admin-pair-row { grid-template-columns: 1fr 1fr auto; gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <span>⚙️</span>
+        <span>لوحة تحكم المدير - إدارة الدروس والمتابعة</span>
+      </div>
+      <div class="header-actions">
+        <a href="index.html" class="nav-link">صفحة الطالب (`index.html`) 🎓</a>
+        <button class="btn btn-outline btn-sm hidden" id="adminLogoutBtn" type="button" onclick="logoutAdmin()">خروج</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="adminLoginCard" class="card login-box">
+      <div class="login-badge">🔐 منطقة الإدارة</div>
+      <h2>تسجيل دخول المدير</h2>
+      <p>أدخل كلمة المرور لإدارة الدروس وتحديد الدرس النشط ومتابعة سجل إنجازات الطلاب</p>
+      <div class="form-group">
+        <label for="adminPassInput">كلمة المرور (الافتراضية: 1234)</label>
+        <input type="password" id="adminPassInput" placeholder="••••" onkeyup="if(event.key==='Enter') loginAdmin()" />
+      </div>
+      <button class="btn btn-primary btn-block" type="button" onclick="loginAdmin()">دخول لوحة التحكم 🚀</button>
+    </div>
+
+    <div id="adminDashboard" class="hidden">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">👨‍🎓 الطلاب المسجلون بالإنجازات</span>
+          <span class="stat-value" id="statStudentsCount">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">🏆 إجمالي الإنجازات المنفذة</span>
+          <span class="stat-value" id="statCompletionsCount">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">📚 دروس الصف المحدد</span>
+          <span class="stat-value" id="statLessonsCount">0</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h2>إعدادات الدروس والمحتوى الدراسي</h2>
+            <div class="status-note">اختر الدرس المراد تعديله أو عيّن الدرس النشط الذي يظهر للطالب</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <label for="adminGradeSelect" style="font-weight:800;">الصف الدراسي:</label>
+            <select id="adminGradeSelect" style="width:auto;" onchange="onAdminGradeChange()">
+              <option value="5">الصف الخامس</option>
+              <option value="6">الصف السادس</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="lessons-bar">
+          <div class="lessons-bar-top">
+            <div>
+              <strong>🗂️ دروس الصف المحدد:</strong>
+              <span class="active-lesson-pill" id="activeLessonBadge">الدرس النشط للطالب: -</span>
+            </div>
+            <button class="btn btn-primary btn-sm" type="button" onclick="createNewLesson()">➕ إضافة درس جديد</button>
+          </div>
+
+          <div class="lessons-selector-row">
+            <select id="adminLessonSelect" onchange="onAdminLessonChange()"></select>
+            <button class="btn btn-success btn-sm" type="button" onclick="setSelectedLessonAsActive()">⭐ تعيين كدرس نشط للطالب</button>
+            <button class="btn btn-outline btn-sm" type="button" onclick="duplicateCurrentLesson()">📄 نسخ الدرس</button>
+            <button class="btn btn-danger btn-sm" type="button" onclick="deleteCurrentLesson()">🗑️ حذف الدرس</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="adminLessonTitleInput">🏷️ عنوان الدرس:</label>
+          <input type="text" id="adminLessonTitleInput" placeholder="مثال: الدرس الأول - سامي والمدينة" />
+        </div>
+
+        <div class="form-group">
+          <label for="adminNoteInput">📌 ملاحظات المعلم للطالب:</label>
+          <textarea id="adminNoteInput" rows="2"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="adminTextInput">📖 النص الإنجليزي المطلوب قراءته:</label>
+          <textarea id="adminTextInput" rows="4" dir="ltr" style="text-align:left;"></textarea>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+            <button class="btn btn-outline btn-sm" type="button" onclick="previewAdminSpeech()">🔊 تجربة نطق النص</button>
+            <button class="btn btn-outline btn-sm" type="button" onclick="stopAdminSpeech()">⏹️ إيقاف الصوت</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>🐢 تحكم المدير في سرعات القراءة (تظهر كـ 3 سرعات للطالب)</label>
+          <div class="speed-grid">
+            <div>
+              <label for="speedUltraSlowInput" style="font-size:0.84rem;">أبطأ من البطيئة (مثلاً 0.48):</label>
+              <input type="number" id="speedUltraSlowInput" step="0.05" min="0.25" max="0.9" value="0.48" />
+            </div>
+            <div>
+              <label for="speedSlowInput" style="font-size:0.84rem;">بطيئة (مثلاً 0.72):</label>
+              <input type="number" id="speedSlowInput" step="0.05" min="0.4" max="1.1" value="0.72" />
+            </div>
+            <div>
+              <label for="speedNormalInput" style="font-size:0.84rem;">عادية (مثلاً 0.95):</label>
+              <input type="number" id="speedNormalInput" step="0.05" min="0.6" max="1.5" value="0.95" />
+            </div>
+            <div>
+              <label for="speedDefaultSelect" style="font-size:0.84rem;">السرعة الافتراضية للطالب:</label>
+              <select id="speedDefaultSelect">
+                <option value="ultraSlow">أبطأ من البطيئة</option>
+                <option value="slow">بطيئة</option>
+                <option value="normal">عادية</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="form-group">
+            <label for="adminScrambleCountInput">🔤 عدد كلمات نشاط (الكلمات المبعثرة) لإتمام الإنجاز:</label>
+            <input type="number" id="adminScrambleCountInput" min="1" value="5" />
+          </div>
+
+          <div class="form-group">
+            <label for="adminYoutubeInput">🎬 رابط فيديو يوتيوب (اختياري):</label>
+            <input type="url" id="adminYoutubeInput" dir="ltr" style="text-align:left;" placeholder="https://www.youtube.com/watch?v=..." />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="adminTranslationInput">🌐 ترجمة النص الكاملة باللغة العربية:</label>
+          <textarea id="adminTranslationInput" rows="3"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>🔗 كلمات الأنشطة (توصيل الكلمات + لعبة الذاكرة + الكلمات المبعثرة):</label>
+
+          <div class="extractor-toolbar">
+            <div>
+              <label for="extractPosType" style="font-size:0.85rem;">نوع الكلمات المستخرجة:</label>
+              <select id="extractPosType">
+                <option value="all">جميع الكلمات المناسبة</option>
+                <option value="noun">أسماء (Nouns)</option>
+                <option value="verb">أفعال (Verbs)</option>
+                <option value="adjective">صفات (Adjectives)</option>
+              </select>
+            </div>
+            <div>
+              <label for="extractWordCount" style="font-size:0.85rem;">عدد الكلمات المستخرجة (0 أو فارغ = الكل):</label>
+              <input type="number" id="extractWordCount" min="0" placeholder="الكل" />
+            </div>
+            <div>
+              <button class="btn btn-primary btn-block" type="button" id="extractWordsBtn" onclick="extractWordsFromPassage()">✨ استخراج من النص</button>
+            </div>
+            <div>
+              <button class="btn btn-outline btn-block" type="button" onclick="addAdminWordRow()">➕ إضافة كلمة أخرى</button>
+            </div>
+          </div>
+
+          <div class="admin-pair-row" style="font-weight:800; color:var(--muted); font-size:0.88rem;">
+            <div>الكلمة باللغة الإنجليزية</div>
+            <div>الترجمة باللغة العربية</div>
+            <div>حذف</div>
+          </div>
+          <div id="adminWordsContainer"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="adminExtraDictInput">📚 قاموس كلمات إضافية داخل النص (الصيغة: word=ترجمة في كل سطر):</label>
+          <textarea id="adminExtraDictInput" rows="3" dir="ltr" style="text-align:left;"></textarea>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+          <button class="btn btn-success" type="button" onclick="saveAdminData()">💾 حفظ التعديلات في Firebase</button>
+          <button class="btn btn-outline" type="button" onclick="resetDefaultData()">استعادة البيانات الافتراضية</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h3>📋 سجل إنجازات الطلاب <span class="count-badge" id="logsCountBadge">0</span></h3>
+            <div class="status-note" id="firebaseSyncStatus">جارٍ الاستماع لقاعدة البيانات Firebase...</div>
+          </div>
+          <button class="btn btn-danger btn-sm" type="button" onclick="clearStudentLogs()">🗑️ مسح السجل من Firebase</button>
+        </div>
+
+        <div class="logs-filter-bar">
+          <input type="text" id="logSearchName" placeholder="بحث باسم الطالب..." oninput="renderStudentLogs()" />
+          <select id="logFilterGrade" onchange="renderStudentLogs()">
+            <option value="all">جميع الصفوف</option>
+            <option value="الصف الخامس">الصف الخامس</option>
+            <option value="الصف السادس">الصف السادس</option>
+          </select>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>اسم الطالب وعدد الإنجازات</th>
+                <th>الصف</th>
+                <th>الإنجازات المنفذة</th>
+                <th>آخر إنجاز</th>
+              </tr>
+            </thead>
+            <tbody id="studentLogsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastMsg" class="toast hidden"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      remove,
+      onValue
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB3uNHVHOHoWrbXosby7tDIEvmRxhEQMks",
+      authDomain: "mystudents-5271e.firebaseapp.com",
+      databaseURL: "https://mystudents-5271e-default-rtdb.firebaseio.com",
+      projectId: "mystudents-5271e",
+      storageBucket: "mystudents-5271e.firebasestorage.app",
+      messagingSenderId: "72551101585",
+      appId: "1:72551101585:web:a4badc619ea6ddfe9ebb30"
+    };
+
+    const BUILTIN_DICT = {
+      my: "ملكي", name: "اسم", is: "يكون", sami: "سامي",
+      i: "أنا", live: "يعيش", in: "في", a: "أداة تنكير", big: "كبير",
+      city: "مدينة", with: "مع", family: "عائلة", every: "كل",
+      morning: "صباح", wake: "يستيقظ", up: "فوق", early: "مبكراً",
+      eat: "يأكل", healthy: "صحي", breakfast: "فطور", and: "و",
+      go: "يذهب", to: "إلى", school: "مدرسة", by: "بواسطة", bus: "حافلة",
+      favorite: "مفضل", subject: "مادة دراسية", english: "اللغة الإنجليزية",
+      because: "لأن", love: "يحب", reading: "قراءة", stories: "قصص",
+      nature: "الطبيعة", very: "جداً", important: "مهم", for: "لـ",
+      all: "جميع", living: "حية", things: "أشياء",
+      on: "على", earth: "كوكب الأرض", trees: "الأشجار", give: "يعطي",
+      us: "لنا", clean: "نظيف", air: "هواء", shade: "ظل",
+      during: "خلال", hot: "حار", summer: "الصيف", days: "أيام",
+      we: "نحن", must: "يجب", protect: "يحمي", our: "لنا",
+      environment: "البيئة", planting: "زراعة", more: "أكثر",
+      keeping: "الحفاظ على", parks: "الحدائق"
+    };
+
+    const NOUNS_SET = new Set([
+      "name", "city", "family", "morning", "breakfast", "school", "bus",
+      "subject", "english", "stories", "nature", "things", "earth", "trees",
+      "air", "shade", "summer", "days", "environment", "parks", "water",
+      "book", "books", "teacher", "student", "students", "home", "house",
+      "garden", "gardens", "river", "sun", "moon", "bird", "birds", "friend"
+    ]);
+
+    const VERBS_SET = new Set([
+      "live", "lives", "wake", "wakes", "eat", "eats", "go", "goes", "love",
+      "loves", "give", "gives", "protect", "protects", "plant", "planting",
+      "keep", "keeping", "read", "reading", "play", "plays", "study", "help",
+      "helps", "visit", "visits", "drink", "drinks", "walk", "walks"
+    ]);
+
+    const ADJECTIVES_SET = new Set([
+      "big", "early", "healthy", "favorite", "important", "living", "clean",
+      "hot", "small", "happy", "good", "nice", "new", "old", "tall", "short",
+      "fast", "slow", "cold", "warm", "green", "blue", "red", "kind", "smart"
+    ]);
+
+    const STOP_WORDS = new Set([
+      "a", "an", "the", "is", "are", "was", "were", "am", "be", "been",
+      "in", "on", "at", "to", "for", "of", "with", "by", "from", "and",
+      "or", "but", "because", "if", "when", "my", "your", "his", "her",
+      "its", "our", "their", "i", "you", "he", "she", "it", "we", "they",
+      "me", "him", "us", "them", "this", "that", "these", "those", "very",
+      "all", "more", "must", "can", "will", "do", "does", "did"
+    ]);
+
+    const DEFAULT_SPEEDS = {
+      ultraSlow: 0.48,
+      slow: 0.72,
+      normal: 0.95,
+      defaultPreset: "ultraSlow"
+    };
+
+    function createDefaultGradeStructure(gradeKey) {
+      const isG5 = gradeKey === "5";
+      const baseLesson = isG5 ? {
+        title: "الدرس الأول: سامي والمدينة",
+        order: 1,
+        note: "أهلاً بطلاب الصف الخامس الأبطال! استمعوا للنص جيداً، واضغطوا على أي كلمة لمعرفة لفظها وترجمتها، ثم حلوا الأنشطة.",
+        text: "My name is Sami. I live in a big city with my family. Every morning, I wake up early, eat a healthy breakfast, and go to school by bus. My favorite subject is English because I love reading stories.",
+        translation: "اسمي سامي. أعيش في مدينة كبيرة مع عائلتي. في كل صباح، أستيقظ مبكراً، وأتناول فطوراً صحياً، وأذهب إلى المدرسة بالحافلة. مادتي الدراسية المفضلة هي اللغة الإنجليزية لأنني أحب قراءة القصص.",
+        youtubeUrl: "https://www.youtube.com/watch?v=hq3yfQnllfQ",
+        extraDict: "sami=سامي\nbus=حافلة",
+        scrambledWordCount: 5,
+        speeds: { ...DEFAULT_SPEEDS },
+        words: [
+          { en: "City", ar: "مدينة" },
+          { en: "Family", ar: "عائلة" },
+          { en: "Morning", ar: "صباح" },
+          { en: "Healthy", ar: "صحي" },
+          { en: "Breakfast", ar: "فطور" },
+          { en: "School", ar: "مدرسة" },
+          { en: "Subject", ar: "مادة دراسية" },
+          { en: "Stories", ar: "قصص" }
+        ]
+      } : {
+        title: "الدرس الأول: الطبيعة والبيئة",
+        order: 1,
+        note: "أعزائي طلاب الصف السادس: ركزوا على نطق الكلمات الجديدة واستخدموا زر ترجمة النص للتحقق من فهمكم.",
+        text: "Nature is very important for all living things on Earth. Trees give us clean air and shade during hot summer days. We must protect our environment by planting more trees and keeping our parks clean.",
+        translation: "الطبيعة مهمة جداً لجميع الكائنات الحية على كوكب الأرض. تمنحنا الأشجار الهواء النظيف والظل خلال أيام الصيف الحارة. يجب علينا حماية بيئتنا من خلال زراعة المزيد من الأشجار والحفاظ على نظافة حدائقنا.",
+        youtubeUrl: "https://www.youtube.com/watch?v=WmVLcj-XbdM",
+        extraDict: "trees=الأشجار\nparks=الحدائق",
+        scrambledWordCount: 5,
+        speeds: { ...DEFAULT_SPEEDS },
+        words: [
+          { en: "Nature", ar: "الطبيعة" },
+          { en: "Important", ar: "مهم" },
+          { en: "Earth", ar: "كوكب الأرض" },
+          { en: "Clean", ar: "نظيف" },
+          { en: "Shade", ar: "ظل" },
+          { en: "Summer", ar: "الصيف" },
+          { en: "Protect", ar: "يحمي" },
+          { en: "Environment", ar: "البيئة" }
+        ]
+      };
+
+      return {
+        activeLessonId: "lesson_1",
+        lessons: {
+          lesson_1: baseLesson
+        },
+        ...baseLesson
+      };
+    }
+
+    function buildDefaultData() {
+      return {
+        "5": createDefaultGradeStructure("5"),
+        "6": createDefaultGradeStructure("6")
+      };
+    }
+
+    function normalizeGradeRecord(gradeKey, raw) {
+      const fallback = createDefaultGradeStructure(gradeKey);
+      if (!raw || typeof raw !== "object") return fallback;
+
+      let lessonsObj = {};
+      if (raw.lessons && typeof raw.lessons === "object" && Object.keys(raw.lessons).length > 0) {
+        Object.entries(raw.lessons).forEach(([lid, ldata], idx) => {
+          lessonsObj[lid] = {
+            title: (ldata && ldata.title) || `الدرس ${idx + 1}`,
+            order: typeof (ldata && ldata.order) === "number" ? ldata.order : idx + 1,
+            note: (ldata && ldata.note) || "",
+            text: (ldata && ldata.text) || "",
+            translation: (ldata && ldata.translation) || "",
+            youtubeUrl: (ldata && ldata.youtubeUrl) || "",
+            extraDict: (ldata && ldata.extraDict) || "",
+            scrambledWordCount: (ldata && ldata.scrambledWordCount) || 5,
+            speeds: { ...DEFAULT_SPEEDS, ...((ldata && ldata.speeds) || {}) },
+            words: Array.isArray(ldata && ldata.words) && ldata.words.length ? ldata.words : fallback.lessons.lesson_1.words
+          };
+        });
+      } else {
+        lessonsObj.lesson_1 = {
+          title: "الدرس الأول",
+          order: 1,
+          note: raw.note ?? fallback.lessons.lesson_1.note,
+          text: raw.text ?? fallback.lessons.lesson_1.text,
+          translation: raw.translation ?? fallback.lessons.lesson_1.translation,
+          youtubeUrl: raw.youtubeUrl ?? fallback.lessons.lesson_1.youtubeUrl,
+          extraDict: raw.extraDict ?? fallback.lessons.lesson_1.extraDict,
+          scrambledWordCount: raw.scrambledWordCount ?? 5,
+          speeds: { ...DEFAULT_SPEEDS, ...(raw.speeds || {}) },
+          words: Array.isArray(raw.words) && raw.words.length ? raw.words : fallback.lessons.lesson_1.words
+        };
+      }
+
+      const activeId = (raw.activeLessonId && lessonsObj[raw.activeLessonId])
+        ? raw.activeLessonId
+        : Object.keys(lessonsObj)[0];
+
+      const activeLesson = lessonsObj[activeId];
+
+      return {
+        activeLessonId: activeId,
+        lessons: lessonsObj,
+        note: activeLesson.note,
+        text: activeLesson.text,
+        translation: activeLesson.translation,
+        youtubeUrl: activeLesson.youtubeUrl,
+        extraDict: activeLesson.extraDict,
+        scrambledWordCount: activeLesson.scrambledWordCount,
+        speeds: { ...DEFAULT_SPEEDS, ...(activeLesson.speeds || {}) },
+        words: activeLesson.words
+      };
+    }
+
+    const LOCAL_CACHE_KEY = "edu_mystudents_5271e_cache_v3";
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    let appData = loadCachedData();
+    let latestLogs = [];
+    let selectedEditingLessonId = null;
+
+    function loadCachedData() {
+      try {
+        const raw = localStorage.getItem(LOCAL_CACHE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            "5": normalizeGradeRecord("5", parsed["5"]),
+            "6": normalizeGradeRecord("6", parsed["6"])
+          };
+        }
+      } catch (e) {}
+      return buildDefaultData();
+    }
+
+    function saveCachedData(data) {
+      try {
+        localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function setSyncStatus(text, isError = false) {
+      const el = document.getElementById("firebaseSyncStatus");
+      if (!el) return;
+      el.textContent = text;
+      el.style.color = isError ? "#b91c1c" : "#15803d";
+    }
+
+    onValue(ref(db, "grades"), (snapshot) => {
+      const val = snapshot.val();
+      if (val) {
+        appData = {
+          "5": normalizeGradeRecord("5", val["5"]),
+          "6": normalizeGradeRecord("6", val["6"])
+        };
+        saveCachedData(appData);
+        if (!document.getElementById("adminDashboard").classList.contains("hidden")) {
+          populateLessonSelector();
+          refreshLessonsStat();
+        }
+      }
+    }, (err) => {
+      console.error(err);
+      setSyncStatus("⚠️ خطأ في قراءة المحتوى من Firebase: تحقق من إنشاء Realtime Database وقواعد Rules", true);
+    });
+
+    onValue(ref(db, "student_logs"), (snapshot) => {
+      setSyncStatus("✅ متصل بقاعدة بيانات Firebase (تحديث مباشر)");
+      const val = snapshot.val();
+      if (!val) {
+        latestLogs = [];
+      } else {
+        latestLogs = Object.entries(val)
+          .map(([key, item]) => ({ id: key, ...item }))
+          .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+      }
+      renderStudentLogs();
+    }, (err) => {
+      console.error(err);
+      setSyncStatus("⚠️ تعذر قراءة سجل الطلاب من Firebase: تأكد من تفعيل Realtime Database والسماح بالقراءة والكتابة", true);
+    });
+
+    function showToast(msg) {
+      const el = document.getElementById("toastMsg");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    function getSortedLessonsList(gradeKey) {
+      const gradeObj = appData[gradeKey] || createDefaultGradeStructure(gradeKey);
+      return Object.entries(gradeObj.lessons || {})
+        .map(([id, lesson]) => ({ id, ...lesson }))
+        .sort((a, b) => (a.order || 0) - (b.order || 0));
+    }
+
+    window.refreshLessonsStat = function() {
+      const gradeKey = document.getElementById("adminGradeSelect")?.value || "5";
+      const list = getSortedLessonsList(gradeKey);
+      const el = document.getElementById("statLessonsCount");
+      if (el) el.textContent = list.length;
+
+      const gradeObj = appData[gradeKey];
+      const activeId = gradeObj?.activeLessonId;
+      const activeTitle = gradeObj?.lessons?.[activeId]?.title || "الدرس الأول";
+      const badgeEl = document.getElementById("activeLessonBadge");
+      if (badgeEl) {
+        badgeEl.textContent = `الدرس النشط للطالب: ${activeTitle}`;
+      }
+    };
+
+    window.loginAdmin = function() {
+      const pass = document.getElementById("adminPassInput").value.trim();
+      if (pass === "1234") {
+        document.getElementById("adminLoginCard").classList.add("hidden");
+        document.getElementById("adminDashboard").classList.remove("hidden");
+        document.getElementById("adminLogoutBtn").classList.remove("hidden");
+        onAdminGradeChange();
+        renderStudentLogs();
+        showToast("✅ تم الدخول إلى لوحة التحكم");
+      } else {
+        showToast("❌ كلمة المرور غير صحيحة (الافتراضية: 1234)");
+      }
+    };
+
+    window.logoutAdmin = function() {
+      stopAdminSpeech();
+      document.getElementById("adminPassInput").value = "";
+      document.getElementById("adminDashboard").classList.add("hidden");
+      document.getElementById("adminLogoutBtn").classList.add("hidden");
+      document.getElementById("adminLoginCard").classList.remove("hidden");
+    };
+
+    function populateLessonSelector(preferredId = null) {
+      const gradeKey = document.getElementById("adminGradeSelect").value;
+      const gradeObj = appData[gradeKey] || createDefaultGradeStructure(gradeKey);
+      const list = getSortedLessonsList(gradeKey);
+      const select = document.getElementById("adminLessonSelect");
+      if (!select) return;
+
+      const targetId = preferredId && gradeObj.lessons[preferredId]
+        ? preferredId
+        : (selectedEditingLessonId && gradeObj.lessons[selectedEditingLessonId]
+          ? selectedEditingLessonId
+          : gradeObj.activeLessonId);
+
+      selectedEditingLessonId = targetId;
+
+      select.innerHTML = list.map(item => {
+        const isActiveMark = item.id === gradeObj.activeLessonId ? " ★ (نشط للطالب)" : "";
+        return `<option value="${item.id}" ${item.id === targetId ? "selected" : ""}>${item.title}${isActiveMark}</option>`;
+      }).join("");
+    }
+
+    window.onAdminGradeChange = function() {
+      const gradeKey = document.getElementById("adminGradeSelect").value;
+      const gradeObj = appData[gradeKey] || createDefaultGradeStructure(gradeKey);
+      selectedEditingLessonId = gradeObj.activeLessonId;
+      populateLessonSelector(selectedEditingLessonId);
+      loadLessonIntoForm(selectedEditingLessonId);
+      refreshLessonsStat();
+    };
+
+    window.onAdminLessonChange = function() {
+      const select = document.getElementById("adminLessonSelect");
+      if (!select) return;
+      selectedEditingLessonId = select.value;
+      loadLessonIntoForm(selectedEditingLessonId);
+    };
+
+    function loadLessonIntoForm(lessonId) {
+      const gradeKey = document.getElementById("adminGradeSelect").value;
+      const gradeObj = appData[gradeKey] || createDefaultGradeStructure(gradeKey);
+      const lesson = gradeObj.lessons[lessonId] || Object.values(gradeObj.lessons)[0];
+      if (!lesson) return;
+
+      const sp = { ...DEFAULT_SPEEDS, ...(lesson.speeds || {}) };
+
+      document.getElementById("adminLessonTitleInput").value = lesson.title || "";
+      document.getElementById("adminNoteInput").value = lesson.note || "";
+      document.getElementById("adminTextInput").value = lesson.text || "";
+      document.getElementById("adminTranslationInput").value = lesson.translation || "";
+      document.getElementById("adminYoutubeInput").value = lesson.youtubeUrl || "";
+      document.getElementById("adminExtraDictInput").value = lesson.extraDict || "";
+      document.getElementById("adminScrambleCountInput").value = lesson.scrambledWordCount || 5;
+
+      document.getElementById("speedUltraSlowInput").value = sp.ultraSlow;
+      document.getElementById("speedSlowInput").value = sp.slow;
+      document.getElementById("speedNormalInput").value = sp.normal;
+      document.getElementById("speedDefaultSelect").value = sp.defaultPreset || "ultraSlow";
+
+      const wordsList = Array.isArray(lesson.words) && lesson.words.length
+        ? lesson.words
+        : createDefaultGradeStructure(gradeKey).words;
+
+      if (document.getElementById("extractWordCount")) {
+        document.getElementById("extractWordCount").value = "";
+      }
+
+      const container = document.getElementById("adminWordsContainer");
+      container.innerHTML = "";
+      wordsList.forEach(pair => {
+        addAdminWordRow(pair.en || "", pair.ar || "");
+      });
+    }
+
+    function collectFormLessonPayload(existingOrder = 1) {
+      const title = (document.getElementById("adminLessonTitleInput")?.value || "").trim() || "درس جديد";
+      const note = document.getElementById("adminNoteInput").value.trim();
+      const text = document.getElementById("adminTextInput").value.trim();
+      const translation = document.getElementById("adminTranslationInput").value.trim();
+      const youtubeUrl = document.getElementById("adminYoutubeInput").value.trim();
+      const extraDict = document.getElementById("adminExtraDictInput").value.trim();
+      const scrambledWordCount = Math.max(
+        1,
+        parseInt(document.getElementById("adminScrambleCountInput")?.value || "5", 10) || 5
+      );
+
+      const ultraSlow = Math.min(0.95, Math.max(0.25, parseFloat(document.getElementById("speedUltraSlowInput").value) || 0.48));
+      const slow = Math.min(1.2, Math.max(0.35, parseFloat(document.getElementById("speedSlowInput").value) || 0.72));
+      const normal = Math.min(1.6, Math.max(0.5, parseFloat(document.getElementById("speedNormalInput").value) || 0.95));
+      const defaultPreset = document.getElementById("speedDefaultSelect").value || "ultraSlow";
+
+      const speeds = { ultraSlow, slow, normal, defaultPreset };
+
+      const rows = document.querySelectorAll("#adminWordsContainer .admin-pair-row");
+      const words = [];
+
+      for (const row of rows) {
+        const en = (row.querySelector(".admin-en-word")?.value || "").trim();
+        const ar = (row.querySelector(".admin-ar-word")?.value || "").trim();
+        if (!en && !ar) continue;
+        if (!en || !ar) {
+          return { error: "⚠️ يرجى تعبئة الكلمة الإنجليزية وترجمتها العربية في كل صف" };
+        }
+        words.push({ en, ar });
+      }
+
+      if (words.length < 2) {
+        return { error: "⚠️ يرجى إضافة كلمتين على الأقل للأنشطة" };
+      }
+
+      return {
+        data: {
+          title,
+          order: existingOrder,
+          note,
+          text,
+          translation,
+          youtubeUrl,
+          extraDict,
+          scrambledWordCount,
+          speeds,
+          words
+        }
+      };
+    }
+
+    async function persistGradeToFirebase(gradeKey, successMsg = "✅ تم حفظ التعديلات في قاعدة بيانات Firebase!") {
+      const gradeObj = appData[gradeKey];
+      const activeId = (gradeObj.activeLessonId && gradeObj.lessons[gradeObj.activeLessonId])
+        ? gradeObj.activeLessonId
+        : Object.keys(gradeObj.lessons)[0];
+      gradeObj.activeLessonId = activeId;
+
+      const activeLesson = gradeObj.lessons[activeId];
+      const payloadToSave = {
+        activeLessonId: activeId,
+        lessons: gradeObj.lessons,
+        note: activeLesson.note,
+        text: activeLesson.text,
+        translation: activeLesson.translation,
+        youtubeUrl: activeLesson.youtubeUrl,
+        extraDict: activeLesson.extraDict,
+        scrambledWordCount: activeLesson.scrambledWordCount,
+        speeds: { ...DEFAULT_SPEEDS, ...(activeLesson.speeds || {}) },
+        words: activeLesson.words
+      };
+
+      appData[gradeKey] = payloadToSave;
+      saveCachedData(appData);
+      populateLessonSelector(selectedEditingLessonId);
+      refreshLessonsStat();
+
+      try {
+        await set(ref(db, `grades/${gradeKey}`), payloadToSave);
+        showToast(successMsg);
+      } catch (e) {
+        console.error(e);
+        showToast("⚠️ حُفظ محلياً، تأكد من إنشاء Realtime Database وتفعيل Rules");
+      }
+    }
+
+    window.createNewLesson = async function() {
+      const gradeKey = document.getElementById("adminGradeSelect").value;
+      const gradeObj = appData[gradeKey] || createDefaultGradeStructure(gradeKey);
+      const list = getSortedLessonsList(gradeKey);
+      const nextOrder = list.length ? Math.max(...list.map(x => x.order || 0)) + 1 : 1;
+      const newId = `lesson_${Date.now()}`;
+
+      const templateLesson = gradeObj.lessons[gradeObj.activeLessonId] || Object.values(gradeObj.lessons)[0];
+      gradeObj.lessons[newId] = {
+        ...(templateLesson ? JSON.parse(JSON.stringify(templateLesson)) : createDefaultGradeStructure(gradeKey).lessons.lesson_1),
+        title: `الدرس ${nextOrder}`,
+        order: nextOrder
+      };
+
+      selectedEditingLessonId = newId;
+      loadLessonIntoForm(newId);
+      await persistGradeToFirebase(gradeKey, "✅ تم إنشاء الدرس الجديد وحفظه في Firebase");
+    };
+
+    window.duplicateCurrentLesson = async function() {
+      const gradeKey = document.getElementById("adminGradeSelect").value;
+      const gradeObj = appData[gradeKey];
+      const currentLesson = gradeObj.lessons[selectedEditingLessonId];
+      if (!currentLesson) return;
+
+      const list = getSortedLessonsList(gradeKey);
+      const nextOrder = list.length ? Math.max(...list.map(x => x.order || 0)) + 1 : 1;
+      const copyId = `lesson_${Date.now()}`;
+
+      gradeObj.lessons[copyId] = {
+        ...JSON.parse(JSON.stringify(currentLesson)),
+        title: `${currentLesson.title} (نسخة)`,
+        order: nextOrder
+      };
+
+      selectedEditingLessonId = copyId;
+      loadLessonIntoForm(copyId);
+      await persistGradeToFirebase(gradeKey, "✅ تم نسخ الدرس وحفظه في Firebase");
+    };
+
+    window.deleteCurrentLesson = async function() {
+      const gradeKey = document.getElementById("adminGradeSelect").value;
+      const gradeObj = appData[gradeKey];
+      const keys = Object.keys(gradeObj.lessons || {});
+
+      if (keys.length <= 1) {
+        showToast("⚠️ يجب أن يحتوي الصف على درس واحد على الأقل");
+        return;
+      }
+
+      delete gradeObj.lessons[selectedEditingLessonId];
+      const remainingKeys = Object.keys(gradeObj.lessons);
+      if (gradeObj.activeLessonId === selectedEditingLessonId) {
+        gradeObj.activeLessonId = remainingKeys[0];
+      }
+      selectedEditingLessonId = remainingKeys[0];
+      loadLessonIntoForm(selectedEditingLessonId);
+      await persistGradeToFirebase(gradeKey, "✅ تم حذف الدرس وتحديث قاعدة البيانات");
+    };
+
+    window.setSelectedLessonAsActive = async function() {
+      const gradeKey = document.getElementById("adminGradeSelect").value;
+      const gradeObj = appData[gradeKey];
+      if (!selectedEditingLessonId || !gradeObj.lessons[selectedEditingLessonId]) return;
+
+      const existingOrder = gradeObj.lessons[selectedEditingLessonId].order || 1;
+      const collected = collectFormLessonPayload(existingOrder);
+      if (collected.error) {
+        showToast(collected.error);
+        return;
+      }
+
+      gradeObj.lessons[selectedEditingLessonId] = collected.data;
+      gradeObj.activeLessonId = selectedEditingLessonId;
+      await persistGradeToFirebase(gradeKey, `⭐ تم تعيين "${collected.data.title}" كدرس نشط للطالب`);
+    };
+
+    window.saveAdminData = async function() {
+      const gradeKey = document.getElementById("adminGradeSelect").value;
+      const gradeObj = appData[gradeKey];
+      const targetId = selectedEditingLessonId || gradeObj.activeLessonId;
+      const existingOrder = gradeObj.lessons[targetId]?.order || 1;
+
+      const collected = collectFormLessonPayload(existingOrder);
+      if (collected.error) {
+        showToast(collected.error);
+        return;
+      }
+
+      gradeObj.lessons[targetId] = collected.data;
+      await persistGradeToFirebase(gradeKey, "✅ تم حفظ التعديلات في قاعدة بيانات Firebase!");
+    };
+
+    function createWordRowElement(en = "", ar = "") {
+      const row = document.createElement("div");
+      row.className = "admin-pair-row";
+
+      const enInput = document.createElement("input");
+      enInput.type = "text";
+      enInput.dir = "ltr";
+      enInput.className = "admin-en-word";
+      enInput.placeholder = "الكلمة الإنجليزية";
+      enInput.value = en;
+
+      const arInput = document.createElement("input");
+      arInput.type = "text";
+      arInput.className = "admin-ar-word";
+      arInput.placeholder = "الترجمة العربية";
+      arInput.value = ar;
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn btn-danger btn-sm";
+      delBtn.textContent = "✖";
+      delBtn.title = "حذف الكلمة";
+      delBtn.onclick = () => row.remove();
+
+      row.appendChild(enInput);
+      row.appendChild(arInput);
+      row.appendChild(delBtn);
+      return row;
+    }
+
+    window.addAdminWordRow = function(en = "", ar = "") {
+      const container = document.getElementById("adminWordsContainer");
+      if (!container) return;
+      container.appendChild(createWordRowElement(en, ar));
+    };
+
+    function classifyWord(lower) {
+      if (NOUNS_SET.has(lower)) return "noun";
+      if (VERBS_SET.has(lower)) return "verb";
+      if (ADJECTIVES_SET.has(lower)) return "adjective";
+
+      if (lower.endsWith("ing") && lower.length > 4) return "verb";
+      if (lower.endsWith("ed") && lower.length > 4) return "verb";
+      if (
+        lower.endsWith("ous") || lower.endsWith("ful") ||
+        lower.endsWith("less") || lower.endsWith("able") ||
+        lower.endsWith("ible") || lower.endsWith("ive") ||
+        lower.endsWith("al")
+      ) {
+        return "adjective";
+      }
+      if (
+        lower.endsWith("tion") || lower.endsWith("sion") ||
+        lower.endsWith("ment") || lower.endsWith("ness") ||
+        lower.endsWith("ity") || lower.endsWith("s")
+      ) {
+        return "noun";
+      }
+      return "other";
+    }
+
+    function getLocalDictMap() {
+      const map = { ...BUILTIN_DICT };
+      const extraLines = (document.getElementById("adminExtraDictInput")?.value || "").split("\n");
+      extraLines.forEach(line => {
+        const parts = line.split("=");
+        if (parts.length >= 2) {
+          const k = parts[0].trim().toLowerCase();
+          const v = parts.slice(1).join("=").trim();
+          if (k && v) map[k] = v;
+        }
+      });
+      return map;
+    }
+
+    async function lookupTranslationForExtractedWord(word, localMap) {
+      const lower = word.toLowerCase();
+      if (localMap[lower]) return localMap[lower];
+      if (lower.endsWith("s") && localMap[lower.slice(0, -1)]) return localMap[lower.slice(0, -1)];
+      if (lower.endsWith("ed") && localMap[lower.slice(0, -2)]) return localMap[lower.slice(0, -2)];
+      if (lower.endsWith("ing") && localMap[lower.slice(0, -3)]) return localMap[lower.slice(0, -3)];
+
+      try {
+        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(lower)}&langpair=en|ar`);
+        if (res.ok) {
+          const json = await res.json();
+          const tr = (json?.responseData?.translatedText || "").trim();
+          if (tr && tr.toLowerCase() !== lower) return tr;
+        }
+      } catch (e) {}
+      return "";
+    }
+
+    window.extractWordsFromPassage = async function() {
+      const text = (document.getElementById("adminTextInput")?.value || "").trim();
+      if (!text) {
+        showToast("⚠️ اكتب النص الإنجليزي أولاً لاستخراج الكلمات منه");
+        return;
+      }
+
+      const posType = document.getElementById("extractPosType")?.value || "all";
+      const rawLimit = parseInt(document.getElementById("extractWordCount")?.value || "0", 10);
+      const hasLimit = !isNaN(rawLimit) && rawLimit > 0;
+
+      const rawMatches = text.match(/[A-Za-z][A-Za-z'-]{1,}/g) || [];
+      const seen = new Set();
+      const candidates = [];
+
+      for (const rawWord of rawMatches) {
+        const clean = rawWord.replace(/^[-']+|[-']+$/g, "");
+        const lower = clean.toLowerCase();
+        if (!clean || lower.length < 2 || STOP_WORDS.has(lower) || seen.has(lower)) continue;
+
+        const kind = classifyWord(lower);
+        const matchesType =
+          posType === "all" ||
+          kind === posType ||
+          (posType === "noun" && kind === "other") ||
+          (posType === "verb" && kind === "other") ||
+          (posType === "adjective" && kind === "other");
+
+        if (matchesType) {
+          seen.add(lower);
+          candidates.push(clean);
+          if (hasLimit && candidates.length >= rawLimit) break;
+        }
+      }
+
+      if (!candidates.length) {
+        showToast("⚠️ لم يتم العثور على كلمات مطابقة للنوع المحدد في النص");
+        return;
+      }
+
+      const btn = document.getElementById("extractWordsBtn");
+      if (btn) btn.disabled = true;
+      showToast(`⏳ جارٍ استخراج ${candidates.length} كلمة وترجمتها...`);
+
+      const localMap = getLocalDictMap();
+      const container = document.getElementById("adminWordsContainer");
+      container.innerHTML = "";
+
+      for (const word of candidates) {
+        const ar = await lookupTranslationForExtractedWord(word, localMap);
+        addAdminWordRow(word, ar);
+      }
+
+      if (document.getElementById("extractWordCount")) {
+        document.getElementById("extractWordCount").value = candidates.length;
+      }
+
+      if (btn) btn.disabled = false;
+      showToast(`✅ تم استخراج ${candidates.length} كلمة — يمكنك تعديلها أو إضافة كلمات أخرى`);
+    };
+
+    window.previewAdminSpeech = function() {
+      const text = document.getElementById("adminTextInput").value.trim();
+      const rate = parseFloat(document.getElementById("speedUltraSlowInput")?.value || "0.48");
+      if (!text || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "en-US";
+      utter.rate = rate;
+      window.speechSynthesis.speak(utter);
+    };
+
+    window.stopAdminSpeech = function() {
+      try {
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      } catch (e) {}
+    };
+
+    window.resetDefaultData = async function() {
+      appData = buildDefaultData();
+      saveCachedData(appData);
+      try {
+        await set(ref(db, "grades"), appData);
+      } catch (e) {}
+      onAdminGradeChange();
+      showToast("تمت استعادة البيانات الافتراضية");
+    };
+
+    const ALLOWED_COMPLETION_ACTIONS = new Set([
+      "استمع للنص كاملاً",
+      "أنهى توصيل الكلمات",
+      "أنهى لعبة الذاكرة",
+      "أنهى الكلمات المبعثرة"
+    ]);
+
+    function aggregateCompletionsByStudent(logs) {
+      const map = new Map();
+
+      const filteredCompletions = logs
+        .filter(item => ALLOWED_COMPLETION_ACTIONS.has(String(item.action || "").trim()))
+        .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+
+      for (const item of filteredCompletions) {
+        const rawName = String(item.name || "").trim();
+        const grade = String(item.grade || "").trim();
+        if (!rawName) continue;
+
+        const key = `${rawName.toLowerCase()}__${grade}`;
+        if (!map.has(key)) {
+          map.set(key, {
+            name: rawName,
+            grade: grade || "-",
+            totalCompletions: 0,
+            completionCounts: {},
+            lastAction: item.action,
+            lastDetails: item.details || "",
+            lastTime: item.time || "",
+            lastTimestamp: item.timestamp || 0
+          });
+        }
+
+        const entry = map.get(key);
+        entry.totalCompletions += 1;
+
+        const actName = String(item.action).trim();
+        entry.completionCounts[actName] = (entry.completionCounts[actName] || 0) + 1;
+
+        if ((item.timestamp || 0) >= entry.lastTimestamp) {
+          entry.lastAction = actName;
+          entry.lastDetails = item.details || "";
+          entry.lastTime = item.time || "";
+          entry.lastTimestamp = item.timestamp || 0;
+        }
+      }
+
+      return Array.from(map.values()).sort((a, b) => b.lastTimestamp - a.lastTimestamp);
+    }
+
+    window.renderStudentLogs = function() {
+      const tbody = document.getElementById("studentLogsBody");
+      const countBadge = document.getElementById("logsCountBadge");
+      const studentsStatEl = document.getElementById("statStudentsCount");
+      const completionsStatEl = document.getElementById("statCompletionsCount");
+      if (!tbody) return;
+
+      const nameFilter = (document.getElementById("logSearchName")?.value || "").trim().toLowerCase();
+      const gradeFilter = document.getElementById("logFilterGrade")?.value || "all";
+
+      const aggregated = aggregateCompletionsByStudent(latestLogs).filter(student => {
+        const matchesName = !nameFilter || student.name.toLowerCase().includes(nameFilter);
+        const matchesGrade = gradeFilter === "all" || student.grade === gradeFilter;
+        return matchesName && matchesGrade;
+      });
+
+      const totalCompletionsSum = aggregated.reduce((acc, s) => acc + s.totalCompletions, 0);
+      if (countBadge) countBadge.textContent = aggregated.length;
+      if (studentsStatEl) studentsStatEl.textContent = aggregated.length;
+      if (completionsStatEl) completionsStatEl.textContent = totalCompletionsSum;
+
+      if (!aggregated.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">لا يوجد إنجازات مسجلة حتى الآن</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = aggregated.map((st, idx) => {
+        const breakdown = Object.entries(st.completionCounts)
+          .map(([act, cnt]) => `${act} (${cnt})`)
+          .join(" • ");
+
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>
+              <strong>${st.name}</strong>
+              <span class="ops-pill">${st.totalCompletions} إنجاز</span>
+            </td>
+            <td>${st.grade}</td>
+            <td><div class="actions-summary">${breakdown || "-"}</div></td>
+            <td>
+              <div><strong>${st.lastAction}</strong>${st.lastDetails ? ` — ${st.lastDetails}` : ""}</div>
+              <div style="font-size:0.8rem; color:var(--muted);">${st.lastTime}</div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    };
+
+    window.clearStudentLogs = async function() {
+      latestLogs = [];
+      try {
+        await remove(ref(db, "student_logs"));
+      } catch (e) {}
+      renderStudentLogs();
+      showToast("تم مسح سجل الإنجازات");
+    };
+  </script>
+</body>
+</html>
