@@ -192,6 +192,42 @@
     .ann-cursor { font-weight: 900; animation: annCursorBlink 0.85s steps(1) infinite; }
     @keyframes annCursorBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
     .announce-preview-box { border-radius: 12px; overflow: hidden; border: 1px solid #cbd5e1; background: #f8fafc; min-height: 46px; }
+
+    /* Compact content-activation rows: fixed-size controls never squeeze or stretch titles */
+    #contentList.list { gap: 6px; }
+    .content-admin-item { align-items: center !important; gap: 10px !important; padding: 9px 12px !important; border-radius: 12px !important; }
+    .content-admin-main { min-width: 0; flex: 1 1 0 !important; }
+    .content-admin-title {
+      font-weight: 800; font-size: 0.92rem; line-height: 1.45; color: #0f172a; margin-bottom: 4px;
+      word-break: break-word; overflow-wrap: anywhere;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .content-admin-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: 0.78rem; color: var(--muted); min-width: 0; }
+    .content-admin-meta .pill { padding: 2px 8px; font-size: 0.72rem; white-space: nowrap; flex: none; }
+    .content-admin-meta .code-badge { font-size: 0.75rem; padding: 1px 6px; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+    .content-admin-meta .content-url-badge { max-width: 190px; }
+    .content-admin-unit { max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: middle; }
+    .content-admin-actions { flex: 0 0 auto !important; display: flex; align-items: center; justify-content: flex-end; gap: 5px; flex-wrap: nowrap !important; white-space: nowrap; }
+    .content-switch {
+      direction: ltr; position: relative; width: 38px; height: 22px; flex: none; padding: 0; border: none;
+      border-radius: 999px; background: #cbd5e1; cursor: pointer; transition: background .16s ease; outline: none;
+    }
+    .content-switch.on { background: #16a34a; }
+    .content-switch span {
+      position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%;
+      background: #fff; box-shadow: 0 1px 2px rgba(15,23,42,0.28); transition: transform .16s ease;
+    }
+    .content-switch.on span { transform: translateX(16px); }
+    .content-switch:focus-visible { box-shadow: 0 0 0 3px rgba(22,163,74,0.22); }
+    .content-mini-btn {
+      display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 28px; flex: none;
+      padding: 0; border-radius: 8px; font-size: 0.9rem; text-decoration: none; cursor: pointer; line-height: 1;
+    }
+    @media (max-width: 520px) {
+      .content-admin-item { gap: 8px !important; padding: 8px 10px !important; }
+      .content-admin-title { font-size: 0.86rem; }
+      .content-url-badge { max-width: 130px !important; }
+    }
   </style>
 </head>
 <body>
@@ -2745,34 +2781,35 @@ Which word means "كبير"?,big,small,red,fast,1</div>
       el.innerHTML = items.map((item, idx) => {
         const isQuiz = item.kind === 'quiz' || (Array.isArray(item.questions) && item.questions.length > 0);
         const isActive = item.active !== false;
-        const meta = isQuiz
-          ? `<span class="pill pill-blue">اختبار إلكتروني (${(item.questions || []).length} سؤال)</span>
-             ${item.unitLabel ? `<span>الوحدة: ${esc(item.unitLabel)}</span>` : ''}
-             <span>كود الاختبار: <span class="code-badge">${esc(item.testCode || '-')}</span></span>`
-          : (tab === 'tests'
-            ? `<span class="pill">رابط HTML</span> <span>كود الاختبار: <span class="code-badge">${esc(item.testCode || '-')}</span></span>`
-            : `<span>الصفحة: <span class="code-badge" style="max-width:260px; overflow:hidden; text-overflow:ellipsis;">${esc(item.url || '')}</span></span>`);
+        let meta = '';
+        if (isQuiz) {
+          meta = `<span class="pill pill-blue">اختبار (${(item.questions || []).length} س)</span>
+             ${item.unitLabel ? `<span class="content-admin-unit" title="${esc(item.unitLabel)}">الوحدة: ${esc(item.unitLabel)}</span>` : ''}
+             <span>الكود: <span class="code-badge">${esc(item.testCode || '-')}</span></span>`;
+        } else if (tab === 'tests') {
+          meta = `<span class="pill">رابط HTML</span> <span>الكود: <span class="code-badge">${esc(item.testCode || '-')}</span></span>`;
+        } else {
+          meta = `<span class="pill">رابط HTML</span> <span class="code-badge content-url-badge" title="${esc(item.url || '')}">${esc(item.url || '')}</span>`;
+        }
         const statusPill = isActive
-          ? '<span class="pill pill-green">مفعّل — يظهر للطالب</span>'
-          : '<span class="pill pill-amber">غير مفعّل — مخفي عن الطالب</span>';
-        const toggleBtn = isMain
-          ? (isActive
-            ? `<button class="btn btn-outline btn-sm" onclick="toggleContentItemActive('${esc(item.id)}')">⏸️ إلغاء التفعيل</button>`
-            : `<button class="btn btn-success btn-sm" onclick="toggleContentItemActive('${esc(item.id)}')">▶️ تفعيل</button>`)
+          ? '<span class="pill pill-green">مفعّل</span>'
+          : '<span class="pill pill-amber">غير مفعّل</span>';
+        const switchBtn = isMain
+          ? `<button type="button" class="content-switch${isActive ? ' on' : ''}" role="switch" aria-checked="${isActive}" title="${isActive ? 'مفعّل الآن — اضغط لإلغاء التفعيل وإخفائه عن الطلاب' : 'غير مفعّل — اضغط لتفعيله وظهوره للطلاب'}" aria-label="تفعيل أو إلغاء تفعيل العنصر" onclick="toggleContentItemActive('${esc(item.id)}')"><span></span></button>`
           : '';
         const linkBtn = !isQuiz && item.url
-          ? `<a class="btn btn-outline btn-sm" href="${esc(item.url)}" target="_blank" rel="noopener">فتح</a>`
+          ? `<a class="btn btn-outline content-mini-btn" href="${esc(item.url)}" target="_blank" rel="noopener" title="فتح الرابط في نافذة جديدة" aria-label="فتح الرابط">↗</a>`
           : '';
         return `
-          <div class="list-item"${isActive ? '' : ' style="opacity:0.8; background:#fafafa;"'}>
-            <div class="list-item-main">
-              <div class="list-item-title">${idx + 1}. ${esc(item.title || 'بدون عنوان')}</div>
-              <div class="list-item-meta">${statusPill}${meta}</div>
+          <div class="list-item content-admin-item"${isActive ? '' : ' style="opacity:0.82; background:#fafafa;"'}>
+            <div class="list-item-main content-admin-main">
+              <div class="content-admin-title" title="${esc(item.title || 'بدون عنوان')}">${idx + 1}. ${esc(item.title || 'بدون عنوان')}</div>
+              <div class="content-admin-meta">${statusPill}${meta}</div>
             </div>
-            <div class="inline-actions">
-              ${toggleBtn}
+            <div class="inline-actions content-admin-actions">
+              ${switchBtn}
               ${linkBtn}
-              <button class="btn btn-danger btn-sm" onclick="deleteContentItem('${esc(item.id)}')">حذف</button>
+              <button type="button" class="btn btn-outline content-mini-btn" style="color:#dc2626; border-color:#fecaca;" title="حذف العنصر" aria-label="حذف العنصر" onclick="deleteContentItem('${esc(item.id)}')">🗑</button>
             </div>
           </div>`;
       }).join('');
