@@ -34,14 +34,17 @@
     .header-inner { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     .brand { font-size: 1.18rem; font-weight: 800; }
     .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .nav-link { background: rgba(255,255,255,0.16); color:#fff; border:1px solid rgba(255,255,255,0.36); padding:8px 15px; border-radius:10px; text-decoration:none; font-size:0.9rem; font-weight:700; }
+    .nav-link { background: rgba(255,255,255,0.16); color:#fff; border:1px solid rgba(255,255,255,0.36); padding:8px 15px; border-radius:10px; text-decoration:none; font-size:0.9rem; font-weight:700; cursor:pointer; }
     .nav-link:hover { background: rgba(255,255,255,0.28); }
     .container { max-width: 1100px; margin: 24px auto; padding: 0 16px 64px; }
     .card { background: var(--card); border-radius: 18px; padding: 24px; box-shadow: var(--shadow); border: 1px solid #e2e8f0; margin-bottom: 22px; }
-    .login-box { max-width: 460px; margin: 42px auto; text-align: center; padding: 32px 26px; }
+    .login-box { max-width: 480px; margin: 42px auto; text-align: center; padding: 32px 26px; }
     .login-badge { display:inline-block; background:var(--primary-light); color:var(--primary-dark); font-weight:800; font-size:0.85rem; padding:5px 14px; border-radius:999px; margin-bottom:12px; }
     .login-box h2 { font-size:1.5rem; color:var(--secondary); margin-bottom:8px; }
     .login-box p { color:var(--muted); margin-bottom:20px; font-size:0.95rem; }
+    .login-tabs { display:flex; gap:8px; margin-bottom:20px; background:#f1f5f9; padding:5px; border-radius:12px; }
+    .login-tab { flex:1; padding:10px; border:none; border-radius:9px; background:transparent; font-weight:800; color:#64748b; cursor:pointer; font-size:0.95rem; }
+    .login-tab.active { background:#fff; color:var(--primary-dark); box-shadow: 0 2px 6px rgba(15,23,42,0.06); }
     .form-group { margin-bottom: 16px; text-align: right; }
     .form-group label { display:block; margin-bottom:7px; font-weight:700; color:#334155; font-size:0.94rem; }
     input, select, textarea {
@@ -49,7 +52,6 @@
       font-size:0.96rem; background:#fff; color:var(--text); outline:none; transition: border-color .18s, box-shadow .18s;
     }
     input:focus, select:focus, textarea:focus { border-color:#93c5fd; box-shadow:0 0 0 4px rgba(37,99,235,0.08); }
-    textarea { resize: vertical; min-height: 90px; }
     .hint { font-size:0.82rem; color:var(--muted); margin-top:6px; }
     .btn {
       display:inline-flex; align-items:center; justify-content:center; gap:8px;
@@ -70,8 +72,7 @@
     .section-desc { color:var(--muted); font-size:0.92rem; margin-bottom:18px; }
     .divider { height:1px; background:#e2e8f0; margin:20px 0; }
     .grid-2 { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
-    .grid-3 { display:grid; grid-template-columns: repeat(3, 1fr); gap:16px; }
-    @media (max-width: 800px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 800px) { .grid-2 { grid-template-columns: 1fr; } }
     .stats-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:14px; margin-bottom:20px; }
     .stat-card { background:#fff; border:1px solid #e2e8f0; border-radius:16px; padding:18px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); }
     .stat-label { color:var(--muted); font-size:0.86rem; font-weight:700; margin-bottom:6px; }
@@ -88,8 +89,6 @@
     .list-item-meta { font-size:0.84rem; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px 14px; }
     .pill { display:inline-block; padding:3px 10px; border-radius:999px; font-size:0.76rem; font-weight:800; background:#eef2ff; color:#3730a3; }
     .pill-green { background:#dcfce7; color:#166534; }
-    .pill-amber { background:#fef3c7; color:#92400e; }
-    .pill-red { background:#fee2e2; color:#991b1b; }
     .empty { padding:22px; text-align:center; color:var(--muted); border:1px dashed #cbd5e1; border-radius:14px; background:#f8fafc; }
     .table-wrap { overflow-x:auto; }
     table { width:100%; border-collapse: collapse; min-width: 620px; }
@@ -102,32 +101,60 @@
     .tab-btn { padding:10px 16px; border-radius:10px; border:1px solid var(--border); background:#fff; color:#475569; font-weight:800; cursor:pointer; }
     .tab-btn.active { background:var(--primary); color:#fff; border-color:var(--primary); }
     .note-box { background:#fffbeb; border:1px solid #fde68a; color:#78350f; padding:12px 14px; border-radius:12px; font-size:0.9rem; margin-bottom:16px; }
+    .info-box { background:#eff6ff; border:1px solid #bfdbfe; color:#1e40af; padding:12px 14px; border-radius:12px; font-size:0.92rem; margin-bottom:16px; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; direction:ltr; }
+    details.mgr-box { margin-top:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:8px 12px; }
+    details.mgr-box summary { cursor:pointer; font-weight:800; color:#2563eb; font-size:0.88rem; }
+    .mgr-row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+    .mgr-row input { flex:1; min-width:140px; padding:8px 10px; font-size:0.88rem; border-radius:8px; }
   </style>
 </head>
 <body>
   <header>
     <div class="header-inner">
-      <div class="brand">🛠️ لوحة تحكم المدير</div>
+      <div class="brand" id="brandTitle">🛠️ لوحة تحكم المدير</div>
       <div class="header-actions">
-        <span id="adminHeaderInfo" class="hidden" style="font-size:0.9rem; color:#dbeafe;">إدارة المجموعات والمحتوى</span>
+        <span id="adminHeaderInfo" class="hidden" style="font-size:0.9rem; color:#dbeafe;"></span>
         <a class="nav-link" href="index.html">صفحة الطالب</a>
-        <button id="logoutBtn" class="nav-link hidden" onclick="logoutAdmin()" style="cursor:pointer;">خروج</button>
+        <button id="logoutBtn" class="nav-link hidden" onclick="logoutAdmin()" style="border:1px solid rgba(255,255,255,0.36);">خروج</button>
       </div>
     </div>
   </header>
 
   <div class="container">
     <div id="loginCard" class="card login-box">
-      <div class="login-badge">خاص بالمدير</div>
+      <div class="login-badge">لوحة الإدارة</div>
       <h2>دخول لوحة التحكم</h2>
-      <p>أدخل كلمة مرور المدير لإدارة المجموعات والاختبارات والنصوص والتمارين.</p>
-      <div class="form-group">
-        <label for="adminPassInput">كلمة المرور</label>
-        <input type="password" id="adminPassInput" placeholder="أدخل كلمة المرور" onkeydown="if(event.key==='Enter') loginAdmin()" />
+      <p>اختر نوع حسابك للدخول.</p>
+
+      <div class="login-tabs">
+        <button class="login-tab active" id="loginTabMain" onclick="switchLoginTab('main')">المدير الرئيسي</button>
+        <button class="login-tab" id="loginTabGroup" onclick="switchLoginTab('group')">مدير مجموعة</button>
       </div>
-      <button class="btn btn-primary btn-block" onclick="loginAdmin()">دخول</button>
-      <p id="loginError" class="hidden" style="color:#dc2626; margin-top:12px; font-weight:700;">كلمة المرور غير صحيحة.</p>
+
+      <div id="mainLoginForm">
+        <p style="font-size:0.88rem; text-align:right;">إدارة المجموعات والنصوص والتمارين وجميع الاختبارات.</p>
+        <div class="form-group">
+          <label for="adminPassInput">كلمة مرور المدير الرئيسي</label>
+          <input type="password" id="adminPassInput" placeholder="أدخل كلمة المرور" onkeydown="if(event.key==='Enter') loginMainAdmin()" />
+        </div>
+        <button class="btn btn-primary btn-block" onclick="loginMainAdmin()">دخول كمدير رئيسي</button>
+        <p id="mainLoginError" class="hidden" style="color:#dc2626; margin-top:12px; font-weight:700;">كلمة المرور غير صحيحة.</p>
+      </div>
+
+      <div id="groupLoginForm" class="hidden">
+        <p style="font-size:0.88rem; text-align:right;">لمديري المجموعات: يمكنك إضافة وحذف <strong>الاختبارات</strong> في مجموعتك فقط (النصوص والتمارين يضيفها المدير الرئيسي).</p>
+        <div class="form-group">
+          <label for="groupAdminUsername">اسم المستخدم</label>
+          <input type="text" id="groupAdminUsername" placeholder="اسم المستخدم الذي أعطاك إياه المدير الرئيسي" />
+        </div>
+        <div class="form-group">
+          <label for="groupAdminPassword">كلمة المرور</label>
+          <input type="password" id="groupAdminPassword" placeholder="أدخل كلمة المرور" onkeydown="if(event.key==='Enter') loginGroupAdmin()" />
+        </div>
+        <button class="btn btn-primary btn-block" onclick="loginGroupAdmin()">دخول كمدير مجموعة</button>
+        <p id="groupLoginError" class="hidden" style="color:#dc2626; margin-top:12px; font-weight:700;"></p>
+      </div>
     </div>
 
     <div id="dashboard" class="hidden">
@@ -136,13 +163,15 @@
         <span id="syncTime"></span>
       </div>
 
-      <div class="stats-grid">
+      <div id="groupAdminBanner" class="info-box hidden"></div>
+
+      <div id="statsGrid" class="stats-grid">
         <div class="stat-card"><div class="stat-label">المجموعات</div><div class="stat-value" id="statGroups">0</div></div>
         <div class="stat-card"><div class="stat-label">الطلاب المسجلون</div><div class="stat-value" id="statStudents">0</div></div>
         <div class="stat-card"><div class="stat-label">عناصر المحتوى</div><div class="stat-value" id="statContent">0</div></div>
       </div>
 
-      <div class="card">
+      <div class="card" id="createGroupCard">
         <h2 class="section-title">1) إنشاء مجموعة جديدة</h2>
         <p class="section-desc">أنشئ مجموعة للطلاب. سيستخدم الطلاب <strong>كود المجموعة</strong> للانضمام إليها، ولن يروا محتوى المجموعات الأخرى.</p>
         <div class="grid-2">
@@ -162,15 +191,15 @@
         <button class="btn btn-primary" onclick="createGroup()">+ إنشاء المجموعة</button>
       </div>
 
-      <div class="card">
+      <div class="card" id="groupsCard">
         <h2 class="section-title">2) المجموعات</h2>
-        <p class="section-desc">اختر مجموعة لإدارة محتواها (اختبارات / نصوص / تمارين).</p>
+        <p class="section-desc">اختر مجموعة لإدارة محتواها، أو عيّن لها <strong>مدير مجموعة</strong> يستطيع إضافة الاختبارات فقط.</p>
         <div id="groupsList" class="list"></div>
       </div>
 
       <div class="card" id="contentCard">
-        <h2 class="section-title">3) محتوى المجموعة</h2>
-        <p class="section-desc">أضف صفحات HTML التي رفعتها يدوياً على GitHub Pages إلى التبويب المناسب. ضع رابط الصفحة (أو مسارها داخل الموقع مثل <span class="mono">pages/test1.html</span>).</p>
+        <h2 class="section-title" id="contentSectionTitle">3) محتوى المجموعة</h2>
+        <p class="section-desc" id="contentSectionDesc">أضف صفحات HTML التي رفعتها يدوياً على GitHub Pages إلى التبويب المناسب.</p>
 
         <div class="toolbar">
           <div class="form-group">
@@ -183,12 +212,12 @@
           </div>
         </div>
 
-        <div class="note-box">
+        <div id="mainAdminNote" class="note-box">
           <strong>كيف تضيف صفحة HTML؟</strong>
-          1) ارفع ملف HTML يدوياً إلى مستودع GitHub Pages الخاص بالتطبيق. 2) انسخ رابط/مسار الصفحة. 3) أضفها هنا في التبويب المناسب. (التبويبات تكون فارغة حتى تضيف صفحات.)
+          ارفع ملف HTML يدوياً إلى مستودع GitHub Pages الخاص بالتطبيق، ثم أضف رابطه/مساره هنا في التبويب المناسب (اختبارات / نصوص / تمارين).
         </div>
 
-        <div class="tabs">
+        <div class="tabs" id="contentTabsBar">
           <button class="tab-btn active" id="tabBtn-tests" onclick="switchContentTab('tests')">📝 الاختبارات</button>
           <button class="tab-btn" id="tabBtn-texts" onclick="switchContentTab('texts')">📖 النصوص</button>
           <button class="tab-btn" id="tabBtn-exercises" onclick="switchContentTab('exercises')">✏️ التمارين</button>
@@ -204,7 +233,7 @@
           </div>
           <div class="form-group">
             <label for="itemUrlInput">رابط/مسار صفحة HTML</label>
-            <input type="text" id="itemUrlInput" class="mono" placeholder="pages/unit1-test.html أو https://..." dir="ltr" style="text-align:left;" />
+            <input type="text" id="itemUrlInput" class="mono" placeholder="pages/test1.html أو https://..." dir="ltr" style="text-align:left;" />
           </div>
         </div>
         <div class="grid-2" id="testCodeRow">
@@ -229,7 +258,7 @@
         <div id="contentList" class="list"></div>
       </div>
 
-      <div class="card">
+      <div class="card" id="studentsCard">
         <h2 class="section-title">4) الطلاب المسجلون</h2>
         <p class="section-desc">قائمة الطلاب الذين أنشأوا حسابات في التطبيق (للمتابعة). يتم إخفاء كلمات المرور هنا.</p>
         <div class="table-wrap">
@@ -257,7 +286,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
       getFirestore, doc, setDoc, addDoc, getDoc, getDocs,
-      collection, onSnapshot, deleteDoc, query, where, serverTimestamp
+      collection, onSnapshot, deleteDoc, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -278,8 +307,10 @@
     let contentItems = [];
     let students = [];
     let memberships = [];
-    let activeContentTab = 'tests'; // tests | texts | exercises
+    let activeContentTab = 'tests';
     let selectedGroupId = '';
+    let adminRole = 'main'; // 'main' or 'group'
+    let managedGroupId = null;
 
     function showToast(msg) {
       const el = document.getElementById('toastMsg');
@@ -295,6 +326,12 @@
         .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
+    async function hashPassword(password) {
+      const enc = new TextEncoder().encode(password);
+      const buf = await crypto.subtle.digest('SHA-256', enc);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
     function setSync(ok, msg) {
       const el = document.getElementById('syncStatus');
       el.textContent = msg;
@@ -302,35 +339,157 @@
       document.getElementById('syncTime').textContent = 'آخر تحديث: ' + new Date().toLocaleString('ar-EG');
     }
 
-    window.loginAdmin = function () {
+    window.switchLoginTab = function (tab) {
+      const isMain = tab === 'main';
+      document.getElementById('loginTabMain').classList.toggle('active', isMain);
+      document.getElementById('loginTabGroup').classList.toggle('active', !isMain);
+      document.getElementById('mainLoginForm').classList.toggle('hidden', !isMain);
+      document.getElementById('groupLoginForm').classList.toggle('hidden', isMain);
+      document.getElementById('mainLoginError').classList.add('hidden');
+      document.getElementById('groupLoginError').classList.add('hidden');
+    };
+
+    function enterDashboardUI() {
+      document.getElementById('loginCard').classList.add('hidden');
+      document.getElementById('dashboard').classList.remove('hidden');
+      document.getElementById('logoutBtn').classList.remove('hidden');
+      document.getElementById('adminHeaderInfo').classList.remove('hidden');
+      applyRoleUI();
+      startListeners();
+    }
+
+    window.loginMainAdmin = function () {
       const pass = document.getElementById('adminPassInput').value.trim();
       if (pass === ADMIN_PASSWORD) {
-        document.getElementById('loginCard').classList.add('hidden');
-        document.getElementById('dashboard').classList.remove('hidden');
-        document.getElementById('logoutBtn').classList.remove('hidden');
-        document.getElementById('adminHeaderInfo').classList.remove('hidden');
-        document.getElementById('loginError').classList.add('hidden');
-        startListeners();
+        adminRole = 'main';
+        managedGroupId = null;
+        document.getElementById('mainLoginError').classList.add('hidden');
+        document.getElementById('adminPassInput').value = '';
+        document.getElementById('adminHeaderInfo').textContent = 'المدير الرئيسي';
+        document.getElementById('brandTitle').textContent = '🛠️ لوحة تحكم المدير الرئيسي';
+        enterDashboardUI();
       } else {
-        document.getElementById('loginError').classList.remove('hidden');
+        document.getElementById('mainLoginError').classList.remove('hidden');
+      }
+    };
+
+    window.loginGroupAdmin = async function () {
+      const errEl = document.getElementById('groupLoginError');
+      errEl.classList.add('hidden');
+      const username = document.getElementById('groupAdminUsername').value.trim().toLowerCase();
+      const pass = document.getElementById('groupAdminPassword').value;
+      if (!username || !pass) {
+        errEl.textContent = 'أدخل اسم المستخدم وكلمة المرور.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      try {
+        const snap = await getDocs(collection(db, 'groups'));
+        let matched = null;
+        snap.forEach(d => {
+          const g = d.data();
+          if ((g.managerUsername || '').toLowerCase() === username) {
+            matched = { id: d.id, ...g };
+          }
+        });
+        if (!matched || !matched.managerPasswordHash) {
+          errEl.textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة (أو لم يتم تعيينك مديراً لأي مجموعة بعد).';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        const hash = await hashPassword(pass);
+        if (hash !== matched.managerPasswordHash) {
+          errEl.textContent = 'كلمة المرور غير صحيحة.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        adminRole = 'group';
+        managedGroupId = matched.id;
+        selectedGroupId = matched.id;
+        document.getElementById('groupAdminPassword').value = '';
+        document.getElementById('adminHeaderInfo').textContent = 'مدير المجموعة: ' + (matched.name || '');
+        document.getElementById('brandTitle').textContent = '📝 لوحة مدير المجموعة';
+        enterDashboardUI();
+      } catch (e) {
+        console.error(e);
+        errEl.textContent = 'تعذر الاتصال بـ Firestore للتحقق من الحساب.';
+        errEl.classList.remove('hidden');
       }
     };
 
     window.logoutAdmin = function () {
-      document.getElementById('adminPassInput').value = '';
       document.getElementById('dashboard').classList.add('hidden');
       document.getElementById('loginCard').classList.remove('hidden');
       document.getElementById('logoutBtn').classList.add('hidden');
       document.getElementById('adminHeaderInfo').classList.add('hidden');
+      adminRole = 'main';
+      managedGroupId = null;
+      window.location.reload();
     };
+
+    function applyRoleUI() {
+      const isMain = adminRole === 'main';
+      document.getElementById('createGroupCard').classList.toggle('hidden', !isMain);
+      document.getElementById('groupsCard').classList.toggle('hidden', !isMain);
+      document.getElementById('studentsCard').classList.toggle('hidden', !isMain);
+      document.getElementById('statsGrid').classList.toggle('hidden', !isMain);
+      document.getElementById('mainAdminNote').classList.toggle('hidden', !isMain);
+      document.getElementById('tabBtn-texts').classList.toggle('hidden', !isMain);
+      document.getElementById('tabBtn-exercises').classList.toggle('hidden', !isMain);
+      document.getElementById('groupAdminBanner').classList.toggle('hidden', isMain);
+
+      const sel = document.getElementById('contentGroupSelect');
+      sel.disabled = !isMain;
+      sel.style.background = isMain ? '#fff' : '#f1f5f9';
+
+      if (!isMain) {
+        document.getElementById('contentSectionTitle').textContent = 'إدارة اختبارات المجموعة';
+        document.getElementById('contentSectionDesc').textContent = 'يمكنك إضافة وحذف الاختبارات الخاصة بمجموعتك. (النصوص والتمارين يضيفها المدير الرئيسي)';
+        switchContentTab('tests');
+      } else {
+        document.getElementById('contentSectionTitle').textContent = '3) محتوى المجموعة';
+        document.getElementById('contentSectionDesc').textContent = 'أضف صفحات HTML التي رفعتها يدوياً على GitHub Pages إلى التبويب المناسب.';
+        switchContentTab('tests');
+      }
+      updateGroupAdminBanner();
+    }
+
+    function updateGroupAdminBanner() {
+      if (adminRole !== 'group') return;
+      const g = groups.find(x => x.id === managedGroupId) || groupsMapFallback(managedGroupId);
+      const banner = document.getElementById('groupAdminBanner');
+      if (g) {
+        banner.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <strong>أنت مدير مجموعة:</strong> ${esc(g.name || '')}<br>
+              <span style="font-size:0.88rem;">كود دخول الطلاب لهذه المجموعة: <span class="code-badge">${esc(g.code || '-')}</span></span>
+            </div>
+            <div class="pill pill-green">صلاحيتك: الاختبارات فقط</div>
+          </div>`;
+      } else {
+        banner.textContent = 'جارٍ تحميل بيانات المجموعة...';
+      }
+    }
+
+    function groupsMapFallback(id) {
+      return null;
+    }
 
     function startListeners() {
       onSnapshot(collection(db, 'groups'), (snap) => {
         groups = snap.docs.map(d => ({ id: d.id, ...d.data() }))
           .sort((a,b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+
+        // If group admin and group was deleted, block content editing
+        if (adminRole === 'group' && !groups.find(g => g.id === managedGroupId)) {
+          showToast('⚠️ هذه المجموعة لم تعد موجودة');
+        }
         renderGroups();
         renderGroupSelect();
         updateStats();
+        updateGroupAdminBanner();
         setSync(true, '✅ متصل بـ Firestore (تحديث مباشر)');
       }, (err) => { console.error(err); setSync(false, '⚠️ تعذر قراءة المجموعات من Firestore: تحقق من الإعدادات و Rules'); });
 
@@ -352,7 +511,7 @@
         memberships = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderStudents();
         renderGroups();
-      }, (err) => { console.error(err); /* memberships may be empty */ });
+      }, (err) => { console.error(err); });
     }
 
     function updateStats() {
@@ -378,6 +537,7 @@
     };
 
     window.createGroup = async function () {
+      if (adminRole !== 'main') return showToast('⚠️ هذه الصلاحية للمدير الرئيسي فقط');
       const name = document.getElementById('groupNameInput').value.trim();
       const code = document.getElementById('groupCodeInput').value.trim().toUpperCase();
       if (!name) { showToast('⚠️ اكتب اسم المجموعة'); return; }
@@ -395,7 +555,47 @@
       }
     };
 
+    window.saveGroupManager = async function (groupId) {
+      if (adminRole !== 'main') return;
+      const userInput = document.getElementById('mgrUser-' + groupId);
+      const passInput = document.getElementById('mgrPass-' + groupId);
+      const usernameRaw = (userInput.value || '').trim();
+      const passRaw = (passInput.value || '').trim();
+
+      if (!usernameRaw) { showToast('⚠️ اكتب اسم مستخدم لمدير المجموعة'); return; }
+      if (!/^[a-zA-Z0-9._-]{3,30}$/.test(usernameRaw)) {
+        showToast('⚠️ اسم المستخدم: 3-30 حرفاً (إنجليزي/أرقام/._-) بدون مسافات');
+        return;
+      }
+      const usernameLower = usernameRaw.toLowerCase();
+      const dup = groups.find(g => g.id !== groupId && (g.managerUsername || '').toLowerCase() === usernameLower);
+      if (dup) { showToast('⚠️ اسم المستخدم مستخدم لمدير مجموعة أخرى'); return; }
+
+      const g = groups.find(x => x.id === groupId);
+      let passwordHash = g ? g.managerPasswordHash : '';
+      if (passRaw) {
+        if (passRaw.length < 4) { showToast('⚠️ كلمة المرور يجب أن تكون 4 أحرف/أرقام على الأقل'); return; }
+        passwordHash = await hashPassword(passRaw);
+      } else if (!passwordHash) {
+        showToast('⚠️ اكتب كلمة مرور لمدير المجموعة');
+        return;
+      }
+
+      try {
+        await setDoc(doc(db, 'groups', groupId), {
+          managerUsername: usernameRaw,
+          managerPasswordHash: passwordHash
+        }, { merge: true });
+        passInput.value = '';
+        showToast('✅ تم حفظ بيانات مدير المجموعة');
+      } catch (e) {
+        console.error(e);
+        showToast('⚠️ تعذر حفظ مدير المجموعة: تحقق من Firestore Rules');
+      }
+    };
+
     window.deleteGroup = async function (groupId, groupName) {
+      if (adminRole !== 'main') return;
       if (!confirm(`هل تريد حذف المجموعة "${groupName}"؟ سيتم حذف محتواها أيضاً.`)) return;
       try {
         const related = contentItems.filter(c => c.groupId === groupId);
@@ -433,6 +633,15 @@
                 <span class="pill">📖 ${textsCount} نص</span>
                 <span class="pill">✏️ ${exCount} تمرين</span>
               </div>
+              <details class="mgr-box">
+                <summary>👤 مدير المجموعة: ${g.managerUsername ? '<span class="code-badge">' + esc(g.managerUsername) + '</span>' : '<span style="color:#d97706;">غير معيّن</span>'} (اضغط للتعيين/التعديل)</summary>
+                <div class="mgr-row">
+                  <input type="text" id="mgrUser-${esc(g.id)}" placeholder="اسم المستخدم" value="${esc(g.managerUsername || '')}" />
+                  <input type="text" id="mgrPass-${esc(g.id)}" placeholder="كلمة المرور (اتركها فارغة لعدم تغييرها)" />
+                  <button class="btn btn-primary btn-sm" onclick="saveGroupManager('${esc(g.id)}')">حفظ المدير</button>
+                </div>
+                <div class="hint" style="margin-top:6px;">يدخل من تبويب "مدير مجموعة" في صفحة لوحة التحكم، ويمكنه إضافة وحذف الاختبارات لهذه المجموعة فقط.</div>
+              </details>
             </div>
             <div class="inline-actions">
               <button class="btn btn-outline btn-sm" onclick="selectGroup('${esc(g.id)}')">إدارة المحتوى</button>
@@ -443,6 +652,7 @@
     }
 
     window.selectGroup = function (groupId) {
+      if (adminRole !== 'main') return;
       selectedGroupId = groupId;
       document.getElementById('contentGroupSelect').value = groupId;
       renderContentList();
@@ -451,6 +661,15 @@
 
     function renderGroupSelect() {
       const sel = document.getElementById('contentGroupSelect');
+      if (adminRole === 'group') {
+        const g = groups.find(x => x.id === managedGroupId);
+        sel.innerHTML = `<option value="${esc(managedGroupId)}">${esc(g ? g.name : 'مجموعتي')}</option>`;
+        sel.value = managedGroupId;
+        selectedGroupId = managedGroupId;
+        renderContentList();
+        return;
+      }
+
       const prev = selectedGroupId || sel.value;
       if (!groups.length) {
         sel.innerHTML = '<option value="">— لا توجد مجموعات —</option>';
@@ -467,14 +686,21 @@
       } else {
         selectedGroupId = sel.value;
       }
+      renderContentList();
     }
 
     window.onContentGroupChange = function () {
-      selectedGroupId = document.getElementById('contentGroupSelect').value;
+      if (adminRole === 'group') {
+        selectedGroupId = managedGroupId;
+        document.getElementById('contentGroupSelect').value = managedGroupId;
+      } else {
+        selectedGroupId = document.getElementById('contentGroupSelect').value;
+      }
       renderContentList();
     };
 
     window.switchContentTab = function (tab) {
+      if (adminRole === 'group') tab = 'tests';
       activeContentTab = tab;
       ['tests','texts','exercises'].forEach(t => {
         document.getElementById('tabBtn-' + t).classList.toggle('active', t === tab);
@@ -497,7 +723,13 @@
     }
 
     window.addContentItem = async function () {
-      const groupId = document.getElementById('contentGroupSelect').value;
+      let groupId = document.getElementById('contentGroupSelect').value;
+      let tab = activeContentTab;
+      if (adminRole === 'group') {
+        groupId = managedGroupId;
+        tab = 'tests';
+      }
+
       if (!groupId) { showToast('⚠️ اختر المجموعة أولاً'); return; }
       const group = groups.find(g => g.id === groupId);
       const title = document.getElementById('itemTitleInput').value.trim();
@@ -506,7 +738,7 @@
 
       if (!title) { showToast('⚠️ اكتب عنوان العنصر'); return; }
       if (!url) { showToast('⚠️ اكتب رابط/مسار صفحة HTML'); return; }
-      if (activeContentTab === 'tests') {
+      if (tab === 'tests') {
         if (!testCode) { showToast('⚠️ أدخل كود الاختبار (6 أرقام + حرفين)'); return; }
         if (!isValidTestCode(testCode)) { showToast('⚠️ كود الاختبار يجب أن يكون 6 أرقام ثم حرفين (مثال: 123456AB)'); return; }
         const dup = contentItems.find(c => c.groupId === groupId && c.tab === 'tests' && (c.testCode || '').toUpperCase() === testCode);
@@ -517,10 +749,10 @@
         await addDoc(collection(db, 'content'), {
           groupId,
           groupName: group ? group.name : '',
-          tab: activeContentTab,
+          tab,
           title,
           url,
-          testCode: activeContentTab === 'tests' ? testCode : '',
+          testCode: tab === 'tests' ? testCode : '',
           createdAt: serverTimestamp()
         });
         document.getElementById('itemTitleInput').value = '';
@@ -534,6 +766,12 @@
     };
 
     window.deleteContentItem = async function (id) {
+      const item = contentItems.find(c => c.id === id);
+      if (adminRole === 'group') {
+        if (!item || item.groupId !== managedGroupId || item.tab !== 'tests') {
+          return showToast('⚠️ لا تملك صلاحية حذف هذا العنصر');
+        }
+      }
       if (!confirm('هل تريد حذف هذا العنصر؟')) return;
       try {
         await deleteDoc(doc(db, 'content', id));
@@ -546,19 +784,21 @@
 
     function renderContentList() {
       const el = document.getElementById('contentList');
-      const groupId = selectedGroupId || document.getElementById('contentGroupSelect').value;
+      const groupId = adminRole === 'group' ? managedGroupId : (selectedGroupId || document.getElementById('contentGroupSelect').value);
+      const tab = adminRole === 'group' ? 'tests' : activeContentTab;
+
       if (!groupId) {
         el.innerHTML = '<div class="empty">اختر مجموعة أولاً لعرض محتواها.</div>';
         return;
       }
-      const items = contentItems.filter(c => c.groupId === groupId && c.tab === activeContentTab);
+      const items = contentItems.filter(c => c.groupId === groupId && c.tab === tab);
       if (!items.length) {
-        const label = activeContentTab === 'tests' ? 'اختبارات' : (activeContentTab === 'texts' ? 'نصوص' : 'تمارين');
+        const label = tab === 'tests' ? 'اختبارات' : (tab === 'texts' ? 'نصوص' : 'تمارين');
         el.innerHTML = `<div class="empty">لا يوجد ${label} في هذه المجموعة بعد. أضف أول عنصر من النموذج أعلاه.</div>`;
         return;
       }
       el.innerHTML = items.map((item, idx) => {
-        const codePart = activeContentTab === 'tests'
+        const codePart = tab === 'tests'
           ? `<span>كود الاختبار: <span class="code-badge">${esc(item.testCode || '-')}</span></span>`
           : '';
         const safeUrl = esc(item.url || '');
