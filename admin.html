@@ -642,12 +642,20 @@ Which word means "كبير"?,big,small,red,fast,1</div>
       <!-- GROUP CONTENT MANAGEMENT (main tab: content) -->
       <div class="card hidden" id="contentCard">
         <h2 class="section-title" id="contentSectionTitle">محتوى المجموعات (الاختبارات / النصوص / التمارين)</h2>
-        <p class="section-desc" id="contentSectionDesc">عرض الاختبارات والمحتوى المضاف لكل مجموعة.</p>
+        <p class="section-desc" id="contentSectionDesc">عرض الاختبارات والنصوص والتمارين المضافة لكل مجموعة. الطالب لا يرى في التبويبات إلا العناصر المفعّلة فقط.</p>
 
         <div class="toolbar">
           <div class="form-group">
             <label for="contentGroupSelect">المجموعة</label>
             <select id="contentGroupSelect" onchange="onContentGroupChange()"></select>
+          </div>
+          <div class="form-group" id="contentStatusFilterWrap" style="min-width:210px; flex:0;">
+            <label for="contentStatusFilter">حالة التفعيل</label>
+            <select id="contentStatusFilter" onchange="renderContentList()">
+              <option value="all">الكل (مفعّل وغير مفعّل)</option>
+              <option value="active">المفعّل فقط</option>
+              <option value="inactive">غير المفعّل فقط</option>
+            </select>
           </div>
           <div class="form-group" style="min-width:160px; flex:0;">
             <label>&nbsp;</label>
@@ -690,7 +698,12 @@ Which word means "كبير"?,big,small,red,fast,1</div>
         </div>
 
         <div class="divider"></div>
-        <h3 style="margin-bottom:12px; color:#0f172a;" id="contentListTitle">الاختبارات المضافة</h3>
+        <h3 style="margin-bottom:10px; color:#0f172a;" id="contentListTitle">الاختبارات المضافة</h3>
+        <div id="contentActiveSummary" class="hint" style="margin:0 0 10px; font-weight:700; color:#334155;"></div>
+        <div id="contentBulkActiveBox" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+          <button class="btn btn-success btn-sm" onclick="setAllGroupContentActive(true)">✅ تفعيل الكل في هذا التبويب</button>
+          <button class="btn btn-outline btn-sm" onclick="setAllGroupContentActive(false)">⏸️ إلغاء تفعيل الكل في هذا التبويب</button>
+        </div>
         <div id="contentList" class="list"></div>
       </div>
 
@@ -1122,7 +1135,7 @@ Which word means "كبير"?,big,small,red,fast,1</div>
       else if (tab === 'bank') show(['bankGeneralCard']);
       else if (tab === 'passages') show(['bankPassagesCard']);
       else if (tab === 'quiz') show(['createQuizCard']);
-      else if (tab === 'content') show(['contentCard']);
+      else if (tab === 'content') { show(['contentCard']); renderContentList(); }
       else if (tab === 'students' && isMain) show(['studentsCard']);
       else if (tab === 'results' && !isMain) show(['groupResultsCard']);
       else if (tab === 'cheats') { show(['cheatLogsCard']); renderCheatLogs(); }
@@ -1264,6 +1277,9 @@ Which word means "كبير"?,big,small,red,fast,1</div>
       document.getElementById('groupAdminBanner').classList.toggle('hidden', isMain);
       document.getElementById('tabBtn-texts').classList.toggle('hidden', !isMain);
       document.getElementById('tabBtn-exercises').classList.toggle('hidden', !isMain);
+      document.getElementById('contentStatusFilterWrap').classList.toggle('hidden', !isMain);
+      document.getElementById('contentBulkActiveBox').classList.toggle('hidden', !isMain);
+      if (!isMain) document.getElementById('contentStatusFilter').value = 'all';
 
       switchBankSubTab(isMain ? 'add' : 'browse');
       switchPassagesSubTab(isMain ? 'add' : 'browse');
@@ -1274,11 +1290,11 @@ Which word means "كبير"?,big,small,red,fast,1</div>
 
       if (!isMain) {
         document.getElementById('contentSectionTitle').textContent = 'اختبارات المجموعة';
-        document.getElementById('contentSectionDesc').textContent = 'هنا تظهر الاختبارات التي تم إنشاؤها أو إضافتها لمجموعتك. (النصوص والتمارين يضيفها المدير الرئيسي)';
+        document.getElementById('contentSectionDesc').textContent = 'هنا تظهر الاختبارات الخاصة بمجموعتك مع حالة تفعيلها. تفعيل ظهور المحتوى للطلاب أو إخفاؤه من صلاحيات المدير الرئيسي فقط.';
         switchContentTab('tests');
       } else {
         document.getElementById('contentSectionTitle').textContent = 'محتوى المجموعات (الاختبارات / النصوص / التمارين)';
-        document.getElementById('contentSectionDesc').textContent = 'عرض الاختبارات والمحتوى المضاف لكل مجموعة.';
+        document.getElementById('contentSectionDesc').textContent = 'الطالب لا يرى في التبويبات (الاختبارات / النصوص / التمارين) إلا المحتوى المفعّل فقط. استخدم زر التفعيل/إلغاء التفعيل لكل عنصر أو أزرار التفعيل الجماعي — تُحدَّث صفحة الطالب فوراً دون تحديث.';
         switchContentTab('tests');
       }
       updateGroupAdminBanner();
@@ -2574,6 +2590,7 @@ Which word means "كبير"?,big,small,red,fast,1</div>
           unitLabel: labelParts.join(' — '),
           questions: draftQuestions,
           passages: draftPassages,
+          active: true,
           createdAt: serverTimestamp()
         });
         clearDraftPreview();
@@ -2616,6 +2633,7 @@ Which word means "كبير"?,big,small,red,fast,1</div>
           title,
           url,
           testCode: tab === 'tests' ? testCode : '',
+          active: true,
           createdAt: serverTimestamp()
         });
         document.getElementById('linkTitleInput').value = '';
@@ -2645,41 +2663,114 @@ Which word means "كبير"?,big,small,red,fast,1</div>
       }
     };
 
+    window.toggleContentItemActive = async function (id) {
+      if (adminRole !== 'main') { showToast('⚠️ تفعيل أو إلغاء تفعيل المحتوى من صلاحيات المدير الرئيسي فقط'); return; }
+      const item = getGroupContentItems().find(c => c.id === id);
+      if (!item) { showToast('⚠️ العنصر غير موجود'); return; }
+      const nextActive = item.active === false;
+      try {
+        await setDoc(doc(db, 'content', id), { active: nextActive, updatedAt: serverTimestamp() }, { merge: true });
+        showToast(nextActive ? '✅ تم تفعيل العنصر — أصبح ظاهراً للطلاب في تبويبه' : '⏸️ تم إلغاء تفعيل العنصر — أصبح مخفياً عن الطلاب في تبويبه');
+        renderContentList();
+      } catch (e) {
+        console.error(e);
+        showToast('⚠️ تعذر تغيير حالة تفعيل العنصر');
+      }
+    };
+
+    window.setAllGroupContentActive = async function (nextActive) {
+      if (adminRole !== 'main') { showToast('⚠️ هذه العملية من صلاحيات المدير الرئيسي فقط'); return; }
+      const groupId = selectedGroupId || document.getElementById('contentGroupSelect').value;
+      const tab = ['tests', 'texts', 'exercises'].includes(activeContentTab) ? activeContentTab : 'tests';
+      if (!groupId) { showToast('⚠️ اختر المجموعة أولاً'); return; }
+      const targets = getGroupContentItems().filter(c =>
+        c.groupId === groupId && c.tab === tab && (c.active !== false) !== nextActive
+      );
+      if (!targets.length) {
+        showToast(nextActive ? 'ℹ️ جميع عناصر هذا التبويب مفعّلة بالفعل' : 'ℹ️ جميع عناصر هذا التبويب غير مفعّلة بالفعل');
+        return;
+      }
+      const tabLabel = tab === 'tests' ? 'الاختبارات' : (tab === 'texts' ? 'النصوص' : 'التمارين');
+      const actionLabel = nextActive ? 'تفعيل' : 'إلغاء تفعيل';
+      if (!confirm(`هل تريد ${actionLabel} جميع عناصر تبويب «${tabLabel}» في هذه المجموعة (${targets.length} عنصر)؟`)) return;
+      try {
+        for (const item of targets) {
+          await setDoc(doc(db, 'content', item.id), { active: nextActive, updatedAt: serverTimestamp() }, { merge: true });
+        }
+        showToast(nextActive ? `✅ تم تفعيل ${targets.length} عنصر وأصبحت ظاهرة للطلاب` : `⏸️ تم إلغاء تفعيل ${targets.length} عنصر وأصبحت مخفية عن الطلاب`);
+        renderContentList();
+      } catch (e) {
+        console.error(e);
+        showToast('⚠️ حدث خطأ أثناء تغيير التفعيل الجماعي');
+      }
+    };
+
     function renderContentList() {
       const el = document.getElementById('contentList');
       if (!el) return;
+      const isMain = adminRole === 'main';
       const groupId = adminRole === 'group' ? managedGroupId : (selectedGroupId || document.getElementById('contentGroupSelect').value);
       const tab = adminRole === 'group' ? 'tests' : activeContentTab;
 
       if (!groupId) {
         el.innerHTML = '<div class="empty">اختر مجموعة أولاً لعرض محتواها.</div>';
+        const sum0 = document.getElementById('contentActiveSummary');
+        if (sum0) sum0.textContent = '';
         return;
       }
-      const items = getGroupContentItems().filter(c => c.groupId === groupId && c.tab === tab);
+      const allTabItems = getGroupContentItems().filter(c => c.groupId === groupId && c.tab === tab);
+      const activeCount = allTabItems.filter(c => c.active !== false).length;
+      const inactiveCount = allTabItems.length - activeCount;
+      const summaryEl = document.getElementById('contentActiveSummary');
+      if (summaryEl) {
+        summaryEl.textContent = isMain
+          ? `المفعّل (يظهر للطالب): ${activeCount}  •  غير المفعّل (مخفي عن الطالب): ${inactiveCount} — التفعيل فوري في تبويبات الطالب دون تحديث الصفحة.`
+          : `اختباراتك المفعّلة الظاهرة للطلاب حالياً: ${activeCount} من أصل ${allTabItems.length}.`;
+      }
+
+      let items = allTabItems;
+      if (isMain) {
+        const filterEl = document.getElementById('contentStatusFilter');
+        const f = filterEl ? filterEl.value : 'all';
+        if (f === 'active') items = allTabItems.filter(c => c.active !== false);
+        else if (f === 'inactive') items = allTabItems.filter(c => c.active === false);
+      }
       if (!items.length) {
         const label = tab === 'tests' ? 'اختبارات' : (tab === 'texts' ? 'نصوص' : 'تمارين');
-        el.innerHTML = `<div class="empty">لا يوجد ${label} في هذه المجموعة بعد.</div>`;
+        el.innerHTML = allTabItems.length
+          ? `<div class="empty">لا توجد عناصر مطابقة لخيار حالة التفعيل المختار (يوجد ${allTabItems.length} عنصر في هذا التبويب).</div>`
+          : `<div class="empty">لا يوجد ${label} في هذه المجموعة بعد.</div>`;
         return;
       }
       el.innerHTML = items.map((item, idx) => {
         const isQuiz = item.kind === 'quiz' || (Array.isArray(item.questions) && item.questions.length > 0);
+        const isActive = item.active !== false;
         const meta = isQuiz
-          ? `<span class="pill pill-green">اختبار إلكتروني (${(item.questions || []).length} سؤال)</span>
+          ? `<span class="pill pill-blue">اختبار إلكتروني (${(item.questions || []).length} سؤال)</span>
              ${item.unitLabel ? `<span>الوحدة: ${esc(item.unitLabel)}</span>` : ''}
              <span>كود الاختبار: <span class="code-badge">${esc(item.testCode || '-')}</span></span>`
           : (tab === 'tests'
             ? `<span class="pill">رابط HTML</span> <span>كود الاختبار: <span class="code-badge">${esc(item.testCode || '-')}</span></span>`
             : `<span>الصفحة: <span class="code-badge" style="max-width:260px; overflow:hidden; text-overflow:ellipsis;">${esc(item.url || '')}</span></span>`);
+        const statusPill = isActive
+          ? '<span class="pill pill-green">مفعّل — يظهر للطالب</span>'
+          : '<span class="pill pill-amber">غير مفعّل — مخفي عن الطالب</span>';
+        const toggleBtn = isMain
+          ? (isActive
+            ? `<button class="btn btn-outline btn-sm" onclick="toggleContentItemActive('${esc(item.id)}')">⏸️ إلغاء التفعيل</button>`
+            : `<button class="btn btn-success btn-sm" onclick="toggleContentItemActive('${esc(item.id)}')">▶️ تفعيل</button>`)
+          : '';
         const linkBtn = !isQuiz && item.url
           ? `<a class="btn btn-outline btn-sm" href="${esc(item.url)}" target="_blank" rel="noopener">فتح</a>`
           : '';
         return `
-          <div class="list-item">
+          <div class="list-item"${isActive ? '' : ' style="opacity:0.8; background:#fafafa;"'}>
             <div class="list-item-main">
               <div class="list-item-title">${idx + 1}. ${esc(item.title || 'بدون عنوان')}</div>
-              <div class="list-item-meta">${meta}</div>
+              <div class="list-item-meta">${statusPill}${meta}</div>
             </div>
             <div class="inline-actions">
+              ${toggleBtn}
               ${linkBtn}
               <button class="btn btn-danger btn-sm" onclick="deleteContentItem('${esc(item.id)}')">حذف</button>
             </div>

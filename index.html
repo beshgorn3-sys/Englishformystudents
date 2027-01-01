@@ -768,6 +768,10 @@
       document.getElementById('groupsPage').classList.remove('hidden');
     };
 
+    function isContentItemActive(item) {
+      return !!item && item.active !== false;
+    }
+
     function subscribeGroupContent(groupId) {
       if (unsubContent) unsubContent();
       const q = query(collection(db, 'content'), where('groupId', '==', groupId));
@@ -775,6 +779,13 @@
         groupContent = snap.docs.map(d => ({ id: d.id, ...d.data() }))
           .filter(c => c.tab === 'tests' || c.tab === 'texts' || c.tab === 'exercises')
           .sort((a,b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        if (pendingTest && typeof window.closeTestGate === 'function') {
+          const stillActive = groupContent.some(c => c.id === pendingTest.id && c.tab === 'tests' && isContentItemActive(c));
+          if (!stillActive) {
+            window.closeTestGate();
+            showToast('⚠️ تم إلغاء تفعيل هذا الاختبار من قبل المدير حالياً');
+          }
+        }
         renderActiveTab();
       }, (err) => {
         console.error(err);
@@ -829,7 +840,7 @@
 
     function renderTests() {
       const el = document.getElementById('testsList');
-      const items = groupContent.filter(c => c.tab === 'tests');
+      const items = groupContent.filter(c => c.tab === 'tests' && isContentItemActive(c));
       if (!items.length) {
         el.innerHTML = '<div class="empty"><div class="empty-icon">📝</div><div>لا توجد اختبارات في هذه المجموعة حالياً.</div></div>';
         return;
@@ -855,7 +866,7 @@
 
     function renderSimpleList(tab, containerId, label, icon) {
       const el = document.getElementById(containerId);
-      const items = groupContent.filter(c => c.tab === tab);
+      const items = groupContent.filter(c => c.tab === tab && isContentItemActive(c));
       if (!items.length) {
         el.innerHTML = `<div class="empty"><div class="empty-icon">${icon}</div><div>لا يوجد ${esc(label)} في هذه المجموعة حالياً.</div></div>`;
         return;
@@ -874,8 +885,8 @@
 
     window.requestTestOpen = function (itemId) {
       if (isExamSessionActive()) { showToast('⚠️ يوجد اختبار مفتوح بالفعل'); return; }
-      const item = groupContent.find(c => c.id === itemId && c.tab === 'tests');
-      if (!item) { showToast('⚠️ الاختبار غير موجود'); return; }
+      const item = groupContent.find(c => c.id === itemId && c.tab === 'tests' && isContentItemActive(c));
+      if (!item) { showToast('⚠️ هذا الاختبار غير متاح حالياً'); return; }
       pendingTest = item;
       document.getElementById('testGateTitle').textContent = 'الاختبار: ' + (item.title || '');
       document.getElementById('testCodeInput').value = '';
@@ -899,13 +910,19 @@
     window.submitTestCode = function () {
       hideMsg('testGateMsg');
       if (!pendingTest) return;
+      const latestTest = groupContent.find(c => c.id === pendingTest.id && c.tab === 'tests' && isContentItemActive(c));
+      if (!latestTest) {
+        closeTestGate();
+        showToast('⚠️ هذا الاختبار غير متاح حالياً');
+        return;
+      }
       const entered = document.getElementById('testCodeInput').value.trim().toUpperCase();
-      const expected = String(pendingTest.testCode || '').trim().toUpperCase();
+      const expected = String(latestTest.testCode || '').trim().toUpperCase();
       if (!entered) return showMsg('testGateMsg', '⚠️ أدخل كود الاختبار.', 'error');
       if (!expected) return showMsg('testGateMsg', '⚠️ هذا الاختبار لا يملك كوداً مضبوطاً. راجع المدير.', 'error');
       if (entered !== expected) return showMsg('testGateMsg', '⚠️ كود الاختبار غير صحيح.', 'error');
 
-      const test = pendingTest;
+      const test = latestTest;
       closeTestGate();
       // Anti-cheat session starts right after entering the test code (inside user gesture for fullscreen).
       startExamSession(Array.isArray(test.questions) && test.questions.length > 0 ? 'quiz' : 'external', test);
@@ -920,6 +937,7 @@
     window.openContentItem = function (itemId) {
       const item = groupContent.find(c => c.id === itemId);
       if (!item) { showToast('⚠️ العنصر غير موجود'); return; }
+      if (!isContentItemActive(item)) { showToast('⚠️ هذا المحتوى غير متاح حالياً'); return; }
       if (item.tab === 'tests') { requestTestOpen(itemId); return; }
       if (item.kind === 'text_post') {
         openTextPost(item);
