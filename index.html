@@ -242,7 +242,6 @@
             <h2 class="section-title" id="groupTitle">المجموعة</h2>
             <p class="section-desc" style="margin-bottom:0;">المحتوى الخاص بهذه المجموعة فقط.</p>
           </div>
-          <div class="small-muted">كود المجموعة: <span class="group-code" id="groupCodeBadge"></span></div>
         </div>
 
         <div class="tabs">
@@ -513,9 +512,8 @@
         snap.forEach(d => { groupsMap[d.id] = { id: d.id, ...d.data() }; });
         renderMyGroups();
         if (activeGroup && groupsMap[activeGroup.id]) {
-          activeGroup = { ...activeGroup, ...groupsMap[activeGroup.id] };
+          activeGroup = { id: activeGroup.id, name: activeGroup.name };
           document.getElementById('groupTitle').textContent = activeGroup.name || 'المجموعة';
-          document.getElementById('groupCodeBadge').textContent = activeGroup.code || '-';
         }
       });
 
@@ -548,13 +546,12 @@
       list.innerHTML = unique.map(m => {
         const g = groupsMap[m.groupId] || {};
         const name = g.name || m.groupName || 'مجموعة';
-        const code = g.code || m.groupCode || '';
         const missing = !groupsMap[m.groupId];
         return `
           <div class="group-card">
             <div>
               <h3>${esc(name)}</h3>
-              <div class="group-meta">${missing ? '<span style="color:#dc2626;">(المجموعة غير متاحة حالياً)</span>' : 'كود: <span class="group-code">' + esc(code) + '</span>'}</div>
+              ${missing ? '<div class="group-meta"><span style="color:#dc2626;">(المجموعة غير متاحة حالياً)</span></div>' : ''}
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:auto;">
               <button class="btn btn-primary btn-sm" onclick="openGroup('${esc(m.groupId)}')" ${missing ? 'disabled style="opacity:.5;cursor:not-allowed;"' : ''}>دخول المجموعة</button>
@@ -591,7 +588,6 @@
           studentName: currentUser.name,
           groupId: g.id,
           groupName: g.name || '',
-          groupCode: g.code || '',
           joinedAt: serverTimestamp()
         });
         document.getElementById('joinCodeInput').value = '';
@@ -609,9 +605,8 @@
       const isMember = myMemberships.find(m => m.groupId === groupId);
       if (!isMember) { showToast('⚠️ يجب الانضمام للمجموعة أولاً بالكود'); return; }
 
-      activeGroup = { id: g.id, name: g.name, code: g.code };
+      activeGroup = { id: g.id, name: g.name };
       document.getElementById('groupTitle').textContent = g.name || 'المجموعة';
-      document.getElementById('groupCodeBadge').textContent = g.code || '-';
       document.getElementById('groupsPage').classList.add('hidden');
       document.getElementById('groupPage').classList.remove('hidden');
       closeViewer();
