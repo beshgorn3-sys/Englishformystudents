@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة تحكم المدير - إدارة الدروس وإنجازات الطلاب</title>
+  <title>لوحة تحكم المدير - المجموعات والمحتوى</title>
   <style>
     :root {
       --primary: #2563eb;
@@ -21,615 +21,232 @@
       --border: #cbd5e1;
       --text: #1e293b;
       --muted: #64748b;
-      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-    }
-
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      line-height: 1.65;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.65; }
     .hidden { display: none !important; }
-
     header {
       background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #2563eb 100%);
-      color: #fff;
-      padding: 15px 22px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.16);
-      position: sticky;
-      top: 0;
-      z-index: 100;
+      color: #fff; padding: 15px 22px; box-shadow: 0 4px 16px rgba(15,23,42,0.16);
+      position: sticky; top: 0; z-index: 100;
     }
-
-    .header-inner {
-      max-width: 1040px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
+    .header-inner { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand { font-size: 1.18rem; font-weight: 800; }
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .nav-link { background: rgba(255,255,255,0.16); color:#fff; border:1px solid rgba(255,255,255,0.36); padding:8px 15px; border-radius:10px; text-decoration:none; font-size:0.9rem; font-weight:700; }
+    .nav-link:hover { background: rgba(255,255,255,0.28); }
+    .container { max-width: 1100px; margin: 24px auto; padding: 0 16px 64px; }
+    .card { background: var(--card); border-radius: 18px; padding: 24px; box-shadow: var(--shadow); border: 1px solid #e2e8f0; margin-bottom: 22px; }
+    .login-box { max-width: 460px; margin: 42px auto; text-align: center; padding: 32px 26px; }
+    .login-badge { display:inline-block; background:var(--primary-light); color:var(--primary-dark); font-weight:800; font-size:0.85rem; padding:5px 14px; border-radius:999px; margin-bottom:12px; }
+    .login-box h2 { font-size:1.5rem; color:var(--secondary); margin-bottom:8px; }
+    .login-box p { color:var(--muted); margin-bottom:20px; font-size:0.95rem; }
+    .form-group { margin-bottom: 16px; text-align: right; }
+    .form-group label { display:block; margin-bottom:7px; font-weight:700; color:#334155; font-size:0.94rem; }
+    input, select, textarea {
+      width:100%; padding:12px 14px; border:1px solid var(--border); border-radius:12px;
+      font-size:0.96rem; background:#fff; color:var(--text); outline:none; transition: border-color .18s, box-shadow .18s;
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 1.18rem;
-      font-weight: 800;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .nav-link {
-      background: rgba(255, 255, 255, 0.16);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.36);
-      padding: 8px 15px;
-      border-radius: 10px;
-      text-decoration: none;
-      font-size: 0.9rem;
-      font-weight: 700;
-      transition: background 0.18s ease;
-    }
-
-    .nav-link:hover {
-      background: rgba(255, 255, 255, 0.28);
-    }
-
-    .container {
-      max-width: 1020px;
-      margin: 24px auto;
-      padding: 0 16px 64px;
-    }
-
-    .card {
-      background: var(--card);
-      border-radius: 18px;
-      padding: 24px;
-      box-shadow: var(--shadow-md);
-      border: 1px solid #e2e8f0;
-      margin-bottom: 22px;
-    }
-
-    .login-box {
-      max-width: 460px;
-      margin: 42px auto;
-      text-align: center;
-      padding: 32px 26px;
-    }
-
-    .login-badge {
-      display: inline-block;
-      background: var(--primary-light);
-      color: var(--primary-dark);
-      font-weight: 800;
-      font-size: 0.85rem;
-      padding: 5px 14px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-    }
-
-    .login-box h2 {
-      font-size: 1.52rem;
-      color: var(--secondary);
-      margin-bottom: 8px;
-    }
-
-    .login-box p {
-      color: var(--muted);
-      margin-bottom: 20px;
-      font-size: 0.95rem;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-      margin-bottom: 22px;
-    }
-
-    .stat-card {
-      background: var(--card);
-      border: 1px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 18px 20px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .stat-label {
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: var(--muted);
-    }
-
-    .stat-value {
-      font-size: 1.65rem;
-      font-weight: 900;
-      color: var(--secondary);
-    }
-
-    .section-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding-bottom: 14px;
-      margin-bottom: 20px;
-      border-bottom: 1.5px solid #e2e8f0;
-    }
-
-    .section-header h2,
-    .section-header h3 {
-      color: var(--secondary);
-      font-weight: 800;
-    }
-
-    .lessons-bar {
-      background: #f8fafc;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 20px;
-    }
-
-    .lessons-bar-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .active-lesson-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--success-light);
-      color: #166534;
-      font-weight: 800;
-      font-size: 0.85rem;
-      padding: 4px 12px;
-      border-radius: 999px;
-    }
-
-    .lessons-selector-row {
-      display: grid;
-      grid-template-columns: 1fr auto auto auto;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .form-group {
-      text-align: right;
-      margin-bottom: 18px;
-    }
-
-    .form-group label {
-      display: block;
-      font-weight: 700;
-      margin-bottom: 7px;
-      font-size: 0.95rem;
-      color: var(--secondary);
-    }
-
-    input[type="text"],
-    input[type="password"],
-    input[type="number"],
-    input[type="url"],
-    select,
-    textarea {
-      width: 100%;
-      padding: 11px 14px;
-      border: 1.5px solid var(--border);
-      border-radius: 11px;
-      font-size: 0.98rem;
-      background: #fff;
-      color: var(--text);
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.13);
-    }
-
-    .two-col-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
-    }
-
+    input:focus, select:focus, textarea:focus { border-color:#93c5fd; box-shadow:0 0 0 4px rgba(37,99,235,0.08); }
+    textarea { resize: vertical; min-height: 90px; }
+    .hint { font-size:0.82rem; color:var(--muted); margin-top:6px; }
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 18px;
-      border-radius: 11px;
-      border: none;
-      font-size: 0.94rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.18s ease;
+      display:inline-flex; align-items:center; justify-content:center; gap:8px;
+      padding:11px 18px; border:none; border-radius:12px; font-size:0.94rem; font-weight:800;
+      cursor:pointer; transition: transform .05s, background .18s, opacity .18s; white-space:nowrap;
     }
-
-    .btn:active { transform: scale(0.99); }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-dark); }
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-success:hover { background: #15803d; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-danger:hover { background: #b91c1c; }
-    .btn-outline {
-      background: #fff;
-      color: var(--text);
-      border: 1.5px solid var(--border);
-    }
-    .btn-outline:hover { background: #f8fafc; }
-    .btn-sm { padding: 7px 13px; font-size: 0.85rem; border-radius: 9px; }
-    .btn-block { width: 100%; }
-
-    .speed-grid {
-      background: #f8fafc;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 14px;
-      padding: 15px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-    }
-
-    .extractor-toolbar {
-      background: #f8fafc;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 14px;
-      padding: 15px;
-      margin-bottom: 14px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 11px;
-      align-items: end;
-    }
-
-    .admin-pair-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr auto;
-      gap: 10px;
-      margin-bottom: 10px;
-      align-items: center;
-    }
-
-    .logs-filter-bar {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 10px;
-      margin-bottom: 10px;
-    }
-
-    .logs-filter-bar input,
-    .logs-filter-bar select {
-      width: auto;
-      min-width: 185px;
-      padding: 9px 13px;
-      font-size: 0.92rem;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 8px;
-      font-size: 0.94rem;
-    }
-
-    th, td {
-      border: 1px solid #e2e8f0;
-      padding: 12px 14px;
-      text-align: right;
-      vertical-align: middle;
-    }
-
-    th {
-      background: #f8fafc;
-      font-weight: 800;
-      color: var(--secondary);
-    }
-
-    tbody tr:hover {
-      background: #f8fafc;
-    }
-
-    .ops-pill {
-      display: inline-block;
-      background: var(--success-light);
-      color: #166534;
-      font-weight: 800;
-      font-size: 0.82rem;
-      padding: 3px 10px;
-      border-radius: 999px;
-      margin-right: 6px;
-    }
-
-    .actions-summary {
-      font-size: 0.86rem;
-      color: #334155;
-      line-height: 1.55;
-    }
-
-    .count-badge {
-      background: var(--primary-light);
-      color: var(--primary-dark);
-      padding: 3px 11px;
-      border-radius: 999px;
-      font-size: 0.86rem;
-      font-weight: 800;
-      margin-right: 6px;
-    }
-
-    .status-note {
-      font-size: 0.86rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #0f172a;
-      color: #fff;
-      padding: 11px 22px;
-      border-radius: 11px;
-      font-weight: 700;
-      z-index: 9999;
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25);
-    }
-
-    @media (max-width: 720px) {
-      .lessons-selector-row { grid-template-columns: 1fr 1fr; }
-    }
-
-    @media (max-width: 600px) {
-      .admin-pair-row { grid-template-columns: 1fr 1fr auto; gap: 6px; }
-    }
+    .btn:hover { opacity:0.96; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background:var(--primary); color:#fff; }
+    .btn-primary:hover { background:var(--primary-dark); }
+    .btn-success { background:var(--success); color:#fff; }
+    .btn-danger { background:#ef4444; color:#fff; }
+    .btn-outline { background:#fff; color:#334155; border:1px solid var(--border); }
+    .btn-outline:hover { background:#f8fafc; }
+    .btn-sm { padding:8px 12px; font-size:0.84rem; border-radius:10px; }
+    .btn-block { width:100%; }
+    .section-title { font-size:1.15rem; font-weight:800; color:var(--secondary); margin-bottom:6px; }
+    .section-desc { color:var(--muted); font-size:0.92rem; margin-bottom:18px; }
+    .divider { height:1px; background:#e2e8f0; margin:20px 0; }
+    .grid-2 { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+    .grid-3 { display:grid; grid-template-columns: repeat(3, 1fr); gap:16px; }
+    @media (max-width: 800px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    .stats-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:14px; margin-bottom:20px; }
+    .stat-card { background:#fff; border:1px solid #e2e8f0; border-radius:16px; padding:18px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); }
+    .stat-label { color:var(--muted); font-size:0.86rem; font-weight:700; margin-bottom:6px; }
+    .stat-value { font-size:1.8rem; font-weight:900; color:var(--primary-dark); }
+    .status-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:16px; padding:12px 14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; font-size:0.88rem; color:var(--muted); }
+    .status-ok { color:#15803d; font-weight:700; }
+    .status-err { color:#b91c1c; font-weight:700; }
+    .toolbar { display:flex; gap:10px; flex-wrap:wrap; align-items:end; margin-bottom:16px; }
+    .toolbar .form-group { margin-bottom:0; min-width:220px; flex:1; }
+    .list { display:flex; flex-direction:column; gap:10px; }
+    .list-item { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; padding:14px 16px; border:1px solid #e2e8f0; border-radius:14px; background:#fbfdff; }
+    .list-item-main { min-width:0; flex:1; }
+    .list-item-title { font-weight:800; color:#0f172a; margin-bottom:4px; word-break: break-word; }
+    .list-item-meta { font-size:0.84rem; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px 14px; }
+    .pill { display:inline-block; padding:3px 10px; border-radius:999px; font-size:0.76rem; font-weight:800; background:#eef2ff; color:#3730a3; }
+    .pill-green { background:#dcfce7; color:#166534; }
+    .pill-amber { background:#fef3c7; color:#92400e; }
+    .pill-red { background:#fee2e2; color:#991b1b; }
+    .empty { padding:22px; text-align:center; color:var(--muted); border:1px dashed #cbd5e1; border-radius:14px; background:#f8fafc; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse: collapse; min-width: 620px; }
+    th, td { padding:12px 10px; border-bottom:1px solid #e2e8f0; text-align:right; vertical-align:top; font-size:0.92rem; }
+    th { color:#334155; font-weight:800; background:#f8fafc; }
+    .code-badge { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background:#f1f5f9; border:1px solid #e2e8f0; padding:3px 8px; border-radius:8px; font-size:0.88rem; font-weight:700; color:#0f172a; direction:ltr; display:inline-block; }
+    .inline-actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:12px 20px; border-radius:12px; box-shadow:0 10px 24px rgba(0,0,0,0.2); z-index:500; font-weight:700; max-width:min(560px, calc(100vw - 32px)); text-align:center; }
+    .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+    .tab-btn { padding:10px 16px; border-radius:10px; border:1px solid var(--border); background:#fff; color:#475569; font-weight:800; cursor:pointer; }
+    .tab-btn.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .note-box { background:#fffbeb; border:1px solid #fde68a; color:#78350f; padding:12px 14px; border-radius:12px; font-size:0.9rem; margin-bottom:16px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; direction:ltr; }
   </style>
 </head>
 <body>
-
   <header>
     <div class="header-inner">
-      <div class="brand">
-        <span>⚙️</span>
-        <span>لوحة تحكم المدير - إدارة الدروس والمتابعة</span>
-      </div>
+      <div class="brand">🛠️ لوحة تحكم المدير</div>
       <div class="header-actions">
-        <a href="index.html" class="nav-link">صفحة الطالب (`index.html`) 🎓</a>
-        <button class="btn btn-outline btn-sm hidden" id="adminLogoutBtn" type="button" onclick="logoutAdmin()">خروج</button>
+        <span id="adminHeaderInfo" class="hidden" style="font-size:0.9rem; color:#dbeafe;">إدارة المجموعات والمحتوى</span>
+        <a class="nav-link" href="index.html">صفحة الطالب</a>
+        <button id="logoutBtn" class="nav-link hidden" onclick="logoutAdmin()" style="cursor:pointer;">خروج</button>
       </div>
     </div>
   </header>
 
   <div class="container">
-    <div id="adminLoginCard" class="card login-box">
-      <div class="login-badge">🔐 منطقة الإدارة</div>
-      <h2>تسجيل دخول المدير</h2>
-      <p>أدخل كلمة المرور لإدارة الدروس وتحديد الدرس النشط ومتابعة سجل إنجازات الطلاب</p>
+    <div id="loginCard" class="card login-box">
+      <div class="login-badge">خاص بالمدير</div>
+      <h2>دخول لوحة التحكم</h2>
+      <p>أدخل كلمة مرور المدير لإدارة المجموعات والاختبارات والنصوص والتمارين.</p>
       <div class="form-group">
-        <label for="adminPassInput">كلمة المرور (الافتراضية: 1234)</label>
-        <input type="password" id="adminPassInput" placeholder="••••" onkeyup="if(event.key==='Enter') loginAdmin()" />
+        <label for="adminPassInput">كلمة المرور</label>
+        <input type="password" id="adminPassInput" placeholder="أدخل كلمة المرور" onkeydown="if(event.key==='Enter') loginAdmin()" />
       </div>
-      <button class="btn btn-primary btn-block" type="button" onclick="loginAdmin()">دخول لوحة التحكم 🚀</button>
+      <button class="btn btn-primary btn-block" onclick="loginAdmin()">دخول</button>
+      <p id="loginError" class="hidden" style="color:#dc2626; margin-top:12px; font-weight:700;">كلمة المرور غير صحيحة.</p>
     </div>
 
-    <div id="adminDashboard" class="hidden">
+    <div id="dashboard" class="hidden">
+      <div class="status-bar">
+        <span id="syncStatus" class="status-ok">جارٍ الاتصال بـ Firestore...</span>
+        <span id="syncTime"></span>
+      </div>
+
       <div class="stats-grid">
-        <div class="stat-card">
-          <span class="stat-label">👨‍🎓 الطلاب المسجلون بالإنجازات</span>
-          <span class="stat-value" id="statStudentsCount">0</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-label">🏆 إجمالي الإنجازات المنفذة</span>
-          <span class="stat-value" id="statCompletionsCount">0</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-label">📚 دروس الصف المحدد</span>
-          <span class="stat-value" id="statLessonsCount">0</span>
-        </div>
+        <div class="stat-card"><div class="stat-label">المجموعات</div><div class="stat-value" id="statGroups">0</div></div>
+        <div class="stat-card"><div class="stat-label">الطلاب المسجلون</div><div class="stat-value" id="statStudents">0</div></div>
+        <div class="stat-card"><div class="stat-label">عناصر المحتوى</div><div class="stat-value" id="statContent">0</div></div>
       </div>
 
       <div class="card">
-        <div class="section-header">
-          <div>
-            <h2>إعدادات الدروس والمحتوى الدراسي</h2>
-            <div class="status-note">اختر الدرس المراد تعديله أو عيّن الدرس النشط الذي يظهر للطالب</div>
-          </div>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <label for="adminGradeSelect" style="font-weight:800;">الصف الدراسي:</label>
-            <select id="adminGradeSelect" style="width:auto;" onchange="onAdminGradeChange()">
-              <option value="5">الصف الخامس</option>
-              <option value="6">الصف السادس</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="lessons-bar">
-          <div class="lessons-bar-top">
-            <div>
-              <strong>🗂️ دروس الصف المحدد:</strong>
-              <span class="active-lesson-pill" id="activeLessonBadge">الدرس النشط للطالب: -</span>
-            </div>
-            <button class="btn btn-primary btn-sm" type="button" onclick="createNewLesson()">➕ إضافة درس جديد</button>
-          </div>
-
-          <div class="lessons-selector-row">
-            <select id="adminLessonSelect" onchange="onAdminLessonChange()"></select>
-            <button class="btn btn-success btn-sm" type="button" onclick="setSelectedLessonAsActive()">⭐ تعيين كدرس نشط للطالب</button>
-            <button class="btn btn-outline btn-sm" type="button" onclick="duplicateCurrentLesson()">📄 نسخ الدرس</button>
-            <button class="btn btn-danger btn-sm" type="button" onclick="deleteCurrentLesson()">🗑️ حذف الدرس</button>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="adminLessonTitleInput">🏷️ عنوان الدرس:</label>
-          <input type="text" id="adminLessonTitleInput" placeholder="مثال: الدرس الأول - سامي والمدينة" />
-        </div>
-
-        <div class="form-group">
-          <label for="adminNoteInput">📌 ملاحظات المعلم للطالب:</label>
-          <textarea id="adminNoteInput" rows="2"></textarea>
-        </div>
-
-        <div class="form-group">
-          <label for="adminTextInput">📖 النص الإنجليزي المطلوب قراءته:</label>
-          <textarea id="adminTextInput" rows="4" dir="ltr" style="text-align:left;"></textarea>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-            <button class="btn btn-outline btn-sm" type="button" onclick="previewAdminSpeech()">🔊 تجربة نطق النص</button>
-            <button class="btn btn-outline btn-sm" type="button" onclick="stopAdminSpeech()">⏹️ إيقاف الصوت</button>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label>🐢 تحكم المدير في سرعات القراءة (تظهر كـ 3 سرعات للطالب)</label>
-          <div class="speed-grid">
-            <div>
-              <label for="speedUltraSlowInput" style="font-size:0.84rem;">أبطأ من البطيئة (مثلاً 0.48):</label>
-              <input type="number" id="speedUltraSlowInput" step="0.05" min="0.25" max="0.9" value="0.48" />
-            </div>
-            <div>
-              <label for="speedSlowInput" style="font-size:0.84rem;">بطيئة (مثلاً 0.72):</label>
-              <input type="number" id="speedSlowInput" step="0.05" min="0.4" max="1.1" value="0.72" />
-            </div>
-            <div>
-              <label for="speedNormalInput" style="font-size:0.84rem;">عادية (مثلاً 0.95):</label>
-              <input type="number" id="speedNormalInput" step="0.05" min="0.6" max="1.5" value="0.95" />
-            </div>
-            <div>
-              <label for="speedDefaultSelect" style="font-size:0.84rem;">السرعة الافتراضية للطالب:</label>
-              <select id="speedDefaultSelect">
-                <option value="ultraSlow">أبطأ من البطيئة</option>
-                <option value="slow">بطيئة</option>
-                <option value="normal">عادية</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div class="two-col-grid">
+        <h2 class="section-title">1) إنشاء مجموعة جديدة</h2>
+        <p class="section-desc">أنشئ مجموعة للطلاب. سيستخدم الطلاب <strong>كود المجموعة</strong> للانضمام إليها، ولن يروا محتوى المجموعات الأخرى.</p>
+        <div class="grid-2">
           <div class="form-group">
-            <label for="adminScrambleCountInput">🔤 عدد كلمات نشاط (الكلمات المبعثرة) لإتمام الإنجاز:</label>
-            <input type="number" id="adminScrambleCountInput" min="1" value="5" />
+            <label for="groupNameInput">اسم المجموعة</label>
+            <input type="text" id="groupNameInput" placeholder="مثال: خامس أ - فصل 1" />
           </div>
-
           <div class="form-group">
-            <label for="adminYoutubeInput">🎬 رابط فيديو يوتيوب (اختياري):</label>
-            <input type="url" id="adminYoutubeInput" dir="ltr" style="text-align:left;" placeholder="https://www.youtube.com/watch?v=..." />
+            <label for="groupCodeInput">كود دخول المجموعة</label>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="groupCodeInput" class="mono" placeholder="مثال: G5A2027" style="flex:1;" />
+              <button class="btn btn-outline" type="button" onclick="generateGroupCode()">توليد</button>
+            </div>
+            <div class="hint">كود بسيط تعطيه لطلاب المجموعة ليتمكنوا من الدخول إليها.</div>
           </div>
         </div>
-
-        <div class="form-group">
-          <label for="adminTranslationInput">🌐 ترجمة النص الكاملة باللغة العربية:</label>
-          <textarea id="adminTranslationInput" rows="3"></textarea>
-        </div>
-
-        <div class="form-group">
-          <label>🔗 كلمات الأنشطة (توصيل الكلمات + لعبة الذاكرة + الكلمات المبعثرة):</label>
-
-          <div class="extractor-toolbar">
-            <div>
-              <label for="extractPosType" style="font-size:0.85rem;">نوع الكلمات المستخرجة:</label>
-              <select id="extractPosType">
-                <option value="all">جميع الكلمات المناسبة</option>
-                <option value="noun">أسماء (Nouns)</option>
-                <option value="verb">أفعال (Verbs)</option>
-                <option value="adjective">صفات (Adjectives)</option>
-              </select>
-            </div>
-            <div>
-              <label for="extractWordCount" style="font-size:0.85rem;">عدد الكلمات المستخرجة (0 أو فارغ = الكل):</label>
-              <input type="number" id="extractWordCount" min="0" placeholder="الكل" />
-            </div>
-            <div>
-              <button class="btn btn-primary btn-block" type="button" id="extractWordsBtn" onclick="extractWordsFromPassage()">✨ استخراج من النص</button>
-            </div>
-            <div>
-              <button class="btn btn-outline btn-block" type="button" onclick="addAdminWordRow()">➕ إضافة كلمة أخرى</button>
-            </div>
-          </div>
-
-          <div class="admin-pair-row" style="font-weight:800; color:var(--muted); font-size:0.88rem;">
-            <div>الكلمة باللغة الإنجليزية</div>
-            <div>الترجمة باللغة العربية</div>
-            <div>حذف</div>
-          </div>
-          <div id="adminWordsContainer"></div>
-        </div>
-
-        <div class="form-group">
-          <label for="adminExtraDictInput">📚 قاموس كلمات إضافية داخل النص (الصيغة: word=ترجمة في كل سطر):</label>
-          <textarea id="adminExtraDictInput" rows="3" dir="ltr" style="text-align:left;"></textarea>
-        </div>
-
-        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
-          <button class="btn btn-success" type="button" onclick="saveAdminData()">💾 حفظ التعديلات في Firebase</button>
-          <button class="btn btn-outline" type="button" onclick="resetDefaultData()">استعادة البيانات الافتراضية</button>
-        </div>
+        <button class="btn btn-primary" onclick="createGroup()">+ إنشاء المجموعة</button>
       </div>
 
       <div class="card">
-        <div class="section-header">
-          <div>
-            <h3>📋 سجل إنجازات الطلاب <span class="count-badge" id="logsCountBadge">0</span></h3>
-            <div class="status-note" id="firebaseSyncStatus">جارٍ الاستماع لقاعدة البيانات Firebase...</div>
+        <h2 class="section-title">2) المجموعات</h2>
+        <p class="section-desc">اختر مجموعة لإدارة محتواها (اختبارات / نصوص / تمارين).</p>
+        <div id="groupsList" class="list"></div>
+      </div>
+
+      <div class="card" id="contentCard">
+        <h2 class="section-title">3) محتوى المجموعة</h2>
+        <p class="section-desc">أضف صفحات HTML التي رفعتها يدوياً على GitHub Pages إلى التبويب المناسب. ضع رابط الصفحة (أو مسارها داخل الموقع مثل <span class="mono">pages/test1.html</span>).</p>
+
+        <div class="toolbar">
+          <div class="form-group">
+            <label for="contentGroupSelect">المجموعة</label>
+            <select id="contentGroupSelect" onchange="onContentGroupChange()"></select>
           </div>
-          <button class="btn btn-danger btn-sm" type="button" onclick="clearStudentLogs()">🗑️ مسح السجل من Firebase</button>
+          <div class="form-group" style="min-width:160px; flex:0;">
+            <label>&nbsp;</label>
+            <button class="btn btn-outline btn-block" onclick="refreshContentList()">تحديث القائمة</button>
+          </div>
         </div>
 
-        <div class="logs-filter-bar">
-          <input type="text" id="logSearchName" placeholder="بحث باسم الطالب..." oninput="renderStudentLogs()" />
-          <select id="logFilterGrade" onchange="renderStudentLogs()">
-            <option value="all">جميع الصفوف</option>
-            <option value="الصف الخامس">الصف الخامس</option>
-            <option value="الصف السادس">الصف السادس</option>
-          </select>
+        <div class="note-box">
+          <strong>كيف تضيف صفحة HTML؟</strong>
+          1) ارفع ملف HTML يدوياً إلى مستودع GitHub Pages الخاص بالتطبيق. 2) انسخ رابط/مسار الصفحة. 3) أضفها هنا في التبويب المناسب. (التبويبات تكون فارغة حتى تضيف صفحات.)
         </div>
 
-        <div style="overflow-x:auto;">
+        <div class="tabs">
+          <button class="tab-btn active" id="tabBtn-tests" onclick="switchContentTab('tests')">📝 الاختبارات</button>
+          <button class="tab-btn" id="tabBtn-texts" onclick="switchContentTab('texts')">📖 النصوص</button>
+          <button class="tab-btn" id="tabBtn-exercises" onclick="switchContentTab('exercises')">✏️ التمارين</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <h3 style="margin-bottom:12px; color:#0f172a;" id="addFormTitle">إضافة اختبار جديد</h3>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="itemTitleInput">عنوان العنصر</label>
+            <input type="text" id="itemTitleInput" placeholder="مثال: اختبار الوحدة الأولى" />
+          </div>
+          <div class="form-group">
+            <label for="itemUrlInput">رابط/مسار صفحة HTML</label>
+            <input type="text" id="itemUrlInput" class="mono" placeholder="pages/unit1-test.html أو https://..." dir="ltr" style="text-align:left;" />
+          </div>
+        </div>
+        <div class="grid-2" id="testCodeRow">
+          <div class="form-group">
+            <label for="itemTestCodeInput">كود الاختبار (6 أرقام + حرفين)</label>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="itemTestCodeInput" class="mono" placeholder="مثال: 123456AB" maxlength="8" style="flex:1;" />
+              <button class="btn btn-outline" type="button" onclick="generateTestCode()">توليد كود</button>
+            </div>
+            <div class="hint">يحتاج الطالب إدخال هذا الكود لفتح الاختبار. الصيغة: 6 أرقام ثم حرفان إنجليزيان.</div>
+          </div>
+          <div class="form-group">
+            <label>&nbsp;</label>
+            <div class="hint" style="padding:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px;">مثال صالح: <span class="mono">482910AB</span> — احفظ الكود لتسليمه للطلاب.</div>
+          </div>
+        </div>
+        <button class="btn btn-success" onclick="addContentItem()" id="addItemBtn">+ إضافة الاختبار</button>
+
+        <div class="divider"></div>
+
+        <h3 style="margin-bottom:12px; color:#0f172a;" id="contentListTitle">الاختبارات المضافة</h3>
+        <div id="contentList" class="list"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">4) الطلاب المسجلون</h2>
+        <p class="section-desc">قائمة الطلاب الذين أنشأوا حسابات في التطبيق (للمتابعة). يتم إخفاء كلمات المرور هنا.</p>
+        <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>#</th>
-                <th>اسم الطالب وعدد الإنجازات</th>
-                <th>الصف</th>
-                <th>الإنجازات المنفذة</th>
-                <th>آخر إنجاز</th>
+                <th>الاسم</th>
+                <th>اسم المستخدم</th>
+                <th>المجموعات المنضم إليها</th>
+                <th>تاريخ التسجيل</th>
               </tr>
             </thead>
-            <tbody id="studentLogsBody"></tbody>
+            <tbody id="studentsTableBody"></tbody>
           </table>
         </div>
+        <div id="studentsEmpty" class="empty hidden" style="margin-top:10px;">لا يوجد طلاب مسجلون بعد.</div>
       </div>
     </div>
   </div>
@@ -639,12 +256,9 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
-      getDatabase,
-      ref,
-      set,
-      remove,
-      onValue
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+      getFirestore, doc, setDoc, addDoc, getDoc, getDocs,
+      collection, onSnapshot, deleteDoc, query, where, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyB3uNHVHOHoWrbXosby7tDIEvmRxhEQMks",
@@ -656,840 +270,343 @@
       appId: "1:72551101585:web:a4badc619ea6ddfe9ebb30"
     };
 
-    const BUILTIN_DICT = {
-      my: "ملكي", name: "اسم", is: "يكون", sami: "سامي",
-      i: "أنا", live: "يعيش", in: "في", a: "أداة تنكير", big: "كبير",
-      city: "مدينة", with: "مع", family: "عائلة", every: "كل",
-      morning: "صباح", wake: "يستيقظ", up: "فوق", early: "مبكراً",
-      eat: "يأكل", healthy: "صحي", breakfast: "فطور", and: "و",
-      go: "يذهب", to: "إلى", school: "مدرسة", by: "بواسطة", bus: "حافلة",
-      favorite: "مفضل", subject: "مادة دراسية", english: "اللغة الإنجليزية",
-      because: "لأن", love: "يحب", reading: "قراءة", stories: "قصص",
-      nature: "الطبيعة", very: "جداً", important: "مهم", for: "لـ",
-      all: "جميع", living: "حية", things: "أشياء",
-      on: "على", earth: "كوكب الأرض", trees: "الأشجار", give: "يعطي",
-      us: "لنا", clean: "نظيف", air: "هواء", shade: "ظل",
-      during: "خلال", hot: "حار", summer: "الصيف", days: "أيام",
-      we: "نحن", must: "يجب", protect: "يحمي", our: "لنا",
-      environment: "البيئة", planting: "زراعة", more: "أكثر",
-      keeping: "الحفاظ على", parks: "الحدائق"
-    };
-
-    const NOUNS_SET = new Set([
-      "name", "city", "family", "morning", "breakfast", "school", "bus",
-      "subject", "english", "stories", "nature", "things", "earth", "trees",
-      "air", "shade", "summer", "days", "environment", "parks", "water",
-      "book", "books", "teacher", "student", "students", "home", "house",
-      "garden", "gardens", "river", "sun", "moon", "bird", "birds", "friend"
-    ]);
-
-    const VERBS_SET = new Set([
-      "live", "lives", "wake", "wakes", "eat", "eats", "go", "goes", "love",
-      "loves", "give", "gives", "protect", "protects", "plant", "planting",
-      "keep", "keeping", "read", "reading", "play", "plays", "study", "help",
-      "helps", "visit", "visits", "drink", "drinks", "walk", "walks"
-    ]);
-
-    const ADJECTIVES_SET = new Set([
-      "big", "early", "healthy", "favorite", "important", "living", "clean",
-      "hot", "small", "happy", "good", "nice", "new", "old", "tall", "short",
-      "fast", "slow", "cold", "warm", "green", "blue", "red", "kind", "smart"
-    ]);
-
-    const STOP_WORDS = new Set([
-      "a", "an", "the", "is", "are", "was", "were", "am", "be", "been",
-      "in", "on", "at", "to", "for", "of", "with", "by", "from", "and",
-      "or", "but", "because", "if", "when", "my", "your", "his", "her",
-      "its", "our", "their", "i", "you", "he", "she", "it", "we", "they",
-      "me", "him", "us", "them", "this", "that", "these", "those", "very",
-      "all", "more", "must", "can", "will", "do", "does", "did"
-    ]);
-
-    const DEFAULT_SPEEDS = {
-      ultraSlow: 0.48,
-      slow: 0.72,
-      normal: 0.95,
-      defaultPreset: "ultraSlow"
-    };
-
-    function createDefaultGradeStructure(gradeKey) {
-      const isG5 = gradeKey === "5";
-      const baseLesson = isG5 ? {
-        title: "الدرس الأول: سامي والمدينة",
-        order: 1,
-        note: "أهلاً بطلاب الصف الخامس الأبطال! استمعوا للنص جيداً، واضغطوا على أي كلمة لمعرفة لفظها وترجمتها، ثم حلوا الأنشطة.",
-        text: "My name is Sami. I live in a big city with my family. Every morning, I wake up early, eat a healthy breakfast, and go to school by bus. My favorite subject is English because I love reading stories.",
-        translation: "اسمي سامي. أعيش في مدينة كبيرة مع عائلتي. في كل صباح، أستيقظ مبكراً، وأتناول فطوراً صحياً، وأذهب إلى المدرسة بالحافلة. مادتي الدراسية المفضلة هي اللغة الإنجليزية لأنني أحب قراءة القصص.",
-        youtubeUrl: "https://www.youtube.com/watch?v=hq3yfQnllfQ",
-        extraDict: "sami=سامي\nbus=حافلة",
-        scrambledWordCount: 5,
-        speeds: { ...DEFAULT_SPEEDS },
-        words: [
-          { en: "City", ar: "مدينة" },
-          { en: "Family", ar: "عائلة" },
-          { en: "Morning", ar: "صباح" },
-          { en: "Healthy", ar: "صحي" },
-          { en: "Breakfast", ar: "فطور" },
-          { en: "School", ar: "مدرسة" },
-          { en: "Subject", ar: "مادة دراسية" },
-          { en: "Stories", ar: "قصص" }
-        ]
-      } : {
-        title: "الدرس الأول: الطبيعة والبيئة",
-        order: 1,
-        note: "أعزائي طلاب الصف السادس: ركزوا على نطق الكلمات الجديدة واستخدموا زر ترجمة النص للتحقق من فهمكم.",
-        text: "Nature is very important for all living things on Earth. Trees give us clean air and shade during hot summer days. We must protect our environment by planting more trees and keeping our parks clean.",
-        translation: "الطبيعة مهمة جداً لجميع الكائنات الحية على كوكب الأرض. تمنحنا الأشجار الهواء النظيف والظل خلال أيام الصيف الحارة. يجب علينا حماية بيئتنا من خلال زراعة المزيد من الأشجار والحفاظ على نظافة حدائقنا.",
-        youtubeUrl: "https://www.youtube.com/watch?v=WmVLcj-XbdM",
-        extraDict: "trees=الأشجار\nparks=الحدائق",
-        scrambledWordCount: 5,
-        speeds: { ...DEFAULT_SPEEDS },
-        words: [
-          { en: "Nature", ar: "الطبيعة" },
-          { en: "Important", ar: "مهم" },
-          { en: "Earth", ar: "كوكب الأرض" },
-          { en: "Clean", ar: "نظيف" },
-          { en: "Shade", ar: "ظل" },
-          { en: "Summer", ar: "الصيف" },
-          { en: "Protect", ar: "يحمي" },
-          { en: "Environment", ar: "البيئة" }
-        ]
-      };
-
-      return {
-        activeLessonId: "lesson_1",
-        lessons: {
-          lesson_1: baseLesson
-        },
-        ...baseLesson
-      };
-    }
-
-    function buildDefaultData() {
-      return {
-        "5": createDefaultGradeStructure("5"),
-        "6": createDefaultGradeStructure("6")
-      };
-    }
-
-    function normalizeGradeRecord(gradeKey, raw) {
-      const fallback = createDefaultGradeStructure(gradeKey);
-      if (!raw || typeof raw !== "object") return fallback;
-
-      let lessonsObj = {};
-      if (raw.lessons && typeof raw.lessons === "object" && Object.keys(raw.lessons).length > 0) {
-        Object.entries(raw.lessons).forEach(([lid, ldata], idx) => {
-          lessonsObj[lid] = {
-            title: (ldata && ldata.title) || `الدرس ${idx + 1}`,
-            order: typeof (ldata && ldata.order) === "number" ? ldata.order : idx + 1,
-            note: (ldata && ldata.note) || "",
-            text: (ldata && ldata.text) || "",
-            translation: (ldata && ldata.translation) || "",
-            youtubeUrl: (ldata && ldata.youtubeUrl) || "",
-            extraDict: (ldata && ldata.extraDict) || "",
-            scrambledWordCount: (ldata && ldata.scrambledWordCount) || 5,
-            speeds: { ...DEFAULT_SPEEDS, ...((ldata && ldata.speeds) || {}) },
-            words: Array.isArray(ldata && ldata.words) && ldata.words.length ? ldata.words : fallback.lessons.lesson_1.words
-          };
-        });
-      } else {
-        lessonsObj.lesson_1 = {
-          title: "الدرس الأول",
-          order: 1,
-          note: raw.note ?? fallback.lessons.lesson_1.note,
-          text: raw.text ?? fallback.lessons.lesson_1.text,
-          translation: raw.translation ?? fallback.lessons.lesson_1.translation,
-          youtubeUrl: raw.youtubeUrl ?? fallback.lessons.lesson_1.youtubeUrl,
-          extraDict: raw.extraDict ?? fallback.lessons.lesson_1.extraDict,
-          scrambledWordCount: raw.scrambledWordCount ?? 5,
-          speeds: { ...DEFAULT_SPEEDS, ...(raw.speeds || {}) },
-          words: Array.isArray(raw.words) && raw.words.length ? raw.words : fallback.lessons.lesson_1.words
-        };
-      }
-
-      const activeId = (raw.activeLessonId && lessonsObj[raw.activeLessonId])
-        ? raw.activeLessonId
-        : Object.keys(lessonsObj)[0];
-
-      const activeLesson = lessonsObj[activeId];
-
-      return {
-        activeLessonId: activeId,
-        lessons: lessonsObj,
-        note: activeLesson.note,
-        text: activeLesson.text,
-        translation: activeLesson.translation,
-        youtubeUrl: activeLesson.youtubeUrl,
-        extraDict: activeLesson.extraDict,
-        scrambledWordCount: activeLesson.scrambledWordCount,
-        speeds: { ...DEFAULT_SPEEDS, ...(activeLesson.speeds || {}) },
-        words: activeLesson.words
-      };
-    }
-
-    const LOCAL_CACHE_KEY = "edu_mystudents_5271e_cache_v3";
+    const ADMIN_PASSWORD = "506090";
     const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
+    const db = getFirestore(app);
 
-    let appData = loadCachedData();
-    let latestLogs = [];
-    let selectedEditingLessonId = null;
-
-    function loadCachedData() {
-      try {
-        const raw = localStorage.getItem(LOCAL_CACHE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          return {
-            "5": normalizeGradeRecord("5", parsed["5"]),
-            "6": normalizeGradeRecord("6", parsed["6"])
-          };
-        }
-      } catch (e) {}
-      return buildDefaultData();
-    }
-
-    function saveCachedData(data) {
-      try {
-        localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(data));
-      } catch (e) {}
-    }
-
-    function setSyncStatus(text, isError = false) {
-      const el = document.getElementById("firebaseSyncStatus");
-      if (!el) return;
-      el.textContent = text;
-      el.style.color = isError ? "#b91c1c" : "#15803d";
-    }
-
-    onValue(ref(db, "grades"), (snapshot) => {
-      const val = snapshot.val();
-      if (val) {
-        appData = {
-          "5": normalizeGradeRecord("5", val["5"]),
-          "6": normalizeGradeRecord("6", val["6"])
-        };
-        saveCachedData(appData);
-        if (!document.getElementById("adminDashboard").classList.contains("hidden")) {
-          populateLessonSelector();
-          refreshLessonsStat();
-        }
-      }
-    }, (err) => {
-      console.error(err);
-      setSyncStatus("⚠️ خطأ في قراءة المحتوى من Firebase: تحقق من إنشاء Realtime Database وقواعد Rules", true);
-    });
-
-    onValue(ref(db, "student_logs"), (snapshot) => {
-      setSyncStatus("✅ متصل بقاعدة بيانات Firebase (تحديث مباشر)");
-      const val = snapshot.val();
-      if (!val) {
-        latestLogs = [];
-      } else {
-        latestLogs = Object.entries(val)
-          .map(([key, item]) => ({ id: key, ...item }))
-          .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-      }
-      renderStudentLogs();
-    }, (err) => {
-      console.error(err);
-      setSyncStatus("⚠️ تعذر قراءة سجل الطلاب من Firebase: تأكد من تفعيل Realtime Database والسماح بالقراءة والكتابة", true);
-    });
+    let groups = [];
+    let contentItems = [];
+    let students = [];
+    let memberships = [];
+    let activeContentTab = 'tests'; // tests | texts | exercises
+    let selectedGroupId = '';
 
     function showToast(msg) {
-      const el = document.getElementById("toastMsg");
-      if (!el) return;
+      const el = document.getElementById('toastMsg');
       el.textContent = msg;
-      el.classList.remove("hidden");
+      el.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
     }
 
-    function getSortedLessonsList(gradeKey) {
-      const gradeObj = appData[gradeKey] || createDefaultGradeStructure(gradeKey);
-      return Object.entries(gradeObj.lessons || {})
-        .map(([id, lesson]) => ({ id, ...lesson }))
-        .sort((a, b) => (a.order || 0) - (b.order || 0));
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
-    window.refreshLessonsStat = function() {
-      const gradeKey = document.getElementById("adminGradeSelect")?.value || "5";
-      const list = getSortedLessonsList(gradeKey);
-      const el = document.getElementById("statLessonsCount");
-      if (el) el.textContent = list.length;
+    function setSync(ok, msg) {
+      const el = document.getElementById('syncStatus');
+      el.textContent = msg;
+      el.className = ok ? 'status-ok' : 'status-err';
+      document.getElementById('syncTime').textContent = 'آخر تحديث: ' + new Date().toLocaleString('ar-EG');
+    }
 
-      const gradeObj = appData[gradeKey];
-      const activeId = gradeObj?.activeLessonId;
-      const activeTitle = gradeObj?.lessons?.[activeId]?.title || "الدرس الأول";
-      const badgeEl = document.getElementById("activeLessonBadge");
-      if (badgeEl) {
-        badgeEl.textContent = `الدرس النشط للطالب: ${activeTitle}`;
-      }
-    };
-
-    window.loginAdmin = function() {
-      const pass = document.getElementById("adminPassInput").value.trim();
-      if (pass === "1234") {
-        document.getElementById("adminLoginCard").classList.add("hidden");
-        document.getElementById("adminDashboard").classList.remove("hidden");
-        document.getElementById("adminLogoutBtn").classList.remove("hidden");
-        onAdminGradeChange();
-        renderStudentLogs();
-        showToast("✅ تم الدخول إلى لوحة التحكم");
+    window.loginAdmin = function () {
+      const pass = document.getElementById('adminPassInput').value.trim();
+      if (pass === ADMIN_PASSWORD) {
+        document.getElementById('loginCard').classList.add('hidden');
+        document.getElementById('dashboard').classList.remove('hidden');
+        document.getElementById('logoutBtn').classList.remove('hidden');
+        document.getElementById('adminHeaderInfo').classList.remove('hidden');
+        document.getElementById('loginError').classList.add('hidden');
+        startListeners();
       } else {
-        showToast("❌ كلمة المرور غير صحيحة (الافتراضية: 1234)");
+        document.getElementById('loginError').classList.remove('hidden');
       }
     };
 
-    window.logoutAdmin = function() {
-      stopAdminSpeech();
-      document.getElementById("adminPassInput").value = "";
-      document.getElementById("adminDashboard").classList.add("hidden");
-      document.getElementById("adminLogoutBtn").classList.add("hidden");
-      document.getElementById("adminLoginCard").classList.remove("hidden");
+    window.logoutAdmin = function () {
+      document.getElementById('adminPassInput').value = '';
+      document.getElementById('dashboard').classList.add('hidden');
+      document.getElementById('loginCard').classList.remove('hidden');
+      document.getElementById('logoutBtn').classList.add('hidden');
+      document.getElementById('adminHeaderInfo').classList.add('hidden');
     };
 
-    function populateLessonSelector(preferredId = null) {
-      const gradeKey = document.getElementById("adminGradeSelect").value;
-      const gradeObj = appData[gradeKey] || createDefaultGradeStructure(gradeKey);
-      const list = getSortedLessonsList(gradeKey);
-      const select = document.getElementById("adminLessonSelect");
-      if (!select) return;
+    function startListeners() {
+      onSnapshot(collection(db, 'groups'), (snap) => {
+        groups = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+          .sort((a,b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        renderGroups();
+        renderGroupSelect();
+        updateStats();
+        setSync(true, '✅ متصل بـ Firestore (تحديث مباشر)');
+      }, (err) => { console.error(err); setSync(false, '⚠️ تعذر قراءة المجموعات من Firestore: تحقق من الإعدادات و Rules'); });
 
-      const targetId = preferredId && gradeObj.lessons[preferredId]
-        ? preferredId
-        : (selectedEditingLessonId && gradeObj.lessons[selectedEditingLessonId]
-          ? selectedEditingLessonId
-          : gradeObj.activeLessonId);
+      onSnapshot(collection(db, 'content'), (snap) => {
+        contentItems = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+          .sort((a,b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        renderContentList();
+        updateStats();
+      }, (err) => { console.error(err); setSync(false, '⚠️ تعذر قراءة المحتوى من Firestore'); });
 
-      selectedEditingLessonId = targetId;
+      onSnapshot(collection(db, 'students'), (snap) => {
+        students = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+          .sort((a,b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        renderStudents();
+        updateStats();
+      }, (err) => { console.error(err); setSync(false, '⚠️ تعذر قراءة الطلاب من Firestore'); });
 
-      select.innerHTML = list.map(item => {
-        const isActiveMark = item.id === gradeObj.activeLessonId ? " ★ (نشط للطالب)" : "";
-        return `<option value="${item.id}" ${item.id === targetId ? "selected" : ""}>${item.title}${isActiveMark}</option>`;
-      }).join("");
+      onSnapshot(collection(db, 'memberships'), (snap) => {
+        memberships = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderStudents();
+        renderGroups();
+      }, (err) => { console.error(err); /* memberships may be empty */ });
     }
 
-    window.onAdminGradeChange = function() {
-      const gradeKey = document.getElementById("adminGradeSelect").value;
-      const gradeObj = appData[gradeKey] || createDefaultGradeStructure(gradeKey);
-      selectedEditingLessonId = gradeObj.activeLessonId;
-      populateLessonSelector(selectedEditingLessonId);
-      loadLessonIntoForm(selectedEditingLessonId);
-      refreshLessonsStat();
-    };
-
-    window.onAdminLessonChange = function() {
-      const select = document.getElementById("adminLessonSelect");
-      if (!select) return;
-      selectedEditingLessonId = select.value;
-      loadLessonIntoForm(selectedEditingLessonId);
-    };
-
-    function loadLessonIntoForm(lessonId) {
-      const gradeKey = document.getElementById("adminGradeSelect").value;
-      const gradeObj = appData[gradeKey] || createDefaultGradeStructure(gradeKey);
-      const lesson = gradeObj.lessons[lessonId] || Object.values(gradeObj.lessons)[0];
-      if (!lesson) return;
-
-      const sp = { ...DEFAULT_SPEEDS, ...(lesson.speeds || {}) };
-
-      document.getElementById("adminLessonTitleInput").value = lesson.title || "";
-      document.getElementById("adminNoteInput").value = lesson.note || "";
-      document.getElementById("adminTextInput").value = lesson.text || "";
-      document.getElementById("adminTranslationInput").value = lesson.translation || "";
-      document.getElementById("adminYoutubeInput").value = lesson.youtubeUrl || "";
-      document.getElementById("adminExtraDictInput").value = lesson.extraDict || "";
-      document.getElementById("adminScrambleCountInput").value = lesson.scrambledWordCount || 5;
-
-      document.getElementById("speedUltraSlowInput").value = sp.ultraSlow;
-      document.getElementById("speedSlowInput").value = sp.slow;
-      document.getElementById("speedNormalInput").value = sp.normal;
-      document.getElementById("speedDefaultSelect").value = sp.defaultPreset || "ultraSlow";
-
-      const wordsList = Array.isArray(lesson.words) && lesson.words.length
-        ? lesson.words
-        : createDefaultGradeStructure(gradeKey).words;
-
-      if (document.getElementById("extractWordCount")) {
-        document.getElementById("extractWordCount").value = "";
-      }
-
-      const container = document.getElementById("adminWordsContainer");
-      container.innerHTML = "";
-      wordsList.forEach(pair => {
-        addAdminWordRow(pair.en || "", pair.ar || "");
-      });
+    function updateStats() {
+      document.getElementById('statGroups').textContent = groups.length;
+      document.getElementById('statStudents').textContent = students.length;
+      document.getElementById('statContent').textContent = contentItems.length;
     }
 
-    function collectFormLessonPayload(existingOrder = 1) {
-      const title = (document.getElementById("adminLessonTitleInput")?.value || "").trim() || "درس جديد";
-      const note = document.getElementById("adminNoteInput").value.trim();
-      const text = document.getElementById("adminTextInput").value.trim();
-      const translation = document.getElementById("adminTranslationInput").value.trim();
-      const youtubeUrl = document.getElementById("adminYoutubeInput").value.trim();
-      const extraDict = document.getElementById("adminExtraDictInput").value.trim();
-      const scrambledWordCount = Math.max(
-        1,
-        parseInt(document.getElementById("adminScrambleCountInput")?.value || "5", 10) || 5
-      );
-
-      const ultraSlow = Math.min(0.95, Math.max(0.25, parseFloat(document.getElementById("speedUltraSlowInput").value) || 0.48));
-      const slow = Math.min(1.2, Math.max(0.35, parseFloat(document.getElementById("speedSlowInput").value) || 0.72));
-      const normal = Math.min(1.6, Math.max(0.5, parseFloat(document.getElementById("speedNormalInput").value) || 0.95));
-      const defaultPreset = document.getElementById("speedDefaultSelect").value || "ultraSlow";
-
-      const speeds = { ultraSlow, slow, normal, defaultPreset };
-
-      const rows = document.querySelectorAll("#adminWordsContainer .admin-pair-row");
-      const words = [];
-
-      for (const row of rows) {
-        const en = (row.querySelector(".admin-en-word")?.value || "").trim();
-        const ar = (row.querySelector(".admin-ar-word")?.value || "").trim();
-        if (!en && !ar) continue;
-        if (!en || !ar) {
-          return { error: "⚠️ يرجى تعبئة الكلمة الإنجليزية وترجمتها العربية في كل صف" };
-        }
-        words.push({ en, ar });
-      }
-
-      if (words.length < 2) {
-        return { error: "⚠️ يرجى إضافة كلمتين على الأقل للأنشطة" };
-      }
-
-      return {
-        data: {
-          title,
-          order: existingOrder,
-          note,
-          text,
-          translation,
-          youtubeUrl,
-          extraDict,
-          scrambledWordCount,
-          speeds,
-          words
-        }
-      };
+    function randChars(len, chars) {
+      let out = '';
+      for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
     }
 
-    async function persistGradeToFirebase(gradeKey, successMsg = "✅ تم حفظ التعديلات في قاعدة بيانات Firebase!") {
-      const gradeObj = appData[gradeKey];
-      const activeId = (gradeObj.activeLessonId && gradeObj.lessons[gradeObj.activeLessonId])
-        ? gradeObj.activeLessonId
-        : Object.keys(gradeObj.lessons)[0];
-      gradeObj.activeLessonId = activeId;
+    window.generateGroupCode = function () {
+      const code = 'G' + randChars(2, 'ABCDEFGHJKLMNPQRSTUVWXYZ') + randChars(4, '23456789');
+      document.getElementById('groupCodeInput').value = code;
+    };
 
-      const activeLesson = gradeObj.lessons[activeId];
-      const payloadToSave = {
-        activeLessonId: activeId,
-        lessons: gradeObj.lessons,
-        note: activeLesson.note,
-        text: activeLesson.text,
-        translation: activeLesson.translation,
-        youtubeUrl: activeLesson.youtubeUrl,
-        extraDict: activeLesson.extraDict,
-        scrambledWordCount: activeLesson.scrambledWordCount,
-        speeds: { ...DEFAULT_SPEEDS, ...(activeLesson.speeds || {}) },
-        words: activeLesson.words
-      };
+    window.generateTestCode = function () {
+      const code = randChars(6, '0123456789') + randChars(2, 'ABCDEFGHJKLMNPQRSTUVWXYZ');
+      document.getElementById('itemTestCodeInput').value = code;
+    };
 
-      appData[gradeKey] = payloadToSave;
-      saveCachedData(appData);
-      populateLessonSelector(selectedEditingLessonId);
-      refreshLessonsStat();
-
+    window.createGroup = async function () {
+      const name = document.getElementById('groupNameInput').value.trim();
+      const code = document.getElementById('groupCodeInput').value.trim().toUpperCase();
+      if (!name) { showToast('⚠️ اكتب اسم المجموعة'); return; }
+      if (!code) { showToast('⚠️ اكتب كود المجموعة أو ولّده'); return; }
+      const exists = groups.find(g => (g.code || '').toUpperCase() === code);
+      if (exists) { showToast('⚠️ كود المجموعة مستخدم بالفعل، اختر كوداً آخر'); return; }
       try {
-        await set(ref(db, `grades/${gradeKey}`), payloadToSave);
-        showToast(successMsg);
+        await addDoc(collection(db, 'groups'), { name, code, createdAt: serverTimestamp() });
+        document.getElementById('groupNameInput').value = '';
+        document.getElementById('groupCodeInput').value = '';
+        showToast('✅ تم إنشاء المجموعة');
       } catch (e) {
         console.error(e);
-        showToast("⚠️ حُفظ محلياً، تأكد من إنشاء Realtime Database وتفعيل Rules");
+        showToast('⚠️ تعذر إنشاء المجموعة: تحقق من Firestore Rules');
+      }
+    };
+
+    window.deleteGroup = async function (groupId, groupName) {
+      if (!confirm(`هل تريد حذف المجموعة "${groupName}"؟ سيتم حذف محتواها أيضاً.`)) return;
+      try {
+        const related = contentItems.filter(c => c.groupId === groupId);
+        await Promise.all(related.map(c => deleteDoc(doc(db, 'content', c.id))));
+        const relatedMemberships = memberships.filter(m => m.groupId === groupId);
+        await Promise.all(relatedMemberships.map(m => deleteDoc(doc(db, 'memberships', m.id))));
+        await deleteDoc(doc(db, 'groups', groupId));
+        if (selectedGroupId === groupId) selectedGroupId = '';
+        showToast('✅ تم حذف المجموعة');
+      } catch (e) {
+        console.error(e);
+        showToast('⚠️ تعذر الحذف');
+      }
+    };
+
+    function renderGroups() {
+      const el = document.getElementById('groupsList');
+      if (!groups.length) {
+        el.innerHTML = '<div class="empty">لا توجد مجموعات بعد. أنشئ أول مجموعة من الأعلى.</div>';
+        return;
+      }
+      el.innerHTML = groups.map(g => {
+        const memberCount = memberships.filter(m => m.groupId === g.id).length;
+        const testsCount = contentItems.filter(c => c.groupId === g.id && c.tab === 'tests').length;
+        const textsCount = contentItems.filter(c => c.groupId === g.id && c.tab === 'texts').length;
+        const exCount = contentItems.filter(c => c.groupId === g.id && c.tab === 'exercises').length;
+        return `
+          <div class="list-item">
+            <div class="list-item-main">
+              <div class="list-item-title">${esc(g.name)}</div>
+              <div class="list-item-meta">
+                <span>كود الدخول: <span class="code-badge">${esc(g.code || '-')}</span></span>
+                <span class="pill pill-green">${memberCount} طالب</span>
+                <span class="pill">📝 ${testsCount} اختبار</span>
+                <span class="pill">📖 ${textsCount} نص</span>
+                <span class="pill">✏️ ${exCount} تمرين</span>
+              </div>
+            </div>
+            <div class="inline-actions">
+              <button class="btn btn-outline btn-sm" onclick="selectGroup('${esc(g.id)}')">إدارة المحتوى</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteGroup('${esc(g.id)}', '${esc(g.name).replace(/'/g, "\\'")}')">حذف</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    window.selectGroup = function (groupId) {
+      selectedGroupId = groupId;
+      document.getElementById('contentGroupSelect').value = groupId;
+      renderContentList();
+      document.getElementById('contentCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    function renderGroupSelect() {
+      const sel = document.getElementById('contentGroupSelect');
+      const prev = selectedGroupId || sel.value;
+      if (!groups.length) {
+        sel.innerHTML = '<option value="">— لا توجد مجموعات —</option>';
+        selectedGroupId = '';
+        renderContentList();
+        return;
+      }
+      sel.innerHTML = '<option value="">— اختر المجموعة —</option>' + groups.map(g =>
+        `<option value="${esc(g.id)}">${esc(g.name)} (${esc(g.code || '')})</option>`
+      ).join('');
+      if (prev && groups.find(g => g.id === prev)) {
+        sel.value = prev;
+        selectedGroupId = prev;
+      } else {
+        selectedGroupId = sel.value;
       }
     }
 
-    window.createNewLesson = async function() {
-      const gradeKey = document.getElementById("adminGradeSelect").value;
-      const gradeObj = appData[gradeKey] || createDefaultGradeStructure(gradeKey);
-      const list = getSortedLessonsList(gradeKey);
-      const nextOrder = list.length ? Math.max(...list.map(x => x.order || 0)) + 1 : 1;
-      const newId = `lesson_${Date.now()}`;
-
-      const templateLesson = gradeObj.lessons[gradeObj.activeLessonId] || Object.values(gradeObj.lessons)[0];
-      gradeObj.lessons[newId] = {
-        ...(templateLesson ? JSON.parse(JSON.stringify(templateLesson)) : createDefaultGradeStructure(gradeKey).lessons.lesson_1),
-        title: `الدرس ${nextOrder}`,
-        order: nextOrder
-      };
-
-      selectedEditingLessonId = newId;
-      loadLessonIntoForm(newId);
-      await persistGradeToFirebase(gradeKey, "✅ تم إنشاء الدرس الجديد وحفظه في Firebase");
+    window.onContentGroupChange = function () {
+      selectedGroupId = document.getElementById('contentGroupSelect').value;
+      renderContentList();
     };
 
-    window.duplicateCurrentLesson = async function() {
-      const gradeKey = document.getElementById("adminGradeSelect").value;
-      const gradeObj = appData[gradeKey];
-      const currentLesson = gradeObj.lessons[selectedEditingLessonId];
-      if (!currentLesson) return;
-
-      const list = getSortedLessonsList(gradeKey);
-      const nextOrder = list.length ? Math.max(...list.map(x => x.order || 0)) + 1 : 1;
-      const copyId = `lesson_${Date.now()}`;
-
-      gradeObj.lessons[copyId] = {
-        ...JSON.parse(JSON.stringify(currentLesson)),
-        title: `${currentLesson.title} (نسخة)`,
-        order: nextOrder
-      };
-
-      selectedEditingLessonId = copyId;
-      loadLessonIntoForm(copyId);
-      await persistGradeToFirebase(gradeKey, "✅ تم نسخ الدرس وحفظه في Firebase");
-    };
-
-    window.deleteCurrentLesson = async function() {
-      const gradeKey = document.getElementById("adminGradeSelect").value;
-      const gradeObj = appData[gradeKey];
-      const keys = Object.keys(gradeObj.lessons || {});
-
-      if (keys.length <= 1) {
-        showToast("⚠️ يجب أن يحتوي الصف على درس واحد على الأقل");
-        return;
-      }
-
-      delete gradeObj.lessons[selectedEditingLessonId];
-      const remainingKeys = Object.keys(gradeObj.lessons);
-      if (gradeObj.activeLessonId === selectedEditingLessonId) {
-        gradeObj.activeLessonId = remainingKeys[0];
-      }
-      selectedEditingLessonId = remainingKeys[0];
-      loadLessonIntoForm(selectedEditingLessonId);
-      await persistGradeToFirebase(gradeKey, "✅ تم حذف الدرس وتحديث قاعدة البيانات");
-    };
-
-    window.setSelectedLessonAsActive = async function() {
-      const gradeKey = document.getElementById("adminGradeSelect").value;
-      const gradeObj = appData[gradeKey];
-      if (!selectedEditingLessonId || !gradeObj.lessons[selectedEditingLessonId]) return;
-
-      const existingOrder = gradeObj.lessons[selectedEditingLessonId].order || 1;
-      const collected = collectFormLessonPayload(existingOrder);
-      if (collected.error) {
-        showToast(collected.error);
-        return;
-      }
-
-      gradeObj.lessons[selectedEditingLessonId] = collected.data;
-      gradeObj.activeLessonId = selectedEditingLessonId;
-      await persistGradeToFirebase(gradeKey, `⭐ تم تعيين "${collected.data.title}" كدرس نشط للطالب`);
-    };
-
-    window.saveAdminData = async function() {
-      const gradeKey = document.getElementById("adminGradeSelect").value;
-      const gradeObj = appData[gradeKey];
-      const targetId = selectedEditingLessonId || gradeObj.activeLessonId;
-      const existingOrder = gradeObj.lessons[targetId]?.order || 1;
-
-      const collected = collectFormLessonPayload(existingOrder);
-      if (collected.error) {
-        showToast(collected.error);
-        return;
-      }
-
-      gradeObj.lessons[targetId] = collected.data;
-      await persistGradeToFirebase(gradeKey, "✅ تم حفظ التعديلات في قاعدة بيانات Firebase!");
-    };
-
-    function createWordRowElement(en = "", ar = "") {
-      const row = document.createElement("div");
-      row.className = "admin-pair-row";
-
-      const enInput = document.createElement("input");
-      enInput.type = "text";
-      enInput.dir = "ltr";
-      enInput.className = "admin-en-word";
-      enInput.placeholder = "الكلمة الإنجليزية";
-      enInput.value = en;
-
-      const arInput = document.createElement("input");
-      arInput.type = "text";
-      arInput.className = "admin-ar-word";
-      arInput.placeholder = "الترجمة العربية";
-      arInput.value = ar;
-
-      const delBtn = document.createElement("button");
-      delBtn.type = "button";
-      delBtn.className = "btn btn-danger btn-sm";
-      delBtn.textContent = "✖";
-      delBtn.title = "حذف الكلمة";
-      delBtn.onclick = () => row.remove();
-
-      row.appendChild(enInput);
-      row.appendChild(arInput);
-      row.appendChild(delBtn);
-      return row;
-    }
-
-    window.addAdminWordRow = function(en = "", ar = "") {
-      const container = document.getElementById("adminWordsContainer");
-      if (!container) return;
-      container.appendChild(createWordRowElement(en, ar));
-    };
-
-    function classifyWord(lower) {
-      if (NOUNS_SET.has(lower)) return "noun";
-      if (VERBS_SET.has(lower)) return "verb";
-      if (ADJECTIVES_SET.has(lower)) return "adjective";
-
-      if (lower.endsWith("ing") && lower.length > 4) return "verb";
-      if (lower.endsWith("ed") && lower.length > 4) return "verb";
-      if (
-        lower.endsWith("ous") || lower.endsWith("ful") ||
-        lower.endsWith("less") || lower.endsWith("able") ||
-        lower.endsWith("ible") || lower.endsWith("ive") ||
-        lower.endsWith("al")
-      ) {
-        return "adjective";
-      }
-      if (
-        lower.endsWith("tion") || lower.endsWith("sion") ||
-        lower.endsWith("ment") || lower.endsWith("ness") ||
-        lower.endsWith("ity") || lower.endsWith("s")
-      ) {
-        return "noun";
-      }
-      return "other";
-    }
-
-    function getLocalDictMap() {
-      const map = { ...BUILTIN_DICT };
-      const extraLines = (document.getElementById("adminExtraDictInput")?.value || "").split("\n");
-      extraLines.forEach(line => {
-        const parts = line.split("=");
-        if (parts.length >= 2) {
-          const k = parts[0].trim().toLowerCase();
-          const v = parts.slice(1).join("=").trim();
-          if (k && v) map[k] = v;
-        }
+    window.switchContentTab = function (tab) {
+      activeContentTab = tab;
+      ['tests','texts','exercises'].forEach(t => {
+        document.getElementById('tabBtn-' + t).classList.toggle('active', t === tab);
       });
-      return map;
+      const isTest = tab === 'tests';
+      document.getElementById('testCodeRow').classList.toggle('hidden', !isTest);
+      document.getElementById('addFormTitle').textContent =
+        tab === 'tests' ? 'إضافة اختبار جديد' : (tab === 'texts' ? 'إضافة نص جديد (صفحة HTML)' : 'إضافة تمرين جديد (صفحة HTML)');
+      document.getElementById('addItemBtn').textContent =
+        tab === 'tests' ? '+ إضافة الاختبار' : (tab === 'texts' ? '+ إضافة النص' : '+ إضافة التمرين');
+      document.getElementById('contentListTitle').textContent =
+        tab === 'tests' ? 'الاختبارات المضافة' : (tab === 'texts' ? 'النصوص المضافة' : 'التمارين المضافة');
+      renderContentList();
+    };
+
+    window.refreshContentList = function () { renderContentList(); showToast('تم تحديث القائمة'); };
+
+    function isValidTestCode(code) {
+      return /^[0-9]{6}[A-Za-z]{2}$/.test(code);
     }
 
-    async function lookupTranslationForExtractedWord(word, localMap) {
-      const lower = word.toLowerCase();
-      if (localMap[lower]) return localMap[lower];
-      if (lower.endsWith("s") && localMap[lower.slice(0, -1)]) return localMap[lower.slice(0, -1)];
-      if (lower.endsWith("ed") && localMap[lower.slice(0, -2)]) return localMap[lower.slice(0, -2)];
-      if (lower.endsWith("ing") && localMap[lower.slice(0, -3)]) return localMap[lower.slice(0, -3)];
+    window.addContentItem = async function () {
+      const groupId = document.getElementById('contentGroupSelect').value;
+      if (!groupId) { showToast('⚠️ اختر المجموعة أولاً'); return; }
+      const group = groups.find(g => g.id === groupId);
+      const title = document.getElementById('itemTitleInput').value.trim();
+      const url = document.getElementById('itemUrlInput').value.trim();
+      const testCode = document.getElementById('itemTestCodeInput').value.trim().toUpperCase();
+
+      if (!title) { showToast('⚠️ اكتب عنوان العنصر'); return; }
+      if (!url) { showToast('⚠️ اكتب رابط/مسار صفحة HTML'); return; }
+      if (activeContentTab === 'tests') {
+        if (!testCode) { showToast('⚠️ أدخل كود الاختبار (6 أرقام + حرفين)'); return; }
+        if (!isValidTestCode(testCode)) { showToast('⚠️ كود الاختبار يجب أن يكون 6 أرقام ثم حرفين (مثال: 123456AB)'); return; }
+        const dup = contentItems.find(c => c.groupId === groupId && c.tab === 'tests' && (c.testCode || '').toUpperCase() === testCode);
+        if (dup) { showToast('⚠️ هذا الكود مستخدم لاختبار آخر في نفس المجموعة'); return; }
+      }
 
       try {
-        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(lower)}&langpair=en|ar`);
-        if (res.ok) {
-          const json = await res.json();
-          const tr = (json?.responseData?.translatedText || "").trim();
-          if (tr && tr.toLowerCase() !== lower) return tr;
-        }
-      } catch (e) {}
-      return "";
+        await addDoc(collection(db, 'content'), {
+          groupId,
+          groupName: group ? group.name : '',
+          tab: activeContentTab,
+          title,
+          url,
+          testCode: activeContentTab === 'tests' ? testCode : '',
+          createdAt: serverTimestamp()
+        });
+        document.getElementById('itemTitleInput').value = '';
+        document.getElementById('itemUrlInput').value = '';
+        document.getElementById('itemTestCodeInput').value = '';
+        showToast('✅ تمت الإضافة');
+      } catch (e) {
+        console.error(e);
+        showToast('⚠️ تعذر الحفظ في Firestore: تحقق من Rules');
+      }
+    };
+
+    window.deleteContentItem = async function (id) {
+      if (!confirm('هل تريد حذف هذا العنصر؟')) return;
+      try {
+        await deleteDoc(doc(db, 'content', id));
+        showToast('✅ تم الحذف');
+      } catch (e) {
+        console.error(e);
+        showToast('⚠️ تعذر الحذف');
+      }
+    };
+
+    function renderContentList() {
+      const el = document.getElementById('contentList');
+      const groupId = selectedGroupId || document.getElementById('contentGroupSelect').value;
+      if (!groupId) {
+        el.innerHTML = '<div class="empty">اختر مجموعة أولاً لعرض محتواها.</div>';
+        return;
+      }
+      const items = contentItems.filter(c => c.groupId === groupId && c.tab === activeContentTab);
+      if (!items.length) {
+        const label = activeContentTab === 'tests' ? 'اختبارات' : (activeContentTab === 'texts' ? 'نصوص' : 'تمارين');
+        el.innerHTML = `<div class="empty">لا يوجد ${label} في هذه المجموعة بعد. أضف أول عنصر من النموذج أعلاه.</div>`;
+        return;
+      }
+      el.innerHTML = items.map((item, idx) => {
+        const codePart = activeContentTab === 'tests'
+          ? `<span>كود الاختبار: <span class="code-badge">${esc(item.testCode || '-')}</span></span>`
+          : '';
+        const safeUrl = esc(item.url || '');
+        return `
+          <div class="list-item">
+            <div class="list-item-main">
+              <div class="list-item-title">${idx + 1}. ${esc(item.title || 'بدون عنوان')}</div>
+              <div class="list-item-meta">
+                ${codePart}
+                <span>الصفحة: <a href="${safeUrl}" target="_blank" rel="noopener" class="mono" style="color:#2563eb; word-break:break-all;">${safeUrl}</a></span>
+              </div>
+            </div>
+            <div class="inline-actions">
+              <a class="btn btn-outline btn-sm" href="${safeUrl}" target="_blank" rel="noopener">فتح</a>
+              <button class="btn btn-danger btn-sm" onclick="deleteContentItem('${esc(item.id)}')">حذف</button>
+            </div>
+          </div>`;
+      }).join('');
     }
 
-    window.extractWordsFromPassage = async function() {
-      const text = (document.getElementById("adminTextInput")?.value || "").trim();
-      if (!text) {
-        showToast("⚠️ اكتب النص الإنجليزي أولاً لاستخراج الكلمات منه");
+    function renderStudents() {
+      const tbody = document.getElementById('studentsTableBody');
+      const empty = document.getElementById('studentsEmpty');
+      if (!students.length) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
         return;
       }
-
-      const posType = document.getElementById("extractPosType")?.value || "all";
-      const rawLimit = parseInt(document.getElementById("extractWordCount")?.value || "0", 10);
-      const hasLimit = !isNaN(rawLimit) && rawLimit > 0;
-
-      const rawMatches = text.match(/[A-Za-z][A-Za-z'-]{1,}/g) || [];
-      const seen = new Set();
-      const candidates = [];
-
-      for (const rawWord of rawMatches) {
-        const clean = rawWord.replace(/^[-']+|[-']+$/g, "");
-        const lower = clean.toLowerCase();
-        if (!clean || lower.length < 2 || STOP_WORDS.has(lower) || seen.has(lower)) continue;
-
-        const kind = classifyWord(lower);
-        const matchesType =
-          posType === "all" ||
-          kind === posType ||
-          (posType === "noun" && kind === "other") ||
-          (posType === "verb" && kind === "other") ||
-          (posType === "adjective" && kind === "other");
-
-        if (matchesType) {
-          seen.add(lower);
-          candidates.push(clean);
-          if (hasLimit && candidates.length >= rawLimit) break;
-        }
-      }
-
-      if (!candidates.length) {
-        showToast("⚠️ لم يتم العثور على كلمات مطابقة للنوع المحدد في النص");
-        return;
-      }
-
-      const btn = document.getElementById("extractWordsBtn");
-      if (btn) btn.disabled = true;
-      showToast(`⏳ جارٍ استخراج ${candidates.length} كلمة وترجمتها...`);
-
-      const localMap = getLocalDictMap();
-      const container = document.getElementById("adminWordsContainer");
-      container.innerHTML = "";
-
-      for (const word of candidates) {
-        const ar = await lookupTranslationForExtractedWord(word, localMap);
-        addAdminWordRow(word, ar);
-      }
-
-      if (document.getElementById("extractWordCount")) {
-        document.getElementById("extractWordCount").value = candidates.length;
-      }
-
-      if (btn) btn.disabled = false;
-      showToast(`✅ تم استخراج ${candidates.length} كلمة — يمكنك تعديلها أو إضافة كلمات أخرى`);
-    };
-
-    window.previewAdminSpeech = function() {
-      const text = document.getElementById("adminTextInput").value.trim();
-      const rate = parseFloat(document.getElementById("speedUltraSlowInput")?.value || "0.48");
-      if (!text || !("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "en-US";
-      utter.rate = rate;
-      window.speechSynthesis.speak(utter);
-    };
-
-    window.stopAdminSpeech = function() {
-      try {
-        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      } catch (e) {}
-    };
-
-    window.resetDefaultData = async function() {
-      appData = buildDefaultData();
-      saveCachedData(appData);
-      try {
-        await set(ref(db, "grades"), appData);
-      } catch (e) {}
-      onAdminGradeChange();
-      showToast("تمت استعادة البيانات الافتراضية");
-    };
-
-    const ALLOWED_COMPLETION_ACTIONS = new Set([
-      "استمع للنص كاملاً",
-      "أنهى توصيل الكلمات",
-      "أنهى لعبة الذاكرة",
-      "أنهى الكلمات المبعثرة"
-    ]);
-
-    function aggregateCompletionsByStudent(logs) {
-      const map = new Map();
-
-      const filteredCompletions = logs
-        .filter(item => ALLOWED_COMPLETION_ACTIONS.has(String(item.action || "").trim()))
-        .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
-
-      for (const item of filteredCompletions) {
-        const rawName = String(item.name || "").trim();
-        const grade = String(item.grade || "").trim();
-        if (!rawName) continue;
-
-        const key = `${rawName.toLowerCase()}__${grade}`;
-        if (!map.has(key)) {
-          map.set(key, {
-            name: rawName,
-            grade: grade || "-",
-            totalCompletions: 0,
-            completionCounts: {},
-            lastAction: item.action,
-            lastDetails: item.details || "",
-            lastTime: item.time || "",
-            lastTimestamp: item.timestamp || 0
-          });
-        }
-
-        const entry = map.get(key);
-        entry.totalCompletions += 1;
-
-        const actName = String(item.action).trim();
-        entry.completionCounts[actName] = (entry.completionCounts[actName] || 0) + 1;
-
-        if ((item.timestamp || 0) >= entry.lastTimestamp) {
-          entry.lastAction = actName;
-          entry.lastDetails = item.details || "";
-          entry.lastTime = item.time || "";
-          entry.lastTimestamp = item.timestamp || 0;
-        }
-      }
-
-      return Array.from(map.values()).sort((a, b) => b.lastTimestamp - a.lastTimestamp);
-    }
-
-    window.renderStudentLogs = function() {
-      const tbody = document.getElementById("studentLogsBody");
-      const countBadge = document.getElementById("logsCountBadge");
-      const studentsStatEl = document.getElementById("statStudentsCount");
-      const completionsStatEl = document.getElementById("statCompletionsCount");
-      if (!tbody) return;
-
-      const nameFilter = (document.getElementById("logSearchName")?.value || "").trim().toLowerCase();
-      const gradeFilter = document.getElementById("logFilterGrade")?.value || "all";
-
-      const aggregated = aggregateCompletionsByStudent(latestLogs).filter(student => {
-        const matchesName = !nameFilter || student.name.toLowerCase().includes(nameFilter);
-        const matchesGrade = gradeFilter === "all" || student.grade === gradeFilter;
-        return matchesName && matchesGrade;
-      });
-
-      const totalCompletionsSum = aggregated.reduce((acc, s) => acc + s.totalCompletions, 0);
-      if (countBadge) countBadge.textContent = aggregated.length;
-      if (studentsStatEl) studentsStatEl.textContent = aggregated.length;
-      if (completionsStatEl) completionsStatEl.textContent = totalCompletionsSum;
-
-      if (!aggregated.length) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">لا يوجد إنجازات مسجلة حتى الآن</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = aggregated.map((st, idx) => {
-        const breakdown = Object.entries(st.completionCounts)
-          .map(([act, cnt]) => `${act} (${cnt})`)
-          .join(" • ");
-
+      empty.classList.add('hidden');
+      tbody.innerHTML = students.map((s, idx) => {
+        const uname = (s.usernameLower || s.username || s.id || '').toLowerCase();
+        const myGroups = memberships
+          .filter(m => (m.usernameLower || '').toLowerCase() === uname)
+          .map(m => m.groupName || m.groupId);
+        const groupsText = myGroups.length ? myGroups.map(g => esc(g)).join('، ') : '<span style="color:#94a3b8;">—</span>';
+        const created = s.createdAt && s.createdAt.seconds
+          ? new Date(s.createdAt.seconds * 1000).toLocaleString('ar-EG')
+          : (s.createdAtText || '—');
         return `
           <tr>
             <td>${idx + 1}</td>
-            <td>
-              <strong>${st.name}</strong>
-              <span class="ops-pill">${st.totalCompletions} إنجاز</span>
-            </td>
-            <td>${st.grade}</td>
-            <td><div class="actions-summary">${breakdown || "-"}</div></td>
-            <td>
-              <div><strong>${st.lastAction}</strong>${st.lastDetails ? ` — ${st.lastDetails}` : ""}</div>
-              <div style="font-size:0.8rem; color:var(--muted);">${st.lastTime}</div>
-            </td>
-          </tr>
-        `;
-      }).join("");
-    };
-
-    window.clearStudentLogs = async function() {
-      latestLogs = [];
-      try {
-        await remove(ref(db, "student_logs"));
-      } catch (e) {}
-      renderStudentLogs();
-      showToast("تم مسح سجل الإنجازات");
-    };
+            <td><strong>${esc(s.name || '-')}</strong></td>
+            <td><span class="code-badge">${esc(s.username || s.id || '-')}</span></td>
+            <td>${groupsText}</td>
+            <td>${esc(created)}</td>
+          </tr>`;
+      }).join('');
+    }
   </script>
 </body>
 </html>
