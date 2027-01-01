@@ -14,8 +14,6 @@
       --success-light: #dcfce7;
       --danger: #dc2626;
       --danger-light: #fee2e2;
-      --accent: #d97706;
-      --accent-light: #fef3c7;
       --bg: #f1f5f9;
       --card: #ffffff;
       --border: #cbd5e1;
@@ -31,12 +29,12 @@
       color: #fff; padding: 15px 22px; box-shadow: 0 4px 16px rgba(15,23,42,0.16);
       position: sticky; top: 0; z-index: 100;
     }
-    .header-inner { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .header-inner { max-width: 1140px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     .brand { font-size: 1.18rem; font-weight: 800; }
     .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .nav-link { background: rgba(255,255,255,0.16); color:#fff; border:1px solid rgba(255,255,255,0.36); padding:8px 15px; border-radius:10px; text-decoration:none; font-size:0.9rem; font-weight:700; cursor:pointer; }
     .nav-link:hover { background: rgba(255,255,255,0.28); }
-    .container { max-width: 1100px; margin: 24px auto; padding: 0 16px 64px; }
+    .container { max-width: 1140px; margin: 24px auto; padding: 0 16px 64px; }
     .card { background: var(--card); border-radius: 18px; padding: 24px; box-shadow: var(--shadow); border: 1px solid #e2e8f0; margin-bottom: 22px; }
     .login-box { max-width: 480px; margin: 42px auto; text-align: center; padding: 32px 26px; }
     .login-badge { display:inline-block; background:var(--primary-light); color:var(--primary-dark); font-weight:800; font-size:0.85rem; padding:5px 14px; border-radius:999px; margin-bottom:12px; }
@@ -48,10 +46,12 @@
     .form-group { margin-bottom: 16px; text-align: right; }
     .form-group label { display:block; margin-bottom:7px; font-weight:700; color:#334155; font-size:0.94rem; }
     input, select, textarea {
-      width:100%; padding:12px 14px; border:1px solid var(--border); border-radius:12px;
-      font-size:0.96rem; background:#fff; color:var(--text); outline:none; transition: border-color .18s, box-shadow .18s;
+      width:100%; padding:11px 13px; border:1px solid var(--border); border-radius:12px;
+      font-size:0.95rem; background:#fff; color:var(--text); outline:none; transition: border-color .18s, box-shadow .18s;
     }
+    input[type="number"] { width:100%; }
     input:focus, select:focus, textarea:focus { border-color:#93c5fd; box-shadow:0 0 0 4px rgba(37,99,235,0.08); }
+    textarea { resize: vertical; min-height: 110px; line-height: 1.7; }
     .hint { font-size:0.82rem; color:var(--muted); margin-top:6px; }
     .btn {
       display:inline-flex; align-items:center; justify-content:center; gap:8px;
@@ -66,13 +66,14 @@
     .btn-danger { background:#ef4444; color:#fff; }
     .btn-outline { background:#fff; color:#334155; border:1px solid var(--border); }
     .btn-outline:hover { background:#f8fafc; }
-    .btn-sm { padding:8px 12px; font-size:0.84rem; border-radius:10px; }
+    .btn-sm { padding:7px 12px; font-size:0.83rem; border-radius:10px; }
     .btn-block { width:100%; }
     .section-title { font-size:1.15rem; font-weight:800; color:var(--secondary); margin-bottom:6px; }
     .section-desc { color:var(--muted); font-size:0.92rem; margin-bottom:18px; }
     .divider { height:1px; background:#e2e8f0; margin:20px 0; }
     .grid-2 { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
-    @media (max-width: 800px) { .grid-2 { grid-template-columns: 1fr; } }
+    .grid-3 { display:grid; grid-template-columns: repeat(3, 1fr); gap:16px; }
+    @media (max-width: 800px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
     .stats-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:14px; margin-bottom:20px; }
     .stat-card { background:#fff; border:1px solid #e2e8f0; border-radius:16px; padding:18px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); }
     .stat-label { color:var(--muted); font-size:0.86rem; font-weight:700; margin-bottom:6px; }
@@ -80,21 +81,22 @@
     .status-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:16px; padding:12px 14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; font-size:0.88rem; color:var(--muted); }
     .status-ok { color:#15803d; font-weight:700; }
     .status-err { color:#b91c1c; font-weight:700; }
-    .toolbar { display:flex; gap:10px; flex-wrap:wrap; align-items:end; margin-bottom:16px; }
-    .toolbar .form-group { margin-bottom:0; min-width:220px; flex:1; }
+    .toolbar { display:flex; gap:12px; flex-wrap:wrap; align-items:end; margin-bottom:16px; }
+    .toolbar .form-group { margin-bottom:0; min-width:180px; flex:1; }
     .list { display:flex; flex-direction:column; gap:10px; }
     .list-item { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; padding:14px 16px; border:1px solid #e2e8f0; border-radius:14px; background:#fbfdff; }
     .list-item-main { min-width:0; flex:1; }
     .list-item-title { font-weight:800; color:#0f172a; margin-bottom:4px; word-break: break-word; }
-    .list-item-meta { font-size:0.84rem; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px 14px; }
+    .list-item-meta { font-size:0.84rem; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; }
     .pill { display:inline-block; padding:3px 10px; border-radius:999px; font-size:0.76rem; font-weight:800; background:#eef2ff; color:#3730a3; }
     .pill-green { background:#dcfce7; color:#166534; }
+    .pill-blue { background:#dbeafe; color:#1e40af; }
     .empty { padding:22px; text-align:center; color:var(--muted); border:1px dashed #cbd5e1; border-radius:14px; background:#f8fafc; }
     .table-wrap { overflow-x:auto; }
-    table { width:100%; border-collapse: collapse; min-width: 620px; }
+    table { width:100%; border-collapse: collapse; min-width: 680px; }
     th, td { padding:12px 10px; border-bottom:1px solid #e2e8f0; text-align:right; vertical-align:top; font-size:0.92rem; }
     th { color:#334155; font-weight:800; background:#f8fafc; }
-    .code-badge { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background:#f1f5f9; border:1px solid #e2e8f0; padding:3px 8px; border-radius:8px; font-size:0.88rem; font-weight:700; color:#0f172a; direction:ltr; display:inline-block; }
+    .code-badge { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background:#f1f5f9; border:1px solid #e2e8f0; padding:2px 8px; border-radius:8px; font-size:0.85rem; font-weight:700; color:#0f172a; direction:ltr; display:inline-block; }
     .inline-actions { display:flex; gap:8px; flex-wrap:wrap; }
     .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:12px 20px; border-radius:12px; box-shadow:0 10px 24px rgba(0,0,0,0.2); z-index:500; font-weight:700; max-width:min(560px, calc(100vw - 32px)); text-align:center; }
     .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
@@ -102,11 +104,19 @@
     .tab-btn.active { background:var(--primary); color:#fff; border-color:var(--primary); }
     .note-box { background:#fffbeb; border:1px solid #fde68a; color:#78350f; padding:12px 14px; border-radius:12px; font-size:0.9rem; margin-bottom:16px; }
     .info-box { background:#eff6ff; border:1px solid #bfdbfe; color:#1e40af; padding:12px 14px; border-radius:12px; font-size:0.92rem; margin-bottom:16px; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; direction:ltr; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; direction:ltr; text-align:left; }
     details.mgr-box { margin-top:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:8px 12px; }
     details.mgr-box summary { cursor:pointer; font-weight:800; color:#2563eb; font-size:0.88rem; }
     .mgr-row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:10px; }
     .mgr-row input { flex:1; min-width:140px; padding:8px 10px; font-size:0.88rem; border-radius:8px; }
+    .unit-bar { background:#eff6ff; border:1px solid #bfdbfe; border-radius:14px; padding:14px 16px; margin-bottom:16px; }
+    .csv-preview { background:#0f172a; color:#e2e8f0; padding:12px 14px; border-radius:10px; font-size:0.82rem; direction:ltr; text-align:left; overflow-x:auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; white-space:pre; margin-bottom:12px; }
+    .q-opts { display:grid; grid-template-columns: 1fr 1fr; gap:6px 14px; margin-top:8px; font-size:0.86rem; }
+    @media (max-width: 640px) { .q-opts { grid-template-columns: 1fr; } }
+    .q-opt-item { padding:4px 8px; border-radius:6px; background:#f8fafc; border:1px solid #e2e8f0; }
+    .q-opt-item.correct { background:#dcfce7; border-color:#86efac; color:#14532d; font-weight:700; }
+    .passage-preview { background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; margin-top:8px; font-size:0.88rem; white-space:pre-wrap; max-height:160px; overflow-y:auto; }
+    .error-list { background:#fef2f2; border:1px solid #fecaca; border-radius:10px; padding:10px 14px; margin-top:10px; font-size:0.86rem; color:#991b1b; max-height:200px; overflow-y:auto; }
   </style>
 </head>
 <body>
@@ -121,6 +131,8 @@
     </div>
   </header>
 
+  <datalist id="unitsDatalist"></datalist>
+
   <div class="container">
     <div id="loginCard" class="card login-box">
       <div class="login-badge">لوحة الإدارة</div>
@@ -133,7 +145,7 @@
       </div>
 
       <div id="mainLoginForm">
-        <p style="font-size:0.88rem; text-align:right;">إدارة المجموعات والنصوص والتمارين وجميع الاختبارات.</p>
+        <p style="font-size:0.88rem; text-align:right;">إدارة المجموعات والنصوص والتمارين والبنوك وجميع الاختبارات.</p>
         <div class="form-group">
           <label for="adminPassInput">كلمة مرور المدير الرئيسي</label>
           <input type="password" id="adminPassInput" placeholder="أدخل كلمة المرور" onkeydown="if(event.key==='Enter') loginMainAdmin()" />
@@ -143,7 +155,7 @@
       </div>
 
       <div id="groupLoginForm" class="hidden">
-        <p style="font-size:0.88rem; text-align:right;">لمديري المجموعات: يمكنك إضافة وحذف <strong>الاختبارات</strong> في مجموعتك فقط (النصوص والتمارين يضيفها المدير الرئيسي).</p>
+        <p style="font-size:0.88rem; text-align:right;">لمديري المجموعات: إنشاء الاختبارات لمجموعتك من بنك الأسئلة والنصوص (أو بإضافة اختبار برابط HTML). النصوص والتمارين يضيفها المدير الرئيسي.</p>
         <div class="form-group">
           <label for="groupAdminUsername">اسم المستخدم</label>
           <input type="text" id="groupAdminUsername" placeholder="اسم المستخدم الذي أعطاك إياه المدير الرئيسي" />
@@ -167,10 +179,12 @@
 
       <div id="statsGrid" class="stats-grid">
         <div class="stat-card"><div class="stat-label">المجموعات</div><div class="stat-value" id="statGroups">0</div></div>
+        <div class="stat-card"><div class="stat-label">أسئلة البنك</div><div class="stat-value" id="statBankQ">0</div></div>
+        <div class="stat-card"><div class="stat-label">النصوص</div><div class="stat-value" id="statPassages">0</div></div>
         <div class="stat-card"><div class="stat-label">الطلاب المسجلون</div><div class="stat-value" id="statStudents">0</div></div>
-        <div class="stat-card"><div class="stat-label">عناصر المحتوى</div><div class="stat-value" id="statContent">0</div></div>
       </div>
 
+      <!-- 1. Create Group (main only) -->
       <div class="card" id="createGroupCard">
         <h2 class="section-title">1) إنشاء مجموعة جديدة</h2>
         <p class="section-desc">أنشئ مجموعة للطلاب. سيستخدم الطلاب <strong>كود المجموعة</strong> للانضمام إليها، ولن يروا محتوى المجموعات الأخرى.</p>
@@ -191,15 +205,168 @@
         <button class="btn btn-primary" onclick="createGroup()">+ إنشاء المجموعة</button>
       </div>
 
+      <!-- 2. Groups list + group managers (main only) -->
       <div class="card" id="groupsCard">
         <h2 class="section-title">2) المجموعات</h2>
-        <p class="section-desc">اختر مجموعة لإدارة محتواها، أو عيّن لها <strong>مدير مجموعة</strong> يستطيع إضافة الاختبارات فقط.</p>
+        <p class="section-desc">اختر مجموعة لإدارة محتواها، أو عيّن لها <strong>مدير مجموعة</strong> يستطيع إنشاء الاختبارات فقط.</p>
         <div id="groupsList" class="list"></div>
       </div>
 
+      <!-- QUESTION BANK & PASSAGES (both roles) -->
+      <div class="card" id="bankCard">
+        <h2 class="section-title">بنك الأسئلة والنصوص (مخزن الأسئلة حسب الوحدة)</h2>
+        <p class="section-desc">أضف الأسئلة هنا مرة واحدة، ثم أنشئ منها اختبارات لأي مجموعة بعدد أسئلة تحدده أنت.</p>
+
+        <div class="tabs">
+          <button class="tab-btn active" id="bankTabBtn-general" onclick="switchBankTab('general')">📚 إضافة أسئلة (CSV)</button>
+          <button class="tab-btn" id="bankTabBtn-passage" onclick="switchBankTab('passage')">📄 إضافة نص وأسئلته (CSV)</button>
+        </div>
+
+        <!-- General Questions CSV -->
+        <div id="bankPanel-general">
+          <div class="unit-bar">
+            <div class="grid-2">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="bankUnitInput">1️⃣ اختر الوحدة (تصنيف الأسئلة) — إلزامي قبل إدخال الأسئلة</label>
+                <input type="text" id="bankUnitInput" list="unitsDatalist" placeholder="مثال: الوحدة الأولى أو Unit 1" oninput="renderBankQuestionsList()" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="bankUnitFilter">تصفية القائمة حسب الوحدة</label>
+                <select id="bankUnitFilter" onchange="renderBankQuestionsList()">
+                  <option value="all">جميع الوحدات</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="bankCsvInput">2️⃣ الصق الأسئلة بصيغة CSV (في كل سطر: نص السؤال، الخيار 1، الخيار 2، الخيار 3، الخيار 4، رقم الإجابة الصحيحة من 1 إلى 4)</label>
+            <div class="csv-preview">What is the capital of Egypt?,Cairo,London,Paris,Rome,1
+Which word means "كبير"?,big,small,red,fast,1</div>
+            <textarea id="bankCsvInput" placeholder="نص السؤال,الخيار الأول,الخيار الثاني,الخيار الثالث,الخيار الرابع,1" style="min-height:150px;"></textarea>
+            <div class="hint">💡 يمكنك فصل الحقول بالفاصلة الإنجليزية (,) أو العربية (،). إذا احتوى السؤال أو الخيار على فاصلة فضعه بين علامتي تنصيص &quot;...&quot;. الرقم الأخير (1-4) يحدد ترتيب الإجابة الصحيحة.</div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-success" onclick="importBankQuestions()" id="importBankBtn">+ حفظ الأسئلة في بنك الوحدة</button>
+            <button class="btn btn-outline" onclick="clearBankCsvInput()">مسح مربع النص</button>
+          </div>
+          <div id="bankImportReport"></div>
+
+          <div class="divider"></div>
+          <h3 style="margin-bottom:12px; color:#0f172a;" id="bankListTitle">أسئلة البنك العام</h3>
+          <div id="bankQuestionsList" class="list"></div>
+        </div>
+
+        <!-- Passages + Passage Questions CSV -->
+        <div id="bankPanel-passage" class="hidden">
+          <div class="unit-bar">
+            <div class="grid-2">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="passageUnitInput">1️⃣ اختر الوحدة (تصنيف النص وأسئلته) — إلزامي</label>
+                <input type="text" id="passageUnitInput" list="unitsDatalist" placeholder="مثال: الوحدة الثانية أو Unit 2" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="passageUnitFilter">تصفية النصوص حسب الوحدة</label>
+                <select id="passageUnitFilter" onchange="renderPassagesList()">
+                  <option value="all">جميع الوحدات</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label for="passageTitleInput">عنوان النص</label>
+              <input type="text" id="passageTitleInput" placeholder="مثال: My Family — قراءة النص والإجابة" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="passageTextInput">مربع نص إدخال النص (المقطع القرائي)</label>
+            <textarea id="passageTextInput" placeholder="اكتب أو الصق النص هنا..." style="min-height:130px;"></textarea>
+          </div>
+
+          <div class="form-group" style="background:#f8fafc; border:1px dashed #cbd5e1; padding:14px; border-radius:14px;">
+            <label for="passageCsvInput">تابع النص: مربع أسئلة خاصة بالنص (نفس صيغة CSV: نص السؤال، 4 خيارات، رقم الإجابة الصحيحة)</label>
+            <div class="csv-preview">Where does Sami live?,In a village,In a big city,In a school,On a farm,2</div>
+            <textarea id="passageCsvInput" placeholder="سؤال خاص بالنص,الخيار 1,الخيار 2,الخيار 3,الخيار 4,2"></textarea>
+          </div>
+          <button class="btn btn-success" onclick="savePassage()">+ حفظ النص وأسئلته في البنك</button>
+          <div id="passageImportReport"></div>
+
+          <div class="divider"></div>
+          <h3 style="margin-bottom:12px; color:#0f172a;">النصوص المضافة وأسئلتها</h3>
+          <div id="passagesList" class="list"></div>
+        </div>
+      </div>
+
+      <!-- CREATE TEST FROM BANK & PASSAGES (both roles) -->
+      <div class="card" id="createQuizCard">
+        <h2 class="section-title">إنشاء اختبار للطلاب (من الأسئلة والنصوص)</h2>
+        <p class="section-desc">حدد الوحدة وعدد الأسئلة التي تريد سحبها عشوائياً من الأسئلة العامة ومن أسئلة النصوص، ثم أنشئ الاختبار.</p>
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label for="quizGroupSelect">المجموعة المستلمة للاختبار</label>
+            <select id="quizGroupSelect" onchange="onQuizGroupChange()"></select>
+          </div>
+          <div class="form-group">
+            <label for="quizUnitFilter">تصنيف الوحدة للسحب منها</label>
+            <select id="quizUnitFilter" onchange="onQuizUnitChange()">
+              <option value="all">جميع الوحدات</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>&nbsp;</label>
+            <div class="hint" style="padding:10px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; margin:0;" id="quizAvailabilityHint">
+              المتاح: 0 سؤال عام — 0 سؤال من النصوص
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="numGeneralInput">عدد الأسئلة من الأسئلة العامة (بنك الأسئلة)</label>
+            <input type="number" id="numGeneralInput" min="0" step="1" value="5" oninput="clearDraftPreview()" />
+          </div>
+          <div class="form-group">
+            <label for="numTextInput">عدد الأسئلة من النصوص وأسئلتها</label>
+            <input type="number" id="numTextInput" min="0" step="1" value="5" oninput="clearDraftPreview()" />
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+          <button class="btn btn-primary" onclick="generateDraftQuestions()">🎲 سحب الأسئلة عشوائياً للمعاينة</button>
+          <button class="btn btn-outline" onclick="generateDraftQuestions()">🔄 إعادة الخلط العشوائي</button>
+        </div>
+
+        <div id="quizDraftBox" class="hidden" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:14px; padding:14px 16px; margin-bottom:16px;">
+          <h4 style="margin-bottom:10px; color:#0f172a;">معاينة الأسئلة المختارة للاختبار (<span id="draftCountLabel">0</span> سؤال)</h4>
+          <div id="quizDraftList" class="list"></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="quizTitleInput">عنوان الاختبار</label>
+            <input type="text" id="quizTitleInput" placeholder="مثال: اختبار الوحدة الأولى" />
+          </div>
+          <div class="form-group">
+            <label for="quizCodeInput">كود الاختبار (6 أرقام + حرفين)</label>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="quizCodeInput" class="mono" placeholder="مثال: 123456AB" maxlength="8" style="flex:1;" />
+              <button class="btn btn-outline" type="button" onclick="generateQuizCode()">توليد كود</button>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-success" onclick="saveGeneratedQuiz()" id="saveQuizBtn">✅ حفظ وإنشاء الاختبار للطلاب</button>
+        <div id="quizSaveMsg"></div>
+      </div>
+
+      <!-- GROUP CONTENT MANAGEMENT -->
       <div class="card" id="contentCard">
-        <h2 class="section-title" id="contentSectionTitle">3) محتوى المجموعة</h2>
-        <p class="section-desc" id="contentSectionDesc">أضف صفحات HTML التي رفعتها يدوياً على GitHub Pages إلى التبويب المناسب.</p>
+        <h2 class="section-title" id="contentSectionTitle">محتوى المجموعات (الاختبارات / النصوص / التمارين)</h2>
+        <p class="section-desc" id="contentSectionDesc">عرض الاختبارات والمحتوى المضاف لكل مجموعة.</p>
 
         <div class="toolbar">
           <div class="form-group">
@@ -212,55 +379,56 @@
           </div>
         </div>
 
-        <div id="mainAdminNote" class="note-box">
-          <strong>كيف تضيف صفحة HTML؟</strong>
-          ارفع ملف HTML يدوياً إلى مستودع GitHub Pages الخاص بالتطبيق، ثم أضف رابطه/مساره هنا في التبويب المناسب (اختبارات / نصوص / تمارين).
-        </div>
-
         <div class="tabs" id="contentTabsBar">
           <button class="tab-btn active" id="tabBtn-tests" onclick="switchContentTab('tests')">📝 الاختبارات</button>
           <button class="tab-btn" id="tabBtn-texts" onclick="switchContentTab('texts')">📖 النصوص</button>
           <button class="tab-btn" id="tabBtn-exercises" onclick="switchContentTab('exercises')">✏️ التمارين</button>
         </div>
 
-        <div class="divider"></div>
-
-        <h3 style="margin-bottom:12px; color:#0f172a;" id="addFormTitle">إضافة اختبار جديد</h3>
-        <div class="grid-2">
-          <div class="form-group">
-            <label for="itemTitleInput">عنوان العنصر</label>
-            <input type="text" id="itemTitleInput" placeholder="مثال: اختبار الوحدة الأولى" />
-          </div>
-          <div class="form-group">
-            <label for="itemUrlInput">رابط/مسار صفحة HTML</label>
-            <input type="text" id="itemUrlInput" class="mono" placeholder="pages/test1.html أو https://..." dir="ltr" style="text-align:left;" />
-          </div>
-        </div>
-        <div class="grid-2" id="testCodeRow">
-          <div class="form-group">
-            <label for="itemTestCodeInput">كود الاختبار (6 أرقام + حرفين)</label>
-            <div style="display:flex; gap:8px;">
-              <input type="text" id="itemTestCodeInput" class="mono" placeholder="مثال: 123456AB" maxlength="8" style="flex:1;" />
-              <button class="btn btn-outline" type="button" onclick="generateTestCode()">توليد كود</button>
+        <div id="addLinkTestDetailsWrap" style="margin-bottom:18px;">
+          <details class="mgr-box">
+            <summary id="linkTestSummaryLabel">+ إضافة رابط صفحة HTML خارجية بدلاً من اختبار الأسئلة</summary>
+            <div style="margin-top:12px;">
+              <div class="grid-2">
+                <div class="form-group">
+                  <label for="linkTitleInput">عنوان العنصر</label>
+                  <input type="text" id="linkTitleInput" placeholder="مثال: اختبار خارجي" />
+                </div>
+                <div class="form-group">
+                  <label for="linkUrlInput">رابط/مسار صفحة HTML</label>
+                  <input type="text" id="linkUrlInput" class="mono" placeholder="pages/test1.html أو https://..." />
+                </div>
+              </div>
+              <div id="linkTestCodeRow">
+                <div class="form-group" style="max-width:420px;">
+                  <label for="linkTestCodeInput">كود الاختبار (6 أرقام + حرفين)</label>
+                  <div style="display:flex; gap:8px;">
+                    <input type="text" id="linkTestCodeInput" class="mono" maxlength="8" style="flex:1;" />
+                    <button class="btn btn-outline btn-sm" type="button" onclick="generateLinkTestCode()">توليد</button>
+                  </div>
+                </div>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="addLinkItem()">حفظ الرابط في التبويب المختار</button>
             </div>
-            <div class="hint">يحتاج الطالب إدخال هذا الكود لفتح الاختبار. الصيغة: 6 أرقام ثم حرفان إنجليزيان.</div>
-          </div>
-          <div class="form-group">
-            <label>&nbsp;</label>
-            <div class="hint" style="padding:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px;">مثال صالح: <span class="mono">482910AB</span> — احفظ الكود لتسليمه للطلاب.</div>
-          </div>
+          </details>
         </div>
-        <button class="btn btn-success" onclick="addContentItem()" id="addItemBtn">+ إضافة الاختبار</button>
 
         <div class="divider"></div>
-
         <h3 style="margin-bottom:12px; color:#0f172a;" id="contentListTitle">الاختبارات المضافة</h3>
         <div id="contentList" class="list"></div>
       </div>
 
+      <!-- Quiz results for group manager -->
+      <div class="card hidden" id="groupResultsCard">
+        <h2 class="section-title">نتائج الطلاب في اختبارات مجموعتك</h2>
+        <p class="section-desc">تظهر النتائج هنا فور تسليم الطالب الاختبار الإلكتروني.</p>
+        <div class="list" id="groupResultsList"></div>
+      </div>
+
+      <!-- Students (main only) -->
       <div class="card" id="studentsCard">
-        <h2 class="section-title">4) الطلاب المسجلون</h2>
-        <p class="section-desc">قائمة الطلاب الذين أنشأوا حسابات في التطبيق (للمتابعة). يتم إخفاء كلمات المرور هنا.</p>
+        <h2 class="section-title">الطلاب المسجلون</h2>
+        <p class="section-desc">قائمة الطلاب الذين أنشأوا حسابات في التطبيق ونتائجهم في الاختبارات الإلكترونية.</p>
         <div class="table-wrap">
           <table>
             <thead>
@@ -268,8 +436,8 @@
                 <th>#</th>
                 <th>الاسم</th>
                 <th>اسم المستخدم</th>
-                <th>المجموعات المنضم إليها</th>
-                <th>تاريخ التسجيل</th>
+                <th>المجموعات</th>
+                <th>نتائج الاختبارات الإلكترونية</th>
               </tr>
             </thead>
             <tbody id="studentsTableBody"></tbody>
@@ -286,7 +454,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
       getFirestore, doc, setDoc, addDoc, getDoc, getDocs,
-      collection, onSnapshot, deleteDoc, serverTimestamp
+      collection, onSnapshot, deleteDoc, serverTimestamp, writeBatch
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -304,20 +472,26 @@
     const db = getFirestore(app);
 
     let groups = [];
-    let contentItems = [];
+    let allContentDocs = [];
     let students = [];
     let memberships = [];
     let activeContentTab = 'tests';
+    let activeBankTab = 'general';
     let selectedGroupId = '';
-    let adminRole = 'main'; // 'main' or 'group'
+    let quizSelectedGroupId = '';
+    let adminRole = 'main';
     let managedGroupId = null;
+
+    // Draft quiz state
+    let draftQuestions = [];
+    let draftPassages = [];
 
     function showToast(msg) {
       const el = document.getElementById('toastMsg');
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
     }
 
     function esc(str) {
@@ -337,6 +511,53 @@
       el.textContent = msg;
       el.className = ok ? 'status-ok' : 'status-err';
       document.getElementById('syncTime').textContent = 'آخر تحديث: ' + new Date().toLocaleString('ar-EG');
+    }
+
+    // Derived collections from allContentDocs
+    function getBankQuestions() { return allContentDocs.filter(d => d.kind === 'question'); }
+    function getPassages() { return allContentDocs.filter(d => d.kind === 'passage'); }
+    function getGroupContentItems() {
+      return allContentDocs.filter(d => !d.kind || d.kind === 'quiz' || d.kind === 'link' || d.kind === 'text_post');
+    }
+
+    function getAllUnits() {
+      const set = new Set();
+      getBankQuestions().forEach(q => { if (q.unit) set.add(String(q.unit).trim()); });
+      getPassages().forEach(p => { if (p.unit) set.add(String(p.unit).trim()); });
+      // Also include unit typed in inputs so they appear immediately
+      ['bankUnitInput', 'passageUnitInput'].forEach(id => {
+        const v = (document.getElementById(id)?.value || '').trim();
+        if (v) set.add(v);
+      });
+      return Array.from(set).sort((a, b) => a.localeCompare(b, 'ar'));
+    }
+
+    function ensureSelectOption(selectId, value) {
+      const sel = document.getElementById(selectId);
+      if (!sel || !value) return;
+      const exists = Array.from(sel.options).some(o => o.value === value);
+      if (!exists) {
+        const opt = document.createElement('option');
+        opt.value = value;
+        opt.textContent = value;
+        sel.appendChild(opt);
+      }
+      sel.value = value;
+    }
+
+    function refreshUnitDropdowns() {
+      const units = getAllUnits();
+      document.getElementById('unitsDatalist').innerHTML = units.map(u => `<option value="${esc(u)}"></option>`).join('');
+
+      const populateSelect = (id, allLabel) => {
+        const el = document.getElementById(id);
+        const prev = el.value || 'all';
+        el.innerHTML = `<option value="all">${allLabel}</option>` + units.map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join('');
+        el.value = units.includes(prev) ? prev : 'all';
+      };
+      populateSelect('bankUnitFilter', 'جميع الوحدات');
+      populateSelect('passageUnitFilter', 'جميع الوحدات');
+      populateSelect('quizUnitFilter', 'جميع الوحدات');
     }
 
     window.switchLoginTab = function (tab) {
@@ -407,6 +628,7 @@
         adminRole = 'group';
         managedGroupId = matched.id;
         selectedGroupId = matched.id;
+        quizSelectedGroupId = matched.id;
         document.getElementById('groupAdminPassword').value = '';
         document.getElementById('adminHeaderInfo').textContent = 'مدير المجموعة: ' + (matched.name || '');
         document.getElementById('brandTitle').textContent = '📝 لوحة مدير المجموعة';
@@ -419,12 +641,6 @@
     };
 
     window.logoutAdmin = function () {
-      document.getElementById('dashboard').classList.add('hidden');
-      document.getElementById('loginCard').classList.remove('hidden');
-      document.getElementById('logoutBtn').classList.add('hidden');
-      document.getElementById('adminHeaderInfo').classList.add('hidden');
-      adminRole = 'main';
-      managedGroupId = null;
       window.location.reload();
     };
 
@@ -433,31 +649,31 @@
       document.getElementById('createGroupCard').classList.toggle('hidden', !isMain);
       document.getElementById('groupsCard').classList.toggle('hidden', !isMain);
       document.getElementById('studentsCard').classList.toggle('hidden', !isMain);
-      document.getElementById('statsGrid').classList.toggle('hidden', !isMain);
-      document.getElementById('mainAdminNote').classList.toggle('hidden', !isMain);
+      document.getElementById('groupResultsCard').classList.toggle('hidden', isMain);
+      document.getElementById('groupAdminBanner').classList.toggle('hidden', isMain);
       document.getElementById('tabBtn-texts').classList.toggle('hidden', !isMain);
       document.getElementById('tabBtn-exercises').classList.toggle('hidden', !isMain);
-      document.getElementById('groupAdminBanner').classList.toggle('hidden', isMain);
 
       const sel = document.getElementById('contentGroupSelect');
       sel.disabled = !isMain;
       sel.style.background = isMain ? '#fff' : '#f1f5f9';
 
       if (!isMain) {
-        document.getElementById('contentSectionTitle').textContent = 'إدارة اختبارات المجموعة';
-        document.getElementById('contentSectionDesc').textContent = 'يمكنك إضافة وحذف الاختبارات الخاصة بمجموعتك. (النصوص والتمارين يضيفها المدير الرئيسي)';
+        document.getElementById('contentSectionTitle').textContent = 'اختبارات المجموعة';
+        document.getElementById('contentSectionDesc').textContent = 'هنا تظهر الاختبارات التي تم إنشاؤها أو إضافتها لمجموعتك. (النصوص والتمارين يضيفها المدير الرئيسي)';
         switchContentTab('tests');
       } else {
-        document.getElementById('contentSectionTitle').textContent = '3) محتوى المجموعة';
-        document.getElementById('contentSectionDesc').textContent = 'أضف صفحات HTML التي رفعتها يدوياً على GitHub Pages إلى التبويب المناسب.';
+        document.getElementById('contentSectionTitle').textContent = 'محتوى المجموعات (الاختبارات / النصوص / التمارين)';
+        document.getElementById('contentSectionDesc').textContent = 'عرض الاختبارات والمحتوى المضاف لكل مجموعة.';
         switchContentTab('tests');
       }
       updateGroupAdminBanner();
+      renderGroupSelects();
     }
 
     function updateGroupAdminBanner() {
       if (adminRole !== 'group') return;
-      const g = groups.find(x => x.id === managedGroupId) || groupsMapFallback(managedGroupId);
+      const g = groups.find(x => x.id === managedGroupId);
       const banner = document.getElementById('groupAdminBanner');
       if (g) {
         banner.innerHTML = `
@@ -473,29 +689,24 @@
       }
     }
 
-    function groupsMapFallback(id) {
-      return null;
-    }
-
     function startListeners() {
       onSnapshot(collection(db, 'groups'), (snap) => {
         groups = snap.docs.map(d => ({ id: d.id, ...d.data() }))
           .sort((a,b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-
-        // If group admin and group was deleted, block content editing
-        if (adminRole === 'group' && !groups.find(g => g.id === managedGroupId)) {
-          showToast('⚠️ هذه المجموعة لم تعد موجودة');
-        }
         renderGroups();
-        renderGroupSelect();
+        renderGroupSelects();
         updateStats();
         updateGroupAdminBanner();
         setSync(true, '✅ متصل بـ Firestore (تحديث مباشر)');
       }, (err) => { console.error(err); setSync(false, '⚠️ تعذر قراءة المجموعات من Firestore: تحقق من الإعدادات و Rules'); });
 
       onSnapshot(collection(db, 'content'), (snap) => {
-        contentItems = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+        allContentDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }))
           .sort((a,b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        refreshUnitDropdowns();
+        renderBankQuestionsList();
+        renderPassagesList();
+        updateQuizAvailability();
         renderContentList();
         updateStats();
       }, (err) => { console.error(err); setSync(false, '⚠️ تعذر قراءة المحتوى من Firestore'); });
@@ -504,20 +715,23 @@
         students = snap.docs.map(d => ({ id: d.id, ...d.data() }))
           .sort((a,b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
         renderStudents();
+        renderGroupResults();
         updateStats();
-      }, (err) => { console.error(err); setSync(false, '⚠️ تعذر قراءة الطلاب من Firestore'); });
+      }, (err) => { console.error(err); });
 
       onSnapshot(collection(db, 'memberships'), (snap) => {
         memberships = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderStudents();
         renderGroups();
+        renderGroupResults();
       }, (err) => { console.error(err); });
     }
 
     function updateStats() {
       document.getElementById('statGroups').textContent = groups.length;
+      document.getElementById('statBankQ').textContent = getBankQuestions().length;
+      document.getElementById('statPassages').textContent = getPassages().length;
       document.getElementById('statStudents').textContent = students.length;
-      document.getElementById('statContent').textContent = contentItems.length;
     }
 
     function randChars(len, chars) {
@@ -527,13 +741,13 @@
     }
 
     window.generateGroupCode = function () {
-      const code = 'G' + randChars(2, 'ABCDEFGHJKLMNPQRSTUVWXYZ') + randChars(4, '23456789');
-      document.getElementById('groupCodeInput').value = code;
+      document.getElementById('groupCodeInput').value = 'G' + randChars(2, 'ABCDEFGHJKLMNPQRSTUVWXYZ') + randChars(4, '23456789');
     };
-
-    window.generateTestCode = function () {
-      const code = randChars(6, '0123456789') + randChars(2, 'ABCDEFGHJKLMNPQRSTUVWXYZ');
-      document.getElementById('itemTestCodeInput').value = code;
+    window.generateQuizCode = function () {
+      document.getElementById('quizCodeInput').value = randChars(6, '0123456789') + randChars(2, 'ABCDEFGHJKLMNPQRSTUVWXYZ');
+    };
+    window.generateLinkTestCode = function () {
+      document.getElementById('linkTestCodeInput').value = randChars(6, '0123456789') + randChars(2, 'ABCDEFGHJKLMNPQRSTUVWXYZ');
     };
 
     window.createGroup = async function () {
@@ -594,16 +808,19 @@
       }
     };
 
-    window.deleteGroup = async function (groupId, groupName) {
+    window.deleteGroup = async function (groupId) {
       if (adminRole !== 'main') return;
+      const gObj = groups.find(g => g.id === groupId);
+      const groupName = gObj ? (gObj.name || '') : '';
       if (!confirm(`هل تريد حذف المجموعة "${groupName}"؟ سيتم حذف محتواها أيضاً.`)) return;
       try {
-        const related = contentItems.filter(c => c.groupId === groupId);
+        const related = getGroupContentItems().filter(c => c.groupId === groupId);
         await Promise.all(related.map(c => deleteDoc(doc(db, 'content', c.id))));
         const relatedMemberships = memberships.filter(m => m.groupId === groupId);
         await Promise.all(relatedMemberships.map(m => deleteDoc(doc(db, 'memberships', m.id))));
         await deleteDoc(doc(db, 'groups', groupId));
         if (selectedGroupId === groupId) selectedGroupId = '';
+        if (quizSelectedGroupId === groupId) quizSelectedGroupId = '';
         showToast('✅ تم حذف المجموعة');
       } catch (e) {
         console.error(e);
@@ -617,11 +834,12 @@
         el.innerHTML = '<div class="empty">لا توجد مجموعات بعد. أنشئ أول مجموعة من الأعلى.</div>';
         return;
       }
+      const groupItems = getGroupContentItems();
       el.innerHTML = groups.map(g => {
         const memberCount = memberships.filter(m => m.groupId === g.id).length;
-        const testsCount = contentItems.filter(c => c.groupId === g.id && c.tab === 'tests').length;
-        const textsCount = contentItems.filter(c => c.groupId === g.id && c.tab === 'texts').length;
-        const exCount = contentItems.filter(c => c.groupId === g.id && c.tab === 'exercises').length;
+        const testsCount = groupItems.filter(c => c.groupId === g.id && c.tab === 'tests').length;
+        const textsCount = groupItems.filter(c => c.groupId === g.id && c.tab === 'texts').length;
+        const exCount = groupItems.filter(c => c.groupId === g.id && c.tab === 'exercises').length;
         return `
           <div class="list-item">
             <div class="list-item-main">
@@ -640,12 +858,12 @@
                   <input type="text" id="mgrPass-${esc(g.id)}" placeholder="كلمة المرور (اتركها فارغة لعدم تغييرها)" />
                   <button class="btn btn-primary btn-sm" onclick="saveGroupManager('${esc(g.id)}')">حفظ المدير</button>
                 </div>
-                <div class="hint" style="margin-top:6px;">يدخل من تبويب "مدير مجموعة" في صفحة لوحة التحكم، ويمكنه إضافة وحذف الاختبارات لهذه المجموعة فقط.</div>
+                <div class="hint" style="margin-top:6px;">يدخل من تبويب "مدير مجموعة" في صفحة لوحة التحكم، ويمكنه إنشاء اختبارات لهذه المجموعة فقط.</div>
               </details>
             </div>
             <div class="inline-actions">
-              <button class="btn btn-outline btn-sm" onclick="selectGroup('${esc(g.id)}')">إدارة المحتوى</button>
-              <button class="btn btn-danger btn-sm" onclick="deleteGroup('${esc(g.id)}', '${esc(g.name).replace(/'/g, "\\'")}')">حذف</button>
+              <button class="btn btn-outline btn-sm" onclick="selectGroup('${esc(g.id)}')">عرض محتواها</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteGroup('${esc(g.id)}')">حذف</button>
             </div>
           </div>`;
       }).join('');
@@ -659,43 +877,61 @@
       document.getElementById('contentCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
 
-    function renderGroupSelect() {
+    function renderGroupSelects() {
+      // Content group select
       const sel = document.getElementById('contentGroupSelect');
       if (adminRole === 'group') {
         const g = groups.find(x => x.id === managedGroupId);
-        sel.innerHTML = `<option value="${esc(managedGroupId)}">${esc(g ? g.name : 'مجموعتي')}</option>`;
-        sel.value = managedGroupId;
-        selectedGroupId = managedGroupId;
-        renderContentList();
-        return;
+        sel.innerHTML = `<option value="${esc(managedGroupId || '')}">${esc(g ? g.name : 'مجموعتي')}</option>`;
+        sel.value = managedGroupId || '';
+        selectedGroupId = managedGroupId || '';
+      } else {
+        const prev = selectedGroupId || sel.value;
+        if (!groups.length) {
+          sel.innerHTML = '<option value="">— لا توجد مجموعات —</option>';
+          selectedGroupId = '';
+        } else {
+          sel.innerHTML = '<option value="">— اختر المجموعة —</option>' + groups.map(g =>
+            `<option value="${esc(g.id)}">${esc(g.name)} (${esc(g.code || '')})</option>`
+          ).join('');
+          if (prev && groups.find(g => g.id === prev)) sel.value = prev;
+          else sel.value = '';
+          selectedGroupId = sel.value;
+        }
       }
 
-      const prev = selectedGroupId || sel.value;
-      if (!groups.length) {
-        sel.innerHTML = '<option value="">— لا توجد مجموعات —</option>';
-        selectedGroupId = '';
-        renderContentList();
-        return;
-      }
-      sel.innerHTML = '<option value="">— اختر المجموعة —</option>' + groups.map(g =>
-        `<option value="${esc(g.id)}">${esc(g.name)} (${esc(g.code || '')})</option>`
-      ).join('');
-      if (prev && groups.find(g => g.id === prev)) {
-        sel.value = prev;
-        selectedGroupId = prev;
+      // Quiz group select
+      const qsel = document.getElementById('quizGroupSelect');
+      if (adminRole === 'group') {
+        const g = groups.find(x => x.id === managedGroupId);
+        qsel.innerHTML = `<option value="${esc(managedGroupId || '')}">${esc(g ? g.name : 'مجموعتي')}</option>`;
+        qsel.value = managedGroupId || '';
+        qsel.disabled = true;
+        quizSelectedGroupId = managedGroupId || '';
       } else {
-        selectedGroupId = sel.value;
+        qsel.disabled = false;
+        const prevQ = quizSelectedGroupId || qsel.value;
+        qsel.innerHTML = '<option value="">— اختر المجموعة —</option>' + groups.map(g =>
+          `<option value="${esc(g.id)}">${esc(g.name)} (${esc(g.code || '')})</option>`
+        ).join('');
+        if (prevQ && groups.find(g => g.id === prevQ)) qsel.value = prevQ;
+        else qsel.value = '';
+        quizSelectedGroupId = qsel.value;
       }
+
       renderContentList();
     }
 
-    window.onContentGroupChange = function () {
+    window.onQuizGroupChange = function () {
       if (adminRole === 'group') {
-        selectedGroupId = managedGroupId;
-        document.getElementById('contentGroupSelect').value = managedGroupId;
-      } else {
-        selectedGroupId = document.getElementById('contentGroupSelect').value;
+        quizSelectedGroupId = managedGroupId;
+        return;
       }
+      quizSelectedGroupId = document.getElementById('quizGroupSelect').value;
+    };
+
+    window.onContentGroupChange = function () {
+      selectedGroupId = adminRole === 'group' ? managedGroupId : document.getElementById('contentGroupSelect').value;
       renderContentList();
     };
 
@@ -706,47 +942,480 @@
         document.getElementById('tabBtn-' + t).classList.toggle('active', t === tab);
       });
       const isTest = tab === 'tests';
-      document.getElementById('testCodeRow').classList.toggle('hidden', !isTest);
-      document.getElementById('addFormTitle').textContent =
-        tab === 'tests' ? 'إضافة اختبار جديد' : (tab === 'texts' ? 'إضافة نص جديد (صفحة HTML)' : 'إضافة تمرين جديد (صفحة HTML)');
-      document.getElementById('addItemBtn').textContent =
-        tab === 'tests' ? '+ إضافة الاختبار' : (tab === 'texts' ? '+ إضافة النص' : '+ إضافة التمرين');
+      document.getElementById('linkTestCodeRow').classList.toggle('hidden', !isTest);
+      document.getElementById('linkTestSummaryLabel').textContent = isTest
+        ? '+ إضافة اختبار برابط HTML خارجي (بدلاً من إنشاء اختبار من بنك الأسئلة)'
+        : '+ إضافة صفحة HTML للتبويب المختار';
       document.getElementById('contentListTitle').textContent =
         tab === 'tests' ? 'الاختبارات المضافة' : (tab === 'texts' ? 'النصوص المضافة' : 'التمارين المضافة');
       renderContentList();
     };
 
+    window.switchBankTab = function (tab) {
+      activeBankTab = tab;
+      document.getElementById('bankTabBtn-general').classList.toggle('active', tab === 'general');
+      document.getElementById('bankTabBtn-passage').classList.toggle('active', tab === 'passage');
+      document.getElementById('bankPanel-general').classList.toggle('hidden', tab !== 'general');
+      document.getElementById('bankPanel-passage').classList.toggle('hidden', tab !== 'passage');
+    };
+
     window.refreshContentList = function () { renderContentList(); showToast('تم تحديث القائمة'); };
 
-    function isValidTestCode(code) {
-      return /^[0-9]{6}[A-Za-z]{2}$/.test(code);
+    // ==================== CSV PARSING ====================
+    function toWesternDigits(s) {
+      return String(s)
+        .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 1632))
+        .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 1776));
     }
 
-    window.addContentItem = async function () {
-      let groupId = document.getElementById('contentGroupSelect').value;
-      let tab = activeContentTab;
-      if (adminRole === 'group') {
-        groupId = managedGroupId;
-        tab = 'tests';
+    function parseCsvLine(line, sep = ',') {
+      const out = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (inQuotes) {
+          if (ch === '"') {
+            if (line[i + 1] === '"') { cur += '"'; i++; }
+            else inQuotes = false;
+          } else cur += ch;
+        } else {
+          if (ch === '"') inQuotes = true;
+          else if (ch === sep) { out.push(cur.trim()); cur = ''; }
+          else cur += ch;
+        }
       }
+      out.push(cur.trim());
+      return out;
+    }
 
-      if (!groupId) { showToast('⚠️ اختر المجموعة أولاً'); return; }
-      const group = groups.find(g => g.id === groupId);
-      const title = document.getElementById('itemTitleInput').value.trim();
-      const url = document.getElementById('itemUrlInput').value.trim();
-      const testCode = document.getElementById('itemTestCodeInput').value.trim().toUpperCase();
+    function parseQuestionsCsv(raw) {
+      const valid = [];
+      const errors = [];
+      const lines = String(raw || '').split(/\r?\n/);
+      lines.forEach((rawLine, i) => {
+        const line = rawLine.trim();
+        if (!line || line.startsWith('#')) return;
+        let fields = parseCsvLine(line, ',');
+        if (fields.length !== 6 && line.includes('،')) {
+          fields = parseCsvLine(line, '،');
+        }
+        const lineNo = i + 1;
+        if (fields.length !== 6) {
+          errors.push({ line: lineNo, reason: `عدد الحقول ${fields.length} بينما المطلوب 6 (السؤال + 4 خيارات + رقم الإجابة)` });
+          return;
+        }
+        const q = fields[0].trim();
+        const options = fields.slice(1, 5).map(o => o.trim());
+        const ansStr = toWesternDigits(fields[5]).trim();
+        if (!q || options.some(o => !o)) {
+          errors.push({ line: lineNo, reason: 'نص السؤال أو أحد الخيارات الأربعة فارغ' });
+          return;
+        }
+        if (!/^[1-4]$/.test(ansStr)) {
+          errors.push({ line: lineNo, reason: `رقم الإجابة الصحيحة "${fields[5]}" غير صالح (يجب أن يكون 1 أو 2 أو 3 أو 4)` });
+          return;
+        }
+        valid.push({ q, options, answer: parseInt(ansStr, 10) });
+      });
+      return { valid, errors };
+    }
 
-      if (!title) { showToast('⚠️ اكتب عنوان العنصر'); return; }
-      if (!url) { showToast('⚠️ اكتب رابط/مسار صفحة HTML'); return; }
-      if (tab === 'tests') {
-        if (!testCode) { showToast('⚠️ أدخل كود الاختبار (6 أرقام + حرفين)'); return; }
-        if (!isValidTestCode(testCode)) { showToast('⚠️ كود الاختبار يجب أن يكون 6 أرقام ثم حرفين (مثال: 123456AB)'); return; }
-        const dup = contentItems.find(c => c.groupId === groupId && c.tab === 'tests' && (c.testCode || '').toUpperCase() === testCode);
-        if (dup) { showToast('⚠️ هذا الكود مستخدم لاختبار آخر في نفس المجموعة'); return; }
+    function renderImportReport(containerId, validCount, errors, targetDesc) {
+      const el = document.getElementById(containerId);
+      let html = '';
+      if (validCount > 0) {
+        html += `<div class="info-box" style="background:#dcfce7; border-color:#86efac; color:#166534; margin-top:12px; margin-bottom:0;">✅ تم حفظ <strong>${validCount}</strong> سؤال بنجاح في ${esc(targetDesc)}.</div>`;
       }
+      if (errors.length) {
+        html += `<div class="error-list"><strong>⚠️ تم تجاهل ${errors.length} سطراً لوجود خطأ في صيغته:</strong><br>` +
+          errors.slice(0, 30).map(e => `السطر ${e.line}: ${esc(e.reason)}`).join('<br>') +
+          (errors.length > 30 ? `<br>... و ${errors.length - 30} خطأ إضافي` : '') + '</div>';
+      }
+      el.innerHTML = html;
+    }
 
+    async function writeDocsInBatches(docsData) {
+      const chunkSize = 400;
+      for (let i = 0; i < docsData.length; i += chunkSize) {
+        const batch = writeBatch(db);
+        docsData.slice(i, i + chunkSize).forEach(data => {
+          const ref = doc(collection(db, 'content'));
+          batch.set(ref, data);
+        });
+        await batch.commit();
+      }
+    }
+
+    window.clearBankCsvInput = function () {
+      document.getElementById('bankCsvInput').value = '';
+      document.getElementById('bankImportReport').innerHTML = '';
+    };
+
+    window.importBankQuestions = async function () {
+      const unit = document.getElementById('bankUnitInput').value.trim();
+      if (!unit) { showToast('⚠️ اختر/اكتب الوحدة أولاً قبل إضافة الأسئلة'); document.getElementById('bankUnitInput').focus(); return; }
+      const raw = document.getElementById('bankCsvInput').value;
+      const { valid, errors } = parseQuestionsCsv(raw);
+      if (!valid.length) {
+        renderImportReport('bankImportReport', 0, errors.length ? errors : [{ line: '-', reason: 'لم يتم العثور على أسئلة صالحة' }], 'بنك الأسئلة');
+        return;
+      }
+      const btn = document.getElementById('importBankBtn');
+      btn.disabled = true;
+      try {
+        const docsData = valid.map(q => ({
+          kind: 'question',
+          tab: 'bank',
+          unit,
+          q: q.q,
+          options: q.options,
+          answer: q.answer,
+          createdAt: serverTimestamp()
+        }));
+        await writeDocsInBatches(docsData);
+        ensureSelectOption('bankUnitFilter', unit);
+        renderBankQuestionsList();
+        document.getElementById('bankCsvInput').value = '';
+        renderImportReport('bankImportReport', valid.length, errors, `الوحدة "${unit}"`);
+        showToast(`✅ تمت إضافة ${valid.length} سؤال إلى بنك الوحدة`);
+      } catch (e) {
+        console.error(e);
+        showToast('⚠️ تعذر الحفظ في Firestore: تحقق من Rules والاتصال');
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.renderBankQuestionsList = function () {
+      const el = document.getElementById('bankQuestionsList');
+      if (!el) return;
+      const filterUnit = document.getElementById('bankUnitFilter').value;
+      const items = getBankQuestions().filter(q => !filterUnit || filterUnit === 'all' || q.unit === filterUnit);
+      document.getElementById('bankListTitle').textContent = `أسئلة البنك العام (${items.length} سؤال)`;
+
+      if (!items.length) {
+        el.innerHTML = '<div class="empty">لا توجد أسئلة في بنك الوحدة المحددة بعد. أدخل أسئلة CSV من الأعلى.</div>';
+        return;
+      }
+      // Show max 200 in DOM for speed with note
+      const shown = items.slice(0, 200);
+      el.innerHTML = shown.map((item, idx) => `
+        <div class="list-item">
+          <div class="list-item-main">
+            <div class="list-item-meta" style="margin-bottom:4px;">
+              <span class="pill pill-blue">${esc(item.unit || 'بدون وحدة')}</span>
+              <span>سؤال #${idx + 1}</span>
+            </div>
+            <div class="list-item-title" dir="auto">${esc(item.q)}</div>
+            <div class="q-opts">
+              ${(item.options || []).map((o, i) => `<div class="q-opt-item ${Number(item.answer) === i + 1 ? 'correct' : ''}" dir="auto">${i + 1}. ${esc(o)}</div>`).join('')}
+            </div>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="deleteBankQuestion('${esc(item.id)}')">حذف</button>
+        </div>`).join('') + (items.length > 200 ? `<div class="hint">تم عرض أول 200 سؤال فقط من أصل ${items.length}. استخدم التصفية حسب الوحدة لعرض البقية.</div>` : '');
+    };
+
+    window.deleteBankQuestion = async function (id) {
+      if (!confirm('حذف هذا السؤال من البنك؟')) return;
+      try {
+        await deleteDoc(doc(db, 'content', id));
+        showToast('تم حذف السؤال');
+      } catch (e) {
+        console.error(e);
+        showToast('⚠️ تعذر الحذف');
+      }
+    };
+
+    // ==================== PASSAGES + THEIR QUESTIONS ====================
+    window.savePassage = async function () {
+      const unit = document.getElementById('passageUnitInput').value.trim();
+      const title = document.getElementById('passageTitleInput').value.trim();
+      const text = document.getElementById('passageTextInput').value.trim();
+      const csvRaw = document.getElementById('passageCsvInput').value;
+      if (!unit) { showToast('⚠️ اختر/اكتب الوحدة أولاً'); document.getElementById('passageUnitInput').focus(); return; }
+      if (!title) { showToast('⚠️ اكتب عنوان النص'); return; }
+      if (!text) { showToast('⚠️ أدخل نص المقطع القرائي'); return; }
+
+      const { valid, errors } = parseQuestionsCsv(csvRaw);
+      if (!valid.length) {
+        renderImportReport('passageImportReport', 0, errors.length ? errors : [{ line: '-', reason: 'أضف سؤالاً واحداً صحيحاً على الأقل خاصاً بالنص' }], 'أسئلة النص');
+        return;
+      }
       try {
         await addDoc(collection(db, 'content'), {
+          kind: 'passage',
+          tab: 'passage_bank',
+          unit,
+          title,
+          text,
+          questions: valid, // [{q, options, answer}]
+          createdAt: serverTimestamp()
+        });
+        document.getElementById('passageTitleInput').value = '';
+        document.getElementById('passageTextInput').value = '';
+        document.getElementById('passageCsvInput').value = '';
+        ensureSelectOption('passageUnitFilter', unit);
+        renderPassagesList();
+        renderImportReport('passageImportReport', valid.length, errors, `نص "${title}" في وحدة "${unit}"`);
+        showToast('✅ تم حفظ النص وأسئلته');
+      } catch (e) {
+        console.error(e);
+        showToast('⚠️ تعذر حفظ النص: تحقق من Firestore Rules');
+      }
+    };
+
+    window.renderPassagesList = function () {
+      const el = document.getElementById('passagesList');
+      if (!el) return;
+      const filterUnit = document.getElementById('passageUnitFilter').value;
+      const items = getPassages().filter(p => !filterUnit || filterUnit === 'all' || p.unit === filterUnit);
+      if (!items.length) {
+        el.innerHTML = '<div class="empty">لا توجد نصوص في هذه الوحدة بعد.</div>';
+        return;
+      }
+      el.innerHTML = items.map(p => {
+        const qs = Array.isArray(p.questions) ? p.questions : [];
+        return `
+          <div class="list-item">
+            <div class="list-item-main">
+              <div class="list-item-meta" style="margin-bottom:4px;">
+                <span class="pill pill-blue">${esc(p.unit || 'بدون وحدة')}</span>
+                <span class="pill pill-green">${qs.length} سؤال خاص بالنص</span>
+              </div>
+              <div class="list-item-title" dir="auto">📄 ${esc(p.title)}</div>
+              <details class="mgr-box" style="margin-top:8px;">
+                <summary>عرض النص وأسئلته</summary>
+                <div class="passage-preview" dir="auto">${esc(p.text)}</div>
+                <div class="list" style="margin-top:10px;">
+                  ${qs.map((q, i) => `
+                    <div style="padding:8px 10px; background:#fff; border:1px solid #e2e8f0; border-radius:8px;">
+                      <strong dir="auto">${i + 1}. ${esc(q.q)}</strong>
+                      <div class="q-opts">
+                        ${(q.options || []).map((o, oi) => `<div class="q-opt-item ${Number(q.answer) === oi + 1 ? 'correct' : ''}" dir="auto">${oi + 1}. ${esc(o)}</div>`).join('')}
+                      </div>
+                    </div>`).join('')}
+                </div>
+                <div style="margin-top:10px;">
+                  <label style="font-size:0.84rem; font-weight:700;">إضافة أسئلة أخرى لهذا النص (بنفس صيغة CSV):</label>
+                  <textarea id="addQToPassage_${esc(p.id)}" style="min-height:80px; margin-top:6px;" placeholder="نص السؤال,خيار1,خيار2,خيار3,خيار4,1"></textarea>
+                  <button class="btn btn-primary btn-sm" style="margin-top:6px;" onclick="appendQuestionsToPassage('${esc(p.id)}')">إضافة أسئلة للنص</button>
+                </div>
+              </details>
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="deletePassage('${esc(p.id)}')">حذف النص</button>
+          </div>`;
+      }).join('');
+    };
+
+    window.appendQuestionsToPassage = async function (passageId) {
+      const ta = document.getElementById('addQToPassage_' + passageId);
+      const { valid, errors } = parseQuestionsCsv(ta.value);
+      if (!valid.length) {
+        showToast(errors.length ? `⚠️ السطر ${errors[0].line}: ${errors[0].reason}` : '⚠️ أدخل أسئلة بصيغة CSV صحيحة');
+        return;
+      }
+      const p = getPassages().find(x => x.id === passageId);
+      if (!p) return;
+      const updated = [...(p.questions || []), ...valid];
+      try {
+        await setDoc(doc(db, 'content', passageId), { questions: updated }, { merge: true });
+        showToast(`✅ تمت إضافة ${valid.length} سؤال للنص`);
+      } catch (e) {
+        console.error(e);
+        showToast('⚠️ تعذر التحديث');
+      }
+    };
+
+    window.deletePassage = async function (id) {
+      if (!confirm('هل تريد حذف هذا النص وجميع أسئلته من البنك؟ (لن يؤثر ذلك على الاختبارات التي تم إنشاؤها سابقاً)')) return;
+      try {
+        await deleteDoc(doc(db, 'content', id));
+        showToast('تم حذف النص');
+      } catch (e) {
+        console.error(e);
+        showToast('⚠️ تعذر الحذف');
+      }
+    };
+
+    // ==================== CREATE QUIZ FROM BANK & PASSAGES ====================
+    window.onQuizUnitChange = function () {
+      updateQuizAvailability();
+      clearDraftPreview();
+    };
+
+    function getAvailablePools() {
+      const unitFilter = document.getElementById('quizUnitFilter').value || 'all';
+      const general = getBankQuestions().filter(q => unitFilter === 'all' || q.unit === unitFilter)
+        .map(q => ({ q: q.q, options: q.options || [], answer: Number(q.answer) }));
+
+      const textEntries = [];
+      getPassages().filter(p => unitFilter === 'all' || p.unit === unitFilter).forEach(p => {
+        (p.questions || []).forEach(q => {
+          textEntries.push({
+            q: q.q,
+            options: q.options || [],
+            answer: Number(q.answer),
+            passageId: p.id,
+            _passage: { id: p.id, title: p.title, text: p.text }
+          });
+        });
+      });
+      return { general, textEntries };
+    }
+
+    window.updateQuizAvailability = function () {
+      const { general, textEntries } = getAvailablePools();
+      const el = document.getElementById('quizAvailabilityHint');
+      if (el) el.textContent = `المتاح في هذه الوحدة: ${general.length} سؤال عام — ${textEntries.length} سؤال من النصوص`;
+    };
+
+    function sampleN(arr, n) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy.slice(0, n);
+    }
+
+    window.clearDraftPreview = function () {
+      draftQuestions = [];
+      draftPassages = [];
+      document.getElementById('quizDraftBox').classList.add('hidden');
+    };
+
+    window.generateDraftQuestions = function () {
+      const nGen = Math.max(0, parseInt(document.getElementById('numGeneralInput').value || '0', 10) || 0);
+      const nText = Math.max(0, parseInt(document.getElementById('numTextInput').value || '0', 10) || 0);
+      const { general, textEntries } = getAvailablePools();
+
+      if (nGen === 0 && nText === 0) {
+        showToast('⚠️ اختر عدد الأسئلة المطلوب (واحد على الأقل من النوعين)');
+        return;
+      }
+      if (nGen > general.length) {
+        showToast(`⚠️ عدد الأسئلة العامة المطلوب (${nGen}) أكبر من المتاح في هذه الوحدة (${general.length} سؤال فقط)`);
+        return;
+      }
+      if (nText > textEntries.length) {
+        showToast(`⚠️ عدد أسئلة النصوص المطلوب (${nText}) أكبر من المتاح في هذه الوحدة (${textEntries.length} سؤال فقط)`);
+        return;
+      }
+
+      const genPicked = sampleN(general, nGen).map(x => ({ q: x.q, options: [...x.options], answer: x.answer }));
+      const textPicked = sampleN(textEntries, nText);
+
+      // Keep text questions grouped by passage so passage appears once before its questions
+      const orderedText = [];
+      const passageOrder = [];
+      const byPassage = {};
+      textPicked.forEach(item => {
+        const pid = item.passageId;
+        if (!byPassage[pid]) {
+          byPassage[pid] = [];
+          passageOrder.push(item._passage);
+        }
+        byPassage[pid].push({ q: item.q, options: [...item.options], answer: item.answer, passageId: pid });
+      });
+      passageOrder.forEach(p => {
+        orderedText.push(...byPassage[p.id]);
+      });
+
+      draftQuestions = [...genPicked, ...orderedText];
+      draftPassages = passageOrder.map(p => ({ id: p.id, title: p.title, text: p.text }));
+      renderDraftPreview();
+    };
+
+    function renderDraftPreview() {
+      const box = document.getElementById('quizDraftBox');
+      box.classList.remove('hidden');
+      document.getElementById('draftCountLabel').textContent = draftQuestions.length;
+      const passageMap = {};
+      draftPassages.forEach(p => { passageMap[p.id] = p; });
+      let lastPid = '__none__';
+      let html = '';
+      draftQuestions.forEach((q, idx) => {
+        const pid = q.passageId || '__general__';
+        if (pid !== '__general__' && pid !== lastPid && passageMap[pid]) {
+          const p = passageMap[pid];
+          html += `<div class="passage-preview" style="border-right:4px solid #2563eb; max-height:120px;"><strong>${esc(p.title)}</strong><br>${esc(p.text)}</div>`;
+        }
+        lastPid = pid;
+        html += `<div style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px;">
+          <div dir="auto" style="font-weight:700;"><span style="color:#2563eb;">${idx + 1}.</span> ${esc(q.q)}</div>
+          <div class="q-opts">
+            ${(q.options || []).map((o, oi) => `<div class="q-opt-item ${Number(q.answer) === oi + 1 ? 'correct' : ''}" dir="auto">${oi + 1}. ${esc(o)}</div>`).join('')}
+          </div>
+        </div>`;
+      });
+      document.getElementById('quizDraftList').innerHTML = html;
+    }
+
+    window.saveGeneratedQuiz = async function () {
+      const groupId = adminRole === 'group' ? managedGroupId : (quizSelectedGroupId || document.getElementById('quizGroupSelect').value);
+      const title = document.getElementById('quizTitleInput').value.trim();
+      const code = document.getElementById('quizCodeInput').value.trim().toUpperCase();
+      const msgEl = document.getElementById('quizSaveMsg');
+      msgEl.innerHTML = '';
+
+      if (!groupId) { showToast('⚠️ اختر المجموعة أولاً'); return; }
+      if (!draftQuestions.length) { showToast('⚠️ اضغط "سحب الأسئلة عشوائياً للمعاينة" أولاً لتجهيز أسئلة الاختبار'); return; }
+      if (!title) { showToast('⚠️ اكتب عنوان الاختبار'); document.getElementById('quizTitleInput').focus(); return; }
+      if (!/^[0-9]{6}[A-Za-z]{2}$/.test(code)) { showToast('⚠️ كود الاختبار يجب أن يكون 6 أرقام ثم حرفين (مثال: 123456AB)'); return; }
+
+      const dup = getGroupContentItems().find(c => c.groupId === groupId && c.tab === 'tests' && (c.testCode || '').toUpperCase() === code);
+      if (dup) { showToast('⚠️ كود الاختبار مستخدم لاختبار آخر في نفس المجموعة. ولّد كوداً آخر'); return; }
+
+      const group = groups.find(g => g.id === groupId);
+      const unitFilter = document.getElementById('quizUnitFilter').value || 'all';
+      try {
+        await addDoc(collection(db, 'content'), {
+          kind: 'quiz',
+          tab: 'tests',
+          groupId,
+          groupName: group ? group.name : '',
+          title,
+          testCode: code,
+          unitLabel: unitFilter === 'all' ? 'جميع الوحدات' : unitFilter,
+          questions: draftQuestions,
+          passages: draftPassages,
+          createdAt: serverTimestamp()
+        });
+        clearDraftPreview();
+        document.getElementById('quizTitleInput').value = '';
+        document.getElementById('quizCodeInput').value = '';
+        selectedGroupId = groupId;
+        document.getElementById('contentGroupSelect').value = groupId;
+        switchContentTab('tests');
+        showToast('✅ تم إنشاء الاختبار وحفظه للطلاب');
+        msgEl.innerHTML = `<div class="info-box" style="margin-top:12px; background:#dcfce7; border-color:#86efac; color:#166534;">✅ تم إنشاء الاختبار "<strong>${esc(title)}</strong>" في مجموعة "<strong>${esc(group ? group.name : '')}</strong>" — الكود للطلاب: <span class="code-badge">${esc(code)}</span></div>`;
+      } catch (e) {
+        console.error(e);
+        showToast('⚠️ تعذر حفظ الاختبار: تحقق من Firestore Rules');
+      }
+    };
+
+    // ==================== LINK / TEXT / EXERCISE ITEMS ====================
+    window.addLinkItem = async function () {
+      let groupId = adminRole === 'group' ? managedGroupId : (selectedGroupId || document.getElementById('contentGroupSelect').value);
+      let tab = adminRole === 'group' ? 'tests' : activeContentTab;
+      if (!groupId) { showToast('⚠️ اختر المجموعة أولاً'); return; }
+      const title = document.getElementById('linkTitleInput').value.trim();
+      const url = document.getElementById('linkUrlInput').value.trim();
+      const testCode = document.getElementById('linkTestCodeInput').value.trim().toUpperCase();
+
+      if (!title) { showToast('⚠️ اكتب العنوان'); return; }
+      if (!url) { showToast('⚠️ اكتب رابط/مسار صفحة HTML'); return; }
+      if (tab === 'tests') {
+        if (!/^[0-9]{6}[A-Za-z]{2}$/.test(testCode)) { showToast('⚠️ كود الاختبار يجب أن يكون 6 أرقام + حرفين'); return; }
+        const dup = getGroupContentItems().find(c => c.groupId === groupId && c.tab === 'tests' && (c.testCode || '').toUpperCase() === testCode);
+        if (dup) { showToast('⚠️ كود الاختبار مستخدم بالفعل في هذه المجموعة'); return; }
+      }
+      const group = groups.find(g => g.id === groupId);
+      try {
+        await addDoc(collection(db, 'content'), {
+          kind: 'link',
           groupId,
           groupName: group ? group.name : '',
           tab,
@@ -755,18 +1424,18 @@
           testCode: tab === 'tests' ? testCode : '',
           createdAt: serverTimestamp()
         });
-        document.getElementById('itemTitleInput').value = '';
-        document.getElementById('itemUrlInput').value = '';
-        document.getElementById('itemTestCodeInput').value = '';
-        showToast('✅ تمت الإضافة');
+        document.getElementById('linkTitleInput').value = '';
+        document.getElementById('linkUrlInput').value = '';
+        document.getElementById('linkTestCodeInput').value = '';
+        showToast('✅ تمت إضافة الرابط');
       } catch (e) {
         console.error(e);
-        showToast('⚠️ تعذر الحفظ في Firestore: تحقق من Rules');
+        showToast('⚠️ تعذر الحفظ');
       }
     };
 
     window.deleteContentItem = async function (id) {
-      const item = contentItems.find(c => c.id === id);
+      const item = getGroupContentItems().find(c => c.id === id);
       if (adminRole === 'group') {
         if (!item || item.groupId !== managedGroupId || item.tab !== 'tests') {
           return showToast('⚠️ لا تملك صلاحية حذف هذا العنصر');
@@ -784,6 +1453,7 @@
 
     function renderContentList() {
       const el = document.getElementById('contentList');
+      if (!el) return;
       const groupId = adminRole === 'group' ? managedGroupId : (selectedGroupId || document.getElementById('contentGroupSelect').value);
       const tab = adminRole === 'group' ? 'tests' : activeContentTab;
 
@@ -791,37 +1461,78 @@
         el.innerHTML = '<div class="empty">اختر مجموعة أولاً لعرض محتواها.</div>';
         return;
       }
-      const items = contentItems.filter(c => c.groupId === groupId && c.tab === tab);
+      const items = getGroupContentItems().filter(c => c.groupId === groupId && c.tab === tab);
       if (!items.length) {
         const label = tab === 'tests' ? 'اختبارات' : (tab === 'texts' ? 'نصوص' : 'تمارين');
-        el.innerHTML = `<div class="empty">لا يوجد ${label} في هذه المجموعة بعد. أضف أول عنصر من النموذج أعلاه.</div>`;
+        el.innerHTML = `<div class="empty">لا يوجد ${label} في هذه المجموعة بعد.</div>`;
         return;
       }
       el.innerHTML = items.map((item, idx) => {
-        const codePart = tab === 'tests'
-          ? `<span>كود الاختبار: <span class="code-badge">${esc(item.testCode || '-')}</span></span>`
+        const isQuiz = item.kind === 'quiz' || (Array.isArray(item.questions) && item.questions.length > 0);
+        const meta = isQuiz
+          ? `<span class="pill pill-green">اختبار إلكتروني (${(item.questions || []).length} سؤال)</span>
+             ${item.unitLabel ? `<span>الوحدة: ${esc(item.unitLabel)}</span>` : ''}
+             <span>كود الاختبار: <span class="code-badge">${esc(item.testCode || '-')}</span></span>`
+          : (tab === 'tests'
+            ? `<span class="pill">رابط HTML</span> <span>كود الاختبار: <span class="code-badge">${esc(item.testCode || '-')}</span></span>`
+            : `<span>الصفحة: <span class="code-badge" style="max-width:260px; overflow:hidden; text-overflow:ellipsis;">${esc(item.url || '')}</span></span>`);
+        const linkBtn = !isQuiz && item.url
+          ? `<a class="btn btn-outline btn-sm" href="${esc(item.url)}" target="_blank" rel="noopener">فتح</a>`
           : '';
-        const safeUrl = esc(item.url || '');
         return `
           <div class="list-item">
             <div class="list-item-main">
               <div class="list-item-title">${idx + 1}. ${esc(item.title || 'بدون عنوان')}</div>
-              <div class="list-item-meta">
-                ${codePart}
-                <span>الصفحة: <a href="${safeUrl}" target="_blank" rel="noopener" class="mono" style="color:#2563eb; word-break:break-all;">${safeUrl}</a></span>
-              </div>
+              <div class="list-item-meta">${meta}</div>
             </div>
             <div class="inline-actions">
-              <a class="btn btn-outline btn-sm" href="${safeUrl}" target="_blank" rel="noopener">فتح</a>
+              ${linkBtn}
               <button class="btn btn-danger btn-sm" onclick="deleteContentItem('${esc(item.id)}')">حذف</button>
             </div>
           </div>`;
       }).join('');
     }
 
+    // ==================== RESULTS & STUDENTS ====================
+    function collectResultsForMemberships(memList) {
+      const out = [];
+      memList.forEach(m => {
+        if (Array.isArray(m.quizResults)) {
+          m.quizResults.forEach(r => {
+            out.push({
+              ...r,
+              studentName: r.studentName || m.studentName || m.usernameLower,
+              usernameLower: m.usernameLower
+            });
+          });
+        }
+      });
+      return out.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    }
+
+    window.renderGroupResults = function () {
+      const el = document.getElementById('groupResultsList');
+      if (!el || adminRole !== 'group') return;
+      const myMems = memberships.filter(m => m.groupId === managedGroupId);
+      const results = collectResultsForMemberships(myMems);
+      if (!results.length) {
+        el.innerHTML = '<div class="empty">لا توجد نتائج اختبارات مسلّمة بعد.</div>';
+        return;
+      }
+      el.innerHTML = results.slice(0, 60).map(r => `
+        <div class="list-item">
+          <div class="list-item-main">
+            <div class="list-item-title">${esc(r.studentName)} — ${esc(r.testTitle)}</div>
+            <div class="list-item-meta"><span>${esc(r.time || '')}</span></div>
+          </div>
+          <span class="pill pill-green">الدرجة: ${r.score} / ${r.total} (${r.percent}%)</span>
+        </div>`).join('');
+    };
+
     function renderStudents() {
       const tbody = document.getElementById('studentsTableBody');
       const empty = document.getElementById('studentsEmpty');
+      if (!tbody) return;
       if (!students.length) {
         tbody.innerHTML = '';
         empty.classList.remove('hidden');
@@ -830,20 +1541,20 @@
       empty.classList.add('hidden');
       tbody.innerHTML = students.map((s, idx) => {
         const uname = (s.usernameLower || s.username || s.id || '').toLowerCase();
-        const myGroups = memberships
-          .filter(m => (m.usernameLower || '').toLowerCase() === uname)
-          .map(m => m.groupName || m.groupId);
+        const studentMems = memberships.filter(m => (m.usernameLower || '').toLowerCase() === uname);
+        const myGroups = studentMems.map(m => m.groupName || m.groupId).filter(Boolean);
         const groupsText = myGroups.length ? myGroups.map(g => esc(g)).join('، ') : '<span style="color:#94a3b8;">—</span>';
-        const created = s.createdAt && s.createdAt.seconds
-          ? new Date(s.createdAt.seconds * 1000).toLocaleString('ar-EG')
-          : (s.createdAtText || '—');
+        const results = collectResultsForMemberships(studentMems).slice(0, 5);
+        const resultsHtml = results.length
+          ? results.map(r => `<div style="margin-bottom:3px;"><span class="pill pill-blue">${esc(r.testTitle)}</span> ${r.score}/${r.total} (${r.percent}%)</div>`).join('')
+          : '<span style="color:#94a3b8;">—</span>';
         return `
           <tr>
             <td>${idx + 1}</td>
             <td><strong>${esc(s.name || '-')}</strong></td>
             <td><span class="code-badge">${esc(s.username || s.id || '-')}</span></td>
             <td>${groupsText}</td>
-            <td>${esc(created)}</td>
+            <td>${resultsHtml}</td>
           </tr>`;
       }).join('');
     }
