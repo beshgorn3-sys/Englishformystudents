@@ -266,14 +266,14 @@
         <div class="page-head">
           <div>
             <h2 class="section-title" id="groupTitle">المجموعة</h2>
-            <p class="section-desc" style="margin-bottom:0;">الاختبارات الخاصة بهذه المجموعة فقط.</p>
+            <p class="section-desc" style="margin-bottom:0;">الاختبارات والنصوص والتمارين الخاصة بهذه المجموعة.</p>
           </div>
         </div>
 
         <div class="tabs" id="groupTabsBar">
           <button class="tab-btn active" id="tabBtn-tests" onclick="switchTab('tests')">📝 الاختبارات</button>
-          <button class="tab-btn hidden" id="tabBtn-texts" onclick="switchTab('texts')">📖 النصوص</button>
-          <button class="tab-btn hidden" id="tabBtn-exercises" onclick="switchTab('exercises')">✏️ التمارين</button>
+          <button class="tab-btn" id="tabBtn-texts" onclick="switchTab('texts')">📖 النصوص</button>
+          <button class="tab-btn" id="tabBtn-exercises" onclick="switchTab('exercises')">✏️ التمارين</button>
         </div>
 
         <div id="tabContent-tests">
@@ -689,6 +689,7 @@
       closeViewer();
       closeTestGate();
       closeQuiz();
+      activeTab = 'tests';
       applyStudentTabsPolicy();
       renderActiveTab();
       subscribeGroupContent(groupId);
@@ -726,14 +727,15 @@
       });
     }
 
-    // Tabs النصوص and التمارين are hidden from students after entering group code; only الاختبارات remain.
+    // All three tabs (الاختبارات / النصوص / التمارين) are visible and usable on the group page.
+    // They are hidden ONLY while the test code gate, quiz, or viewer is open (via syncGroupPageView).
     function applyStudentTabsPolicy() {
-      activeTab = 'tests';
-      document.getElementById('tabBtn-texts').classList.add('hidden');
-      document.getElementById('tabBtn-exercises').classList.add('hidden');
-      ['tests', 'texts', 'exercises'].forEach(t => {
-        document.getElementById('tabBtn-' + t).classList.toggle('active', t === 'tests');
-        document.getElementById('tabContent-' + t).classList.toggle('hidden', t !== 'tests');
+      const tabs = ['tests', 'texts', 'exercises'];
+      if (!tabs.includes(activeTab)) activeTab = 'tests';
+      tabs.forEach(t => {
+        document.getElementById('tabBtn-' + t).classList.remove('hidden');
+        document.getElementById('tabBtn-' + t).classList.toggle('active', t === activeTab);
+        document.getElementById('tabContent-' + t).classList.toggle('hidden', t !== activeTab);
       });
     }
 
@@ -753,8 +755,8 @@
         recordCheatViolation('tab_attempt', 'محاولة الانتقال إلى تبويب آخر أثناء الاختبار');
         return;
       }
-      // Students only have the الاختبارات tab (النصوص والتمارين مخفيان بعد إدخال الكود)
-      tab = 'tests';
+      if (!['tests', 'texts', 'exercises'].includes(tab)) tab = 'tests';
+      activeTab = tab;
       closeViewer();
       closeTestGate();
       closeQuiz();
