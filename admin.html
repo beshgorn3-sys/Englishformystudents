@@ -376,7 +376,7 @@ Which word means "كبير"?,big,small,red,fast,1</div>
       <!-- CREATE TEST FROM BANK & PASSAGES (both roles) -->
       <div class="card" id="createQuizCard">
         <h2 class="section-title">إنشاء اختبار للطلاب (من الأسئلة والنصوص)</h2>
-        <p class="section-desc">حدد الوحدة وعدد الأسئلة التي تريد سحبها عشوائياً من الأسئلة العامة ومن أسئلة النصوص، ثم أنشئ الاختبار.</p>
+        <p class="section-desc">حدد الوحدة وعدد الأسئلة التي تريد سحبها عشوائياً من النصوص ومن الأسئلة العامة، ثم أنشئ الاختبار. <strong>الترتيب في الاختبار: النص وأسئلته في البداية ثم الأسئلة العامة.</strong></p>
 
         <div class="grid-3">
           <div class="form-group">
@@ -1604,7 +1604,8 @@ Which word means "كبير"?,big,small,red,fast,1</div>
         orderedText.push(...byPassage[p.id]);
       });
 
-      draftQuestions = [...genPicked, ...orderedText];
+      // Order: passage(s) and their questions FIRST (grouped per passage), then general questions
+      draftQuestions = [...orderedText, ...genPicked];
       draftPassages = passageOrder.map(p => ({ id: p.id, title: p.title, text: p.text }));
       renderDraftPreview();
     };
