@@ -91,6 +91,8 @@
     .pill { display:inline-block; padding:3px 10px; border-radius:999px; font-size:0.76rem; font-weight:800; background:#eef2ff; color:#3730a3; }
     .pill-green { background:#dcfce7; color:#166534; }
     .pill-blue { background:#dbeafe; color:#1e40af; }
+    .pill-red { background:#fee2e2; color:#b91c1c; }
+    .pill-amber { background:#fef3c7; color:#92400e; }
     .empty { padding:22px; text-align:center; color:var(--muted); border:1px dashed #cbd5e1; border-radius:14px; background:#f8fafc; }
     .table-wrap { overflow-x:auto; }
     table { width:100%; border-collapse: collapse; min-width: 680px; }
@@ -128,6 +130,15 @@
     .filter-card { background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:14px 16px; margin-bottom:16px; }
     .pagination-bar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-top:14px; padding:10px 14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; }
     .pagination-pages { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .cheat-stats-row { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px; margin-bottom:16px; }
+    .cheat-stat-box { background:#fff7f7; border:1px solid #fecaca; border-radius:14px; padding:12px 14px; text-align:center; }
+    .cheat-stat-box.blue { background:#f8fafc; border-color:#e2e8f0; }
+    .cheat-stat-box .num { font-size:1.6rem; font-weight:900; color:#b91c1c; }
+    .cheat-stat-box.blue .num { color:#1d4ed8; }
+    .cheat-stat-box .lbl { font-size:0.84rem; color:#475569; font-weight:700; margin-top:2px; }
+    .cheat-details { margin-top:6px; font-size:0.82rem; color:#7f1d1d; }
+    .cheat-details summary { cursor:pointer; font-weight:700; color:#b91c1c; }
+    .cheat-details ul { margin:6px 0 0; padding-right:18px; color:#334155; }
   </style>
 </head>
 <body>
@@ -194,6 +205,7 @@
         <div class="stat-card"><div class="stat-label">أسئلة البنك</div><div class="stat-value" id="statBankQ">0</div></div>
         <div class="stat-card"><div class="stat-label">النصوص</div><div class="stat-value" id="statPassages">0</div></div>
         <div class="stat-card"><div class="stat-label">الطلاب المسجلون</div><div class="stat-value" id="statStudents">0</div></div>
+        <div class="stat-card" style="border-color:#fecaca; background:#fff7f7;"><div class="stat-label" style="color:#b91c1c;">🚨 مخالفات الغش المسجلة</div><div class="stat-value" id="statCheats" style="color:#b91c1c;">0</div></div>
       </div>
 
       <!-- MAIN FEATURE TABS -->
@@ -205,6 +217,7 @@
         <button class="main-tab-btn" id="mtab-content" data-mtab="content" onclick="switchMainTab('content', true)">📂 محتوى المجموعات</button>
         <button class="main-tab-btn" id="mtab-students" data-mtab="students" onclick="switchMainTab('students', true)">🎓 الطلاب</button>
         <button class="main-tab-btn" id="mtab-results" data-mtab="results" onclick="switchMainTab('results', true)">📊 نتائج الطلاب</button>
+        <button class="main-tab-btn" id="mtab-cheats" data-mtab="cheats" onclick="switchMainTab('cheats', true)">🚨 سجل الغش</button>
       </div>
 
       <!-- Create Group + Groups List (main tab: groups) -->
@@ -654,6 +667,58 @@ Which word means "كبير"?,big,small,red,fast,1</div>
         </div>
         <div id="studentsEmpty" class="empty hidden" style="margin-top:10px;">لا يوجد طلاب مسجلون بعد.</div>
       </div>
+
+      <!-- Anti-cheat log (main tab: cheats, visible to main admin & group manager for their group) -->
+      <div class="card hidden" id="cheatLogsCard">
+        <h2 class="section-title">🚨 سجل الغش ومخالفات الاختبارات</h2>
+        <p class="section-desc" id="cheatLogsDesc">يُسجَّل هنا تلقائياً كل طالب يرتكب مخالفة أثناء الاختبار (باسمه واسم المستخدم) مع سبب المخالفة ووقتها. عند الوصول إلى <strong>3 مخالفات</strong> يُنهي النظام الاختبار ويسلّم إجابات الطالب تلقائياً. النتائج الدرجاتية لا يراها الطالب.</p>
+
+        <div class="cheat-stats-row">
+          <div class="cheat-stat-box"><div class="num" id="cheatStatEvents">0</div><div class="lbl">مخالفة مسجّلة (حسب الفلاتر)</div></div>
+          <div class="cheat-stat-box"><div class="num" id="cheatStatStudents">0</div><div class="lbl">طالب متورط بالمخالفات</div></div>
+          <div class="cheat-stat-box"><div class="num" id="cheatStatAuto">0</div><div class="lbl">اختبار أُنهي تلقائياً بسبب الغش</div></div>
+          <div class="cheat-stat-box blue"><div class="num" id="cheatStatAttempts">0</div><div class="lbl">محاولة سلّمت مع مخالفات</div></div>
+        </div>
+
+        <div class="filter-card">
+          <div class="grid-3" style="gap:12px;">
+            <div class="form-group" style="margin-bottom:0;" id="cheatFilterGroupWrap">
+              <label for="cheatFilterGroup">المجموعة</label>
+              <select id="cheatFilterGroup" onchange="renderCheatLogs()"><option value="all">كل المجموعات</option></select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="cheatTypeFilter">نوع المخالفة</label>
+              <select id="cheatTypeFilter" onchange="renderCheatLogs()">
+                <option value="all">كل أنواع المخالفات</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="cheatSearchInput">بحث (اسم الطالب / اسم المستخدم / الاختبار)</label>
+              <input type="text" id="cheatSearchInput" placeholder="مثال: أحمد أو ahmed" oninput="renderCheatLogs()" />
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; margin-top:12px; flex-wrap:wrap; gap:8px;">
+            <button class="btn btn-outline btn-sm" onclick="resetCheatFilters()">إعادة ضبط الفلاتر</button>
+            <button class="btn btn-primary btn-sm" onclick="exportCheatLogsCsv()">⬇️ تصدير السجل CSV (Excel)</button>
+            <span id="cheatFilterCountLabel" style="font-size:0.84rem; color:#64748b; font-weight:700;"></span>
+          </div>
+        </div>
+
+        <div id="cheatClearBox" class="filter-card hidden" style="background:#fff5f5; border-color:#fecaca;">
+          <div class="form-group" style="margin-bottom:10px;">
+            <label style="color:#991b1b;">مسح سجل مخالفات طالب محدد (صلاحية المدير الرئيسي فقط)</label>
+            <select id="cheatClearStudentSelect"></select>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="clearStudentGroupCheatEvents()">مسح المخالفات المحددة</button>
+        </div>
+
+        <h3 style="margin:18px 0 10px; color:#0f172a;">📋 الاختبارات المسلّمة التي شابتها مخالفات</h3>
+        <p style="font-size:0.85rem; color:#64748b; margin:0 0 10px;">تظهر هنا درجة الطالب الحقيقية للمدرس فقط، مع سبب إنهاء الاختبار إن أُنهي تلقائياً.</p>
+        <div class="list" id="cheatAttemptsList"></div>
+
+        <h3 style="margin:22px 0 10px; color:#0f172a;">🕒 التسلسل الزمني لكل المخالفات المرصودة (تُسجَّل فور حدوثها)</h3>
+        <div class="list" id="cheatEventsList"></div>
+      </div>
     </div>
   </div>
 
@@ -905,7 +970,7 @@ Which word means "كبير"?,big,small,red,fast,1</div>
 
       const allCards = [
         'createGroupCard', 'groupsCard', 'bankGeneralCard', 'bankPassagesCard',
-        'createQuizCard', 'contentCard', 'studentsCard', 'groupResultsCard'
+        'createQuizCard', 'contentCard', 'studentsCard', 'groupResultsCard', 'cheatLogsCard'
       ];
       allCards.forEach(id => {
         const el = document.getElementById(id);
@@ -924,6 +989,7 @@ Which word means "كبير"?,big,small,red,fast,1</div>
       else if (tab === 'content') show(['contentCard']);
       else if (tab === 'students' && isMain) show(['studentsCard']);
       else if (tab === 'results' && !isMain) show(['groupResultsCard']);
+      else if (tab === 'cheats') { show(['cheatLogsCard']); renderCheatLogs(); }
 
       if (scrollToTop) {
         const bar = document.getElementById('mainTabsBar');
@@ -1040,6 +1106,12 @@ Which word means "كبير"?,big,small,red,fast,1</div>
       document.getElementById('mtab-groups').classList.toggle('hidden', !isMain);
       document.getElementById('mtab-students').classList.toggle('hidden', !isMain);
       document.getElementById('mtab-results').classList.toggle('hidden', isMain);
+      document.getElementById('mtab-cheats').classList.toggle('hidden', false);
+      document.getElementById('cheatFilterGroupWrap').classList.toggle('hidden', !isMain);
+      document.getElementById('cheatClearBox').classList.toggle('hidden', !isMain);
+      document.getElementById('cheatLogsDesc').innerHTML = isMain
+        ? 'يُسجَّل هنا تلقائياً كل طالب يرتكب مخالفة أثناء الاختبار (باسمه واسم المستخدم) مع سبب المخالفة ووقتها. عند الوصول إلى <strong>3 مخالفات</strong> يُنهي النظام الاختبار ويسلّم إجابات الطالب تلقائياً. درجات الطلاب لا تظهر لهم في صفحة الاختبار.'
+        : 'سجل مخالفات الطلاب في اختبارات <strong>مجموعتك فقط</strong> — يظهر اسم الطالب ونوع المخالفة ووقتها، ويُنهي النظام الاختبار تلقائياً عند 3 مخالفات. (درجات الطلاب تظهر هنا لك فقط ولا تظهر للطالب).';
       document.getElementById('statsGrid').classList.toggle('hidden', !isMain);
       document.getElementById('bankSubTabsBar').classList.toggle('hidden', !isMain);
       document.getElementById('passagesSubTabsBar').classList.toggle('hidden', !isMain);
@@ -1102,6 +1174,7 @@ Which word means "كبير"?,big,small,red,fast,1</div>
         renderGroupSelects();
         updateStats();
         updateGroupAdminBanner();
+        renderCheatLogs();
         setSync(true, '✅ متصل بـ Firestore (تحديث مباشر)');
       }, (err) => { console.error(err); setSync(false, '⚠️ تعذر قراءة المجموعات من Firestore: تحقق من الإعدادات و Rules'); });
 
@@ -1129,6 +1202,8 @@ Which word means "كبير"?,big,small,red,fast,1</div>
         renderStudents();
         renderGroups();
         renderGroupResults();
+        renderCheatLogs();
+        updateStats();
       }, (err) => { console.error(err); });
     }
 
@@ -1137,6 +1212,8 @@ Which word means "كبير"?,big,small,red,fast,1</div>
       document.getElementById('statBankQ').textContent = getBankQuestions().length;
       document.getElementById('statPassages').textContent = getPassages().length;
       document.getElementById('statStudents').textContent = students.length;
+      const sc = document.getElementById('statCheats');
+      if (sc) sc.textContent = collectCheatEvents().length;
     }
 
     function randChars(len, chars) {
@@ -2488,6 +2565,319 @@ Which word means "كبير"?,big,small,red,fast,1</div>
       return out.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
     }
 
+    // ==================== ANTI-CHEAT LOG ====================
+    const CHEAT_TYPE_LABELS = {
+      tab_switch: 'مغادرة صفحة الاختبار (تبديل تبويب / تطبيق / تصغير)',
+      window_blur: 'فقدان تركيز نافذة الاختبار',
+      contextmenu: 'فتح قائمة الماوس الأيمن',
+      copy: 'نسخ أو قص أسئلة الاختبار',
+      paste: 'لصق نصوص أو إجابات',
+      devtools: 'فتح أدوات المطور / مصدر الصفحة',
+      shortcut: 'اختصار حفظ أو طباعة الصفحة',
+      fullscreen_exit: 'الخروج من وضع ملء الشاشة',
+      back_button: 'استخدام زر الرجوع في المتصفح',
+      page_close: 'إغلاق أو تحديث صفحة الاختبار',
+      early_exit: 'إنهاء الاختبار والخروج المبكر',
+      tab_attempt: 'محاولة الانتقال لتبويب محتوى آخر أثناء الاختبار'
+    };
+    let cheatTypeOptionsReady = false;
+
+    function scopedMemberships() {
+      if (adminRole === 'main') return memberships;
+      return memberships.filter(m => m.groupId === managedGroupId);
+    }
+
+    function resolveGroupName(groupId, fallback) {
+      const g = groups.find(x => x.id === groupId);
+      return (g && g.name) || fallback || groupId || '';
+    }
+
+    function collectCheatEvents() {
+      const mems = scopedMemberships();
+      const seen = new Set();
+      const out = [];
+      mems.forEach(m => {
+        if (!Array.isArray(m.cheatEvents)) return;
+        m.cheatEvents.forEach(ev => {
+          if (!ev || typeof ev !== 'object') return;
+          const key = ev.eventId || `${m.usernameLower || ''}|${m.groupId || ''}|${ev.testId || ''}|${ev.timestamp || ''}|${ev.type || ''}`;
+          if (seen.has(key)) return;
+          seen.add(key);
+          const uname = String(ev.usernameLower || m.usernameLower || '').toLowerCase();
+          const sObj = students.find(s => String(s.usernameLower || s.username || s.id || '').toLowerCase() === uname);
+          const gid = String(ev.groupId || m.groupId || '');
+          const ts = Number(ev.timestamp || 0);
+          out.push({
+            eventId: String(ev.eventId || key),
+            type: String(ev.type || 'violation'),
+            label: String(ev.label || CHEAT_TYPE_LABELS[ev.type] || 'مخالفة قواعد الاختبار'),
+            countAtTime: Number(ev.countAtTime || 0),
+            studentName: String(ev.studentName || m.studentName || (sObj && sObj.name) || uname || 'طالب'),
+            usernameLower: uname,
+            groupId: gid,
+            groupName: resolveGroupName(gid, String(ev.groupName || m.groupName || '')),
+            testId: String(ev.testId || ''),
+            testTitle: String(ev.testTitle || 'اختبار'),
+            testCode: String(ev.testCode || ''),
+            examKind: String(ev.examKind || 'quiz'),
+            answeredCount: Number(ev.answeredCount || 0),
+            totalQuestions: Number(ev.totalQuestions || 0),
+            time: String(ev.time || (ts ? new Date(ts).toLocaleString('ar-EG') : '')),
+            timestamp: ts,
+            autoTerminated: ev.autoTerminated === true,
+            memId: String(m.id || `${uname}__${gid}`)
+          });
+        });
+      });
+      return out.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    }
+
+    function collectCheatAttempts() {
+      const mems = scopedMemberships();
+      const out = [];
+      mems.forEach(m => {
+        if (!Array.isArray(m.quizResults)) return;
+        m.quizResults.forEach(r => {
+          if (!r || typeof r !== 'object') return;
+          const cCount = Number(r.cheatCount || 0);
+          const isCheat = cCount > 0 || r.cheatFlag === true || r.autoSubmittedDueToCheat === true || r.earlyExit === true;
+          if (!isCheat) return;
+          const uname = String(r.usernameLower || m.usernameLower || '').toLowerCase();
+          const sObj = students.find(s => String(s.usernameLower || s.username || s.id || '').toLowerCase() === uname);
+          const gid = String(r.groupId || m.groupId || '');
+          const ts = Number(r.timestamp || 0);
+          out.push({
+            testId: String(r.testId || ''),
+            testTitle: String(r.testTitle || 'اختبار'),
+            score: Number(r.score || 0),
+            total: Number(r.total || 0),
+            percent: Number(r.percent || 0),
+            studentName: String(r.studentName || m.studentName || (sObj && sObj.name) || uname || 'طالب'),
+            usernameLower: uname,
+            groupId: gid,
+            groupName: resolveGroupName(gid, String(r.groupName || m.groupName || '')),
+            time: String(r.time || (ts ? new Date(ts).toLocaleString('ar-EG') : '')),
+            timestamp: ts,
+            cheatCount: Math.max(cCount, Array.isArray(r.cheatEvents) ? r.cheatEvents.length : 0),
+            autoSubmittedDueToCheat: r.autoSubmittedDueToCheat === true,
+            earlyExit: r.earlyExit === true,
+            cheatEvents: Array.isArray(r.cheatEvents) ? r.cheatEvents : []
+          });
+        });
+      });
+      return out.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    }
+
+    function getFilteredCheatData() {
+      const allEvents = collectCheatEvents();
+      const allAttempts = collectCheatAttempts();
+      const isMain = adminRole === 'main';
+      const groupVal = (isMain && document.getElementById('cheatFilterGroup')) ? (document.getElementById('cheatFilterGroup').value || 'all') : 'all';
+      const typeVal = document.getElementById('cheatTypeFilter') ? (document.getElementById('cheatTypeFilter').value || 'all') : 'all';
+      const searchVal = document.getElementById('cheatSearchInput') ? String(document.getElementById('cheatSearchInput').value || '').trim().toLowerCase() : '';
+
+      const matchCommon = (x) => {
+        if (groupVal !== 'all' && x.groupId !== groupVal) return false;
+        if (searchVal) {
+          const hay = `${x.studentName} ${x.usernameLower} ${x.testTitle} ${x.groupName}`.toLowerCase();
+          if (!hay.includes(searchVal)) return false;
+        }
+        return true;
+      };
+      const events = allEvents.filter(e => matchCommon(e) && (typeVal === 'all' || e.type === typeVal));
+      const attempts = allAttempts.filter(a => matchCommon(a) && (
+        typeVal === 'all' ||
+        a.cheatEvents.some(ev => ev && ev.type === typeVal)
+      ));
+      return { events, attempts, allEvents, allAttempts };
+    }
+
+    function ensureCheatTypeOptions() {
+      if (cheatTypeOptionsReady) return;
+      const sel = document.getElementById('cheatTypeFilter');
+      if (!sel) return;
+      const cur = sel.value || 'all';
+      sel.innerHTML = '<option value="all">كل أنواع المخالفات</option>' +
+        Object.entries(CHEAT_TYPE_LABELS).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
+      sel.value = cur;
+      cheatTypeOptionsReady = true;
+    }
+
+    function resultCheatBadgesHtml(r) {
+      const parts = [];
+      if (r.autoSubmittedDueToCheat) {
+        parts.push('<span class="pill pill-red">🛑 أُنهي تلقائياً بسبب الغش</span>');
+      } else if (Number(r.cheatCount || 0) > 0 || r.cheatFlag) {
+        parts.push(`<span class="pill pill-red">🚨 مخالفات أثناء الاختبار: ${Number(r.cheatCount || 1)}</span>`);
+      }
+      if (r.earlyExit) parts.push('<span class="pill pill-amber">إنهاء مبكر مسجّل</span>');
+      return parts.join(' ');
+    }
+
+    function resultCheatDetailsHtml(r) {
+      const evs = Array.isArray(r.cheatEvents) ? r.cheatEvents.filter(Boolean) : [];
+      if (!evs.length) return '';
+      return `<details class="cheat-details"><summary>عرض تفاصيل المخالفات (${evs.length})</summary><ul>${
+        evs.map(ev => `<li>${esc(ev.label || CHEAT_TYPE_LABELS[ev.type] || 'مخالفة')} — ${esc(ev.time || '')}${ev.countAtTime ? ` (المخالفة رقم ${Number(ev.countAtTime)})` : ''}</li>`).join('')
+      }</ul></details>`;
+    }
+
+    window.renderCheatLogs = function () {
+      if (adminRole !== 'main' && adminRole !== 'group') return;
+      const eventsListEl = document.getElementById('cheatEventsList');
+      if (!eventsListEl) return;
+      ensureCheatTypeOptions();
+
+      const isMain = adminRole === 'main';
+      if (isMain) {
+        const gSel = document.getElementById('cheatFilterGroup');
+        if (gSel) {
+          const prev = gSel.value || 'all';
+          gSel.innerHTML = '<option value="all">كل المجموعات</option>' +
+            groups.slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ar'))
+              .map(g => `<option value="${esc(g.id)}">${esc(g.name || g.id)}</option>`).join('');
+          gSel.value = Array.from(gSel.querySelectorAll('option')).some(o => o.getAttribute('value') === prev) ? prev : 'all';
+        }
+        // Populate clear-student dropdown from memberships that actually have recorded violations
+        const clearSel = document.getElementById('cheatClearStudentSelect');
+        if (clearSel) {
+          const prevC = clearSel.value || '';
+          const memsWithEvents = scopedMemberships()
+            .filter(m => Array.isArray(m.cheatEvents) && m.cheatEvents.length > 0)
+            .sort((a, b) => String(a.studentName || a.usernameLower || '').localeCompare(String(b.studentName || b.usernameLower || ''), 'ar'));
+          clearSel.innerHTML = memsWithEvents.length
+            ? memsWithEvents.map(m => {
+                const mid = m.id || `${m.usernameLower}__${m.groupId}`;
+                const uname = m.usernameLower || (m.id || '').split('__')[0];
+                return `<option value="${esc(mid)}">${esc(m.studentName || uname)} (@${esc(uname)}) — ${esc(resolveGroupName(m.groupId, m.groupName))} [${m.cheatEvents.length} مخالفة]</option>`;
+              }).join('')
+            : '<option value="">لا توجد مخالفات مسجّلة حالياً</option>';
+          if (prevC) clearSel.value = prevC;
+        }
+      }
+
+      const { events, attempts, allEvents, allAttempts } = getFilteredCheatData();
+
+      document.getElementById('cheatStatEvents').textContent = events.length;
+      document.getElementById('cheatStatStudents').textContent = new Set(events.map(e => `${e.usernameLower}|${e.groupId}`)).size;
+      const autoFromAttempts = attempts.filter(a => a.autoSubmittedDueToCheat).length;
+      const autoExternal = events.filter(e => e.autoTerminated && e.examKind === 'external').length;
+      document.getElementById('cheatStatAuto').textContent = autoFromAttempts + autoExternal;
+      document.getElementById('cheatStatAttempts').textContent = attempts.length;
+
+      const lbl = document.getElementById('cheatFilterCountLabel');
+      if (lbl) lbl.textContent = `إجمالي المخالفات في نطاقك: ${allEvents.length} — الاختبارات المسلّمة مع مخالفات: ${allAttempts.length}`;
+
+      const attemptsEl = document.getElementById('cheatAttemptsList');
+      if (!attempts.length) {
+        attemptsEl.innerHTML = '<div class="empty">لا توجد اختبارات مسلّمة مع مخالفات مطابقة للفلاتر.</div>';
+      } else {
+        attemptsEl.innerHTML = attempts.slice(0, 80).map(a => `
+          <div class="list-item" style="flex-wrap:wrap; border:1px solid ${a.autoSubmittedDueToCheat ? '#fecaca' : '#e2e8f0'}; border-radius:12px; padding:12px 14px;">
+            <div class="list-item-main" style="flex:1 1 260px;">
+              <div class="list-item-title"><strong>${esc(a.studentName)}</strong> <span class="code-badge">${esc(a.usernameLower)}</span> — ${esc(a.testTitle)}</div>
+              <div class="list-item-meta" style="margin-top:4px;">
+                <span>المجموعة: ${esc(a.groupName || a.groupId)}</span>
+                <span>الوقت: ${esc(a.time || '')}</span>
+              </div>
+              <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+                ${resultCheatBadgesHtml(a)}
+                <button class="btn btn-outline btn-sm" onclick="viewStudentCheatLogs('${esc(a.usernameLower)}')">كل مخالفات الطالب</button>
+              </div>
+              ${resultCheatDetailsHtml(a)}
+            </div>
+            <span class="pill ${a.autoSubmittedDueToCheat ? 'pill-red' : 'pill-green'}">الدرجة للمدرس: ${a.score} / ${a.total} (${a.percent}%)</span>
+          </div>`).join('') + (attempts.length > 80 ? `<div class="empty">يُعرض أول 80 نتيجة — استخدم البحث أو تصدير CSV لرؤية الباقي.</div>` : '');
+      }
+
+      if (!events.length) {
+        eventsListEl.innerHTML = '<div class="empty">لا توجد مخالفات مسجّلة مطابقة للفلاتر — لم يُرصد غش هنا بعد 👌</div>';
+      } else {
+        eventsListEl.innerHTML = events.slice(0, 200).map(ev => `
+          <div class="list-item" style="border-right:4px solid ${ev.autoTerminated ? '#dc2626' : '#f59e0b'}; border-radius:10px;">
+            <div class="list-item-main">
+              <div class="list-item-title">${ev.autoTerminated ? '🛑' : '⚠️'} ${esc(ev.label)}</div>
+              <div class="list-item-meta" style="margin-top:4px;">
+                <span><strong>الطالب:</strong> ${esc(ev.studentName)}</span>
+                <span class="code-badge">@${esc(ev.usernameLower)}</span>
+                <span>المجموعة: ${esc(ev.groupName || ev.groupId)}</span>
+                <span>الاختبار: ${esc(ev.testTitle)}</span>
+              </div>
+              <div class="list-item-meta" style="margin-top:4px;">
+                <span>الوقت: ${esc(ev.time || '')}</span>
+                ${ev.countAtTime ? `<span>رقم المخالفة: <strong>${ev.countAtTime}</strong></span>` : ''}
+                ${ev.examKind === 'quiz' && ev.totalQuestions ? `<span>أجاب ${ev.answeredCount} من ${ev.totalQuestions} سؤال وقت المخالفة</span>` : ''}
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:6px; align-items:flex-end;">
+              ${ev.autoTerminated ? '<span class="pill pill-red">أُنهي الاختبار هنا</span>' : `<span class="pill pill-amber">${esc(CHEAT_TYPE_LABELS[ev.type] ? 'مخالفة مرصودة' : 'مخالفة')}</span>`}
+              <button class="btn btn-outline btn-sm" onclick="viewStudentCheatLogs('${esc(ev.usernameLower)}')">تركيز على الطالب</button>
+            </div>
+          </div>`).join('') + (events.length > 200 ? `<div class="empty">يُعرض أول 200 مخالفة — استخدم الفلاتر أو تصدير CSV لرؤية الباقي.</div>` : '');
+      }
+    };
+
+    window.resetCheatFilters = function () {
+      const g = document.getElementById('cheatFilterGroup'); if (g) g.value = 'all';
+      const t = document.getElementById('cheatTypeFilter'); if (t) t.value = 'all';
+      const s = document.getElementById('cheatSearchInput'); if (s) s.value = '';
+      renderCheatLogs();
+    };
+
+    window.viewStudentCheatLogs = function (usernameLower) {
+      const s = document.getElementById('cheatSearchInput');
+      if (s) s.value = String(usernameLower || '');
+      const g = document.getElementById('cheatFilterGroup');
+      if (g && adminRole === 'main') g.value = 'all';
+      const t = document.getElementById('cheatTypeFilter');
+      if (t) t.value = 'all';
+      switchMainTab('cheats', true);
+    };
+
+    window.clearStudentGroupCheatEvents = async function () {
+      if (adminRole !== 'main') { showToast('⚠️ مسح سجلات الغش من صلاحيات المدير الرئيسي فقط'); return; }
+      const sel = document.getElementById('cheatClearStudentSelect');
+      const memId = sel ? sel.value : '';
+      if (!memId) { showToast('⚠️ لا يوجد سجل محدد للمسح'); return; }
+      const m = memberships.find(x => (x.id || `${x.usernameLower}__${x.groupId}`) === memId);
+      const label = m ? `${m.studentName || m.usernameLower} — ${resolveGroupName(m.groupId, m.groupName)}` : memId;
+      if (!confirm(`هل أنت متأكد من مسح جميع مخالفات الغش المسجّلة للطالب:\n${label}؟\n(تبقى نتائج الاختبارات ودرجاتها محفوظة كما هي)`)) return;
+      try {
+        await setDoc(doc(db, 'memberships', memId), { cheatEvents: [] }, { merge: true });
+        showToast('✅ تم مسح مخالفات الغش للطالب المحدد');
+      } catch (e) {
+        console.error(e);
+        showToast('❌ تعذّر مسح السجل — تحقق من الاتصال و Firestore Rules');
+      }
+    };
+
+    window.exportCheatLogsCsv = function () {
+      const { events } = getFilteredCheatData();
+      if (!events.length) { showToast('⚠️ لا توجد مخالفات مطابقة لتصديرها'); return; }
+      const escCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const header = ['التاريخ والوقت', 'اسم الطالب', 'اسم المستخدم', 'المجموعة', 'الاختبار', 'كود الاختبار', 'المخالفة', 'رقم المخالفة', 'أُنهي تلقائياً', 'أسئلة مجابة وقت المخالفة', 'إجمالي الأسئلة'];
+      const rows = events.map(e => [
+        e.time, e.studentName, e.usernameLower, e.groupName, e.testTitle, e.testCode,
+        e.label, e.countAtTime || '', e.autoTerminated ? 'نعم' : 'لا', e.answeredCount, e.totalQuestions
+      ].map(escCsv).join(','));
+      const csv = '\uFEFF' + [header.map(escCsv).join(','), ...rows].join('\r\n');
+      try {
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `cheat_logs_${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast('✅ تم تصدير سجل الغش بصيغة CSV');
+      } catch (e) {
+        console.error(e);
+        showToast('❌ تعذّر تنزيل ملف CSV');
+      }
+    };
+
     window.renderGroupResults = function () {
       const el = document.getElementById('groupResultsList');
       if (!el || adminRole !== 'group') return;
@@ -2497,13 +2887,27 @@ Which word means "كبير"?,big,small,red,fast,1</div>
         el.innerHTML = '<div class="empty">لا توجد نتائج اختبارات مسلّمة بعد.</div>';
         return;
       }
-      el.innerHTML = results.slice(0, 60).map(r => `
-        <div class="list-item">
-          <div class="list-item-main">
+      const cheatCount = results.filter(r => r.cheatFlag || Number(r.cheatCount || 0) > 0 || r.autoSubmittedDueToCheat || r.earlyExit).length;
+      const bannerHtml = cheatCount
+        ? `<div class="filter-card" style="background:#fff7f7; border-color:#fecaca; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+             <span style="font-weight:800; color:#b91c1c;">🚨 يوجد ${cheatCount} اختبار مُسلّم شابته مخالفات غش في مجموعتك</span>
+             <button class="btn btn-danger btn-sm" onclick="switchMainTab('cheats', true)">فتح سجل الغش التفصيلي</button>
+           </div>`
+        : '';
+      el.innerHTML = bannerHtml + results.slice(0, 60).map(r => `
+        <div class="list-item" style="flex-wrap:wrap; ${r.autoSubmittedDueToCheat ? 'background:#fff7f7; border-radius:12px;' : ''}">
+          <div class="list-item-main" style="flex:1 1 240px;">
             <div class="list-item-title">${esc(r.studentName)} — ${esc(r.testTitle)}</div>
-            <div class="list-item-meta"><span>${esc(r.time || '')}</span></div>
+            <div class="list-item-meta" style="margin-top:4px;">
+              <span>${esc(r.time || '')}</span>
+              ${resultCheatBadgesHtml(r)}
+            </div>
+            ${resultCheatDetailsHtml(r)}
           </div>
-          <span class="pill pill-green">الدرجة: ${r.score} / ${r.total} (${r.percent}%)</span>
+          <div style="display:flex; flex-direction:column; gap:6px; align-items:flex-end;">
+            <span class="pill pill-green">الدرجة: ${r.score} / ${r.total} (${r.percent}%)</span>
+            ${(r.cheatCount > 0 || r.cheatFlag || r.autoSubmittedDueToCheat || r.earlyExit) ? `<button class="btn btn-outline btn-sm" onclick="viewStudentCheatLogs('${esc(r.usernameLower)}')">سجل الغش</button>` : ''}
+          </div>
         </div>`).join('');
     };
 
@@ -2522,17 +2926,31 @@ Which word means "كبير"?,big,small,red,fast,1</div>
         const studentMems = memberships.filter(m => (m.usernameLower || '').toLowerCase() === uname);
         const myGroups = studentMems.map(m => m.groupName || m.groupId).filter(Boolean);
         const groupsText = myGroups.length ? myGroups.map(g => esc(g)).join('، ') : '<span style="color:#94a3b8;">—</span>';
-        const results = collectResultsForMemberships(studentMems).slice(0, 5);
+        const allRes = collectResultsForMemberships(studentMems);
+        const results = allRes.slice(0, 5);
         const resultsHtml = results.length
-          ? results.map(r => `<div style="margin-bottom:3px;"><span class="pill pill-blue">${esc(r.testTitle)}</span> ${r.score}/${r.total} (${r.percent}%)</div>`).join('')
+          ? results.map(r => `
+              <div style="margin-bottom:6px; ${r.autoSubmittedDueToCheat ? 'background:#fff1f2; padding:6px 8px; border-radius:8px;' : ''}">
+                <div><span class="pill pill-blue">${esc(r.testTitle)}</span> ${r.score}/${r.total} (${r.percent}%)</div>
+                ${(r.cheatCount || r.cheatFlag || r.autoSubmittedDueToCheat || r.earlyExit) ? `<div style="margin-top:3px;">${resultCheatBadgesHtml(r)}</div>${resultCheatDetailsHtml(r)}` : ''}
+              </div>`).join('')
           : '<span style="color:#94a3b8;">—</span>';
+        const totalCheats = studentMems.reduce((acc, m) => acc + (Array.isArray(m.cheatEvents) ? new Set(m.cheatEvents.map(e => e && (e.eventId || `${e.timestamp}_${e.type}`))).size : 0), 0);
+        const autoTermCount = allRes.filter(r => r.autoSubmittedDueToCheat).length;
+        const cheatSummaryHtml = (totalCheats || autoTermCount)
+          ? `<div style="margin-top:8px; padding-top:8px; border-top:1px dashed #fecaca; display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+               <span class="pill pill-red">🚨 إجمالي المخالفات المسجّلة: ${totalCheats}</span>
+               ${autoTermCount ? `<span class="pill pill-red">🛑 أُنهي له ${autoTermCount} اختبار تلقائياً</span>` : ''}
+               <button class="btn btn-outline btn-sm" onclick="viewStudentCheatLogs('${esc(uname)}')">عرض سجل الغش</button>
+             </div>`
+          : '';
         return `
           <tr>
             <td>${idx + 1}</td>
             <td><strong>${esc(s.name || '-')}</strong></td>
             <td><span class="code-badge">${esc(s.username || s.id || '-')}</span></td>
             <td>${groupsText}</td>
-            <td>${resultsHtml}</td>
+            <td>${resultsHtml}${cheatSummaryHtml}</td>
           </tr>`;
       }).join('');
     }

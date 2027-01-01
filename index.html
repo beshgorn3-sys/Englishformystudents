@@ -141,6 +141,32 @@
       .auth-box { padding:24px 18px; }
       .content-frame { min-height:65vh; }
     }
+
+    /* Anti-cheat exam mode */
+    body.exam-mode { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    .exam-banner {
+      display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;
+      background:#fff7ed; border:1.5px solid #fdba74; color:#9a3412; border-radius:12px;
+      padding:10px 14px; margin-bottom:16px; font-size:0.88rem; font-weight:700;
+    }
+    .exam-banner .cheat-counter-pill {
+      background:#dc2626; color:#fff; border-radius:999px; padding:3px 12px; font-weight:800; font-size:0.86rem;
+    }
+    .exam-watermark {
+      position:fixed; bottom:8px; left:12px; z-index:900; pointer-events:none;
+      font-size:11px; font-weight:800; color:rgba(15,23,42,0.28); direction:ltr;
+      background:rgba(255,255,255,0.55); padding:2px 8px; border-radius:6px;
+    }
+    .cheat-modal-backdrop {
+      position:fixed; inset:0; background:rgba(15,23,42,0.72); z-index:3000;
+      display:flex; align-items:center; justify-content:center; padding:18px;
+    }
+    .cheat-modal {
+      background:#fff; border-radius:20px; max-width:500px; width:100%; padding:26px 24px;
+      box-shadow:0 25px 60px rgba(0,0,0,0.35); border-top:8px solid #dc2626; text-align:right;
+    }
+    .cheat-modal h3 { color:#b91c1c; font-size:1.3rem; margin:0 0 12px; }
+    .cheat-modal-row { background:#fef2f2; border:1px solid #fecaca; border-radius:10px; padding:10px 12px; margin-bottom:10px; font-size:0.95rem; color:#7f1d1d; }
   </style>
 </head>
 <body>
@@ -235,19 +261,19 @@
 
     <!-- GROUP CONTENT PAGE -->
     <div id="groupPage" class="hidden">
-      <div class="card">
+      <div class="card" id="groupListCard">
         <button class="back-link" onclick="backToGroups()">← العودة إلى مجموعاتي</button>
         <div class="page-head">
           <div>
             <h2 class="section-title" id="groupTitle">المجموعة</h2>
-            <p class="section-desc" style="margin-bottom:0;">المحتوى الخاص بهذه المجموعة فقط.</p>
+            <p class="section-desc" style="margin-bottom:0;">الاختبارات الخاصة بهذه المجموعة فقط.</p>
           </div>
         </div>
 
-        <div class="tabs">
+        <div class="tabs" id="groupTabsBar">
           <button class="tab-btn active" id="tabBtn-tests" onclick="switchTab('tests')">📝 الاختبارات</button>
-          <button class="tab-btn" id="tabBtn-texts" onclick="switchTab('texts')">📖 النصوص</button>
-          <button class="tab-btn" id="tabBtn-exercises" onclick="switchTab('exercises')">✏️ التمارين</button>
+          <button class="tab-btn hidden" id="tabBtn-texts" onclick="switchTab('texts')">📖 النصوص</button>
+          <button class="tab-btn hidden" id="tabBtn-exercises" onclick="switchTab('exercises')">✏️ التمارين</button>
         </div>
 
         <div id="tabContent-tests">
@@ -287,29 +313,46 @@
 
       <!-- Built-in Quiz Card -->
       <div id="quizCard" class="card hidden">
+        <div class="exam-banner" id="quizExamBanner">
+          <div>🛡️ <span id="quizExamStudent">مراقبة الاختبار مفعّلة</span></div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:0.8rem;">المخالفات:</span>
+            <span class="cheat-counter-pill" id="quizCheatCounter">0 / 3</span>
+            <button class="btn btn-outline btn-sm" type="button" onclick="requestExamFullscreen()" title="وضع ملء الشاشة">🔲 ملء الشاشة</button>
+          </div>
+        </div>
         <div class="page-head">
           <div>
             <h2 class="section-title" id="quizTitle">الاختبار</h2>
             <p class="section-desc" style="margin-bottom:0;" id="quizMeta"></p>
           </div>
-          <button class="btn btn-outline btn-sm" onclick="closeQuiz()">إغلاق الاختبار</button>
+          <button class="btn btn-outline btn-sm" id="closeQuizTopBtn" onclick="requestCloseQuiz()">إنهاء الاختبار</button>
         </div>
+        <div id="quizCheatNotice" class="hidden" style="margin-bottom:12px;"></div>
         <div id="quizResultBox" class="quiz-result hidden"></div>
         <div id="quizQuestionsWrap"></div>
         <div id="quizMsg" class="msg msg-error hidden"></div>
-        <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
-          <button class="btn btn-success" id="submitQuizBtn" onclick="submitQuiz()">تسليم الاختبار وعرض النتيجة</button>
-          <button class="btn btn-outline" onclick="closeQuiz()">رجوع</button>
+        <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;" id="quizActionsRow">
+          <button class="btn btn-success" id="submitQuizBtn" onclick="submitQuiz()">تسليم الاختبار</button>
+          <button class="btn btn-outline" id="closeQuizBottomBtn" onclick="requestCloseQuiz()">رجوع</button>
+          <button class="btn btn-primary hidden" id="finishQuizReturnBtn" onclick="finishQuizAndReturn()">العودة إلى قائمة الاختبارات</button>
         </div>
       </div>
 
       <!-- Content viewer (external HTML pages) -->
       <div id="viewerCard" class="card hidden">
+        <div class="exam-banner hidden" id="viewerExamBanner">
+          <div>🛡️ <span id="viewerExamStudent">مراقبة الاختبار مفعّلة</span></div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:0.8rem;">المخالفات:</span>
+            <span class="cheat-counter-pill" id="viewerCheatCounter">0 / 3</span>
+          </div>
+        </div>
         <div class="frame-bar" style="border:1px solid #e2e8f0; border-radius:14px 14px 0 0; border-bottom:0;">
           <div class="frame-bar-title" id="viewerTitle">المحتوى</div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <a id="viewerOpenNew" class="btn btn-outline btn-sm" href="#" target="_blank" rel="noopener">فتح في تبويب جديد</a>
-            <button class="btn btn-danger-soft btn-sm" onclick="closeViewer()">إغلاق</button>
+            <button class="btn btn-danger-soft btn-sm" onclick="requestCloseViewer()">إغلاق</button>
           </div>
         </div>
         <div class="frame-wrap" style="border-top-left-radius:0; border-top-right-radius:0;">
@@ -321,6 +364,24 @@
   </div>
 
   <div id="toastMsg" class="toast hidden" style="position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:12px 20px; border-radius:12px; box-shadow:0 10px 24px rgba(0,0,0,0.2); z-index:500; font-weight:700; max-width:min(560px, calc(100vw - 32px)); text-align:center;"></div>
+
+  <!-- Student watermark shown only on screenshots during active exam -->
+  <div id="examWatermark" class="exam-watermark hidden"></div>
+
+  <!-- Anti-cheat violation warning modal -->
+  <div id="cheatModalBackdrop" class="cheat-modal-backdrop hidden">
+    <div class="cheat-modal" role="alertdialog" aria-modal="true" aria-labelledby="cheatModalTitle">
+      <h3 id="cheatModalTitle">🚨 تحذير مخالفة قواعد الاختبار</h3>
+      <p style="margin-bottom:12px; color:#334155;">تم رصد مخالفة أثناء أداء الاختبار وتسجيلها باسمك وإبلاغ المدرس بها.</p>
+      <div class="cheat-modal-row"><strong>الطالب:</strong> <span id="cheatModalStudent"></span></div>
+      <div class="cheat-modal-row"><strong>سبب التنبيه:</strong> <span id="cheatModalReason"></span></div>
+      <div class="cheat-modal-row" style="background:#fff1f2; border-color:#fda4af;">
+        <strong>عدد المخالفات:</strong> <span id="cheatModalCount" style="font-size:1.15rem; font-weight:900; color:#be123c;"></span>
+      </div>
+      <p id="cheatModalFooterNote" style="font-size:0.88rem; color:#64748b; margin-bottom:16px;"></p>
+      <button class="btn btn-danger-soft btn-block" id="cheatModalOkBtn" style="background:#dc2626; color:#fff; font-weight:800; padding:12px;" onclick="acknowledgeCheatWarning()">فهمت، سألتزم بقواعد الاختبار</button>
+    </div>
+  </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -355,6 +416,12 @@
     let unsubMemberships = null;
     let unsubGroups = null;
     let unsubContent = null;
+
+    // ==================== ANTI-CHEAT CONSTANTS & STATE ====================
+    const CHEAT_MAX_VIOLATIONS = 3;   // After 3 recorded violations the quiz is auto-submitted
+    const CHEAT_DEDUP_MS = 2000;      // Merge simultaneous browser events (blur + visibilitychange) into one
+    const CHEAT_QUEUE_KEY = 'pending_cheat_events_v1';
+    let examSession = null;           // Active monitored exam session (built-in quiz or external link test)
 
     function showToast(msg) {
       const el = document.getElementById('toastMsg');
@@ -470,6 +537,11 @@
     };
 
     window.logoutStudent = function () {
+      if (isExamSessionActive()) {
+        showToast('⚠️ لا يمكن تسجيل الخروج أثناء أداء الاختبار — سلّم الاختبار أولاً');
+        return;
+      }
+      teardownExamSession();
       clearSession();
       currentUser = null;
       myMemberships = [];
@@ -501,6 +573,8 @@
       chip.textContent = '👤 ' + (currentUser.name || currentUser.username);
       chip.classList.remove('hidden');
       subscribeMyData();
+      flushPendingCheatEvents();
+      flushPendingQuizResults();
     }
 
     function subscribeMyData() {
@@ -511,6 +585,8 @@
         groupsMap = {};
         snap.forEach(d => { groupsMap[d.id] = { id: d.id, ...d.data() }; });
         renderMyGroups();
+        // Recover memberships info for pending outbox items even if student has not re-entered the group
+        flushPendingCheatEvents();
         if (activeGroup && groupsMap[activeGroup.id]) {
           activeGroup = { id: activeGroup.id, name: activeGroup.name };
           document.getElementById('groupTitle').textContent = activeGroup.name || 'المجموعة';
@@ -605,6 +681,7 @@
       const isMember = myMemberships.find(m => m.groupId === groupId);
       if (!isMember) { showToast('⚠️ يجب الانضمام للمجموعة أولاً بالكود'); return; }
 
+      teardownExamSession();
       activeGroup = { id: g.id, name: g.name };
       document.getElementById('groupTitle').textContent = g.name || 'المجموعة';
       document.getElementById('groupsPage').classList.add('hidden');
@@ -612,12 +689,18 @@
       closeViewer();
       closeTestGate();
       closeQuiz();
-      switchTab('tests');
+      applyStudentTabsPolicy();
+      renderActiveTab();
       subscribeGroupContent(groupId);
     };
 
     window.backToGroups = function () {
+      if (isExamSessionActive()) {
+        showToast('⚠️ أنت داخل اختبار الآن — سلّم الاختبار أولاً للعودة');
+        return;
+      }
       if (unsubContent) { unsubContent(); unsubContent = null; }
+      teardownExamSession();
       activeGroup = null;
       groupContent = [];
       pendingTest = null;
@@ -643,19 +726,45 @@
       });
     }
 
-    window.switchTab = function (tab) {
-      activeTab = tab;
-      ['tests','texts','exercises'].forEach(t => {
-        document.getElementById('tabBtn-' + t).classList.toggle('active', t === tab);
-        document.getElementById('tabContent-' + t).classList.toggle('hidden', t !== tab);
+    // Tabs النصوص and التمارين are hidden from students after entering group code; only الاختبارات remain.
+    function applyStudentTabsPolicy() {
+      activeTab = 'tests';
+      document.getElementById('tabBtn-texts').classList.add('hidden');
+      document.getElementById('tabBtn-exercises').classList.add('hidden');
+      ['tests', 'texts', 'exercises'].forEach(t => {
+        document.getElementById('tabBtn-' + t).classList.toggle('active', t === 'tests');
+        document.getElementById('tabContent-' + t).classList.toggle('hidden', t !== 'tests');
       });
+    }
+
+    // Show either the tests list, the code gate, the quiz, or the external viewer — never stacked together.
+    function syncGroupPageView() {
+      const gateOpen = !document.getElementById('testGateCard').classList.contains('hidden');
+      const quizOpen = !document.getElementById('quizCard').classList.contains('hidden');
+      const viewerOpen = !document.getElementById('viewerCard').classList.contains('hidden');
+      const anyOverlayOpen = gateOpen || quizOpen || viewerOpen || isExamSessionActive();
+      document.getElementById('groupListCard').classList.toggle('hidden', anyOverlayOpen);
+      document.getElementById('groupTabsBar').classList.toggle('hidden', anyOverlayOpen);
+      applyStudentTabsPolicy();
+    }
+
+    window.switchTab = function (tab) {
+      if (isExamSessionActive()) {
+        recordCheatViolation('tab_attempt', 'محاولة الانتقال إلى تبويب آخر أثناء الاختبار');
+        return;
+      }
+      // Students only have the الاختبارات tab (النصوص والتمارين مخفيان بعد إدخال الكود)
+      tab = 'tests';
       closeViewer();
       closeTestGate();
       closeQuiz();
+      applyStudentTabsPolicy();
       renderActiveTab();
+      syncGroupPageView();
     };
 
     function renderActiveTab() {
+      applyStudentTabsPolicy();
       renderTests();
       renderSimpleList('texts', 'textsList', 'نصوص', '📖');
       renderSimpleList('exercises', 'exercisesList', 'تمارين', '✏️');
@@ -707,15 +816,17 @@
     }
 
     window.requestTestOpen = function (itemId) {
+      if (isExamSessionActive()) { showToast('⚠️ يوجد اختبار مفتوح بالفعل'); return; }
       const item = groupContent.find(c => c.id === itemId && c.tab === 'tests');
       if (!item) { showToast('⚠️ الاختبار غير موجود'); return; }
       pendingTest = item;
       document.getElementById('testGateTitle').textContent = 'الاختبار: ' + (item.title || '');
       document.getElementById('testCodeInput').value = '';
       hideMsg('testGateMsg');
-      document.getElementById('testGateCard').classList.remove('hidden');
       closeViewer();
       closeQuiz();
+      document.getElementById('testGateCard').classList.remove('hidden');
+      syncGroupPageView();
       document.getElementById('testGateCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
       document.getElementById('testCodeInput').focus();
     };
@@ -725,6 +836,7 @@
       document.getElementById('testGateCard').classList.add('hidden');
       hideMsg('testGateMsg');
       document.getElementById('testCodeInput').value = '';
+      if (document.getElementById('groupPage')) syncGroupPageView();
     };
 
     window.submitTestCode = function () {
@@ -738,12 +850,14 @@
 
       const test = pendingTest;
       closeTestGate();
-      if (Array.isArray(test.questions) && test.questions.length > 0) {
+      // Anti-cheat session starts right after entering the test code (inside user gesture for fullscreen).
+      startExamSession(Array.isArray(test.questions) && test.questions.length > 0 ? 'quiz' : 'external', test);
+      if (examSession && examSession.kind === 'quiz') {
         startQuiz(test);
-      } else {
+      } else if (examSession) {
         openViewer(test.title || 'اختبار', test.url);
       }
-      showToast('✅ تم فتح الاختبار');
+      showToast('✅ تم فتح الاختبار — نظام مراقبة الغش مفعّل');
     };
 
     window.openContentItem = function (itemId) {
@@ -770,6 +884,7 @@
       const wrap = document.querySelector('#viewerCard .frame-wrap');
       wrap.innerHTML = `<div class="passage-card" style="margin:14px;"><div class="passage-text" dir="auto">${esc(item.textBody || '')}</div></div>`;
       document.getElementById('viewerCard').classList.remove('hidden');
+      syncGroupPageView();
       document.getElementById('viewerCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
@@ -787,7 +902,11 @@
       frame.src = safeUrl;
       const openNew = document.getElementById('viewerOpenNew');
       openNew.href = safeUrl;
+      // Prevent opening external test outside the monitored window
+      openNew.classList.toggle('hidden', isExamSessionActive());
       document.getElementById('viewerCard').classList.remove('hidden');
+      syncExamUI();
+      syncGroupPageView();
       document.getElementById('viewerCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
@@ -799,18 +918,469 @@
         wrap.innerHTML = '<iframe id="contentFrame" class="content-frame" title="المحتوى" loading="lazy"></iframe>';
       }
       document.getElementById('viewerCard').classList.add('hidden');
+      if (document.getElementById('groupPage')) syncGroupPageView();
     };
+
+    window.requestCloseViewer = function () {
+      if (isExamSessionActive() && examSession.kind === 'external') {
+        if (!confirm('إغلاق الاختبار قبل انتهائه سيتم تسجيله كمخالفة وإبلاغ المدرس بها.\nهل تريد الإغلاق فعلاً؟')) return;
+        recordCheatViolation('early_exit', 'إغلاق نافذة الاختبار الخارجي قبل الانتهاء', { silent: true, forceCount: true });
+      }
+      teardownExamSession();
+      closeViewer();
+      syncGroupPageView();
+    };
+
+    // ==================== ANTI-CHEAT ENGINE ====================
+    function isExamSessionActive() {
+      return !!(examSession && examSession.active && !examSession.cleaningUp && currentUser && activeGroup);
+    }
+
+    function toFirestoreRestValue(v) {
+      if (typeof v === 'boolean') return { booleanValue: v };
+      if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+      if (Array.isArray(v)) return { arrayValue: { values: v.map(toFirestoreRestValue) } };
+      if (v && typeof v === 'object') {
+        const fields = {};
+        Object.keys(v).forEach(k => { if (v[k] !== undefined) fields[k] = toFirestoreRestValue(v[k]); });
+        return { mapValue: { fields } };
+      }
+      return { stringValue: String(v ?? '') };
+    }
+
+    // Uses Firestore REST :commit with appendMissingElements (idempotent — never duplicates an event on retry)
+    // and keepalive:true so violations are delivered even while the student is closing the tab.
+    async function commitCheatEventRest(memId, ev, keepalive = true) {
+      const project = firebaseConfig.projectId;
+      const docPath = `projects/${project}/databases/(default)/documents/memberships/${memId}`;
+      const url = `https://firestore.googleapis.com/v1/projects/${project}/databases/(default)/documents:commit?key=${firebaseConfig.apiKey}`;
+      const payload = {
+        writes: [{
+          transform: {
+            document: docPath,
+            fieldTransforms: [{ fieldPath: 'cheatEvents', appendMissingElements: { values: [toFirestoreRestValue(ev)] } }]
+          },
+          currentDocument: { exists: true }
+        }]
+      };
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        keepalive: !!keepalive
+      });
+      if (!resp.ok) throw new Error('REST cheat commit status ' + resp.status);
+    }
+
+    function readLocalJson(key, fallback) {
+      try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return Array.isArray(v) ? v : fallback; } catch { return fallback; }
+    }
+    function writeLocalJson(key, arr) {
+      try { localStorage.setItem(key, JSON.stringify(arr)); } catch (e) {}
+    }
+
+    function enqueueCheatEvent(ev) {
+      const q = readLocalJson(CHEAT_QUEUE_KEY, []).filter(x => x && x.eventId !== ev.eventId);
+      q.push(ev);
+      writeLocalJson(CHEAT_QUEUE_KEY, q.slice(-80));
+    }
+    function dequeueCheatEvent(eventId) {
+      writeLocalJson(CHEAT_QUEUE_KEY, readLocalJson(CHEAT_QUEUE_KEY, []).filter(x => x && x.eventId !== eventId));
+    }
+
+    async function persistCheatEvent(ev, keepalive = true) {
+      const memId = `${ev.usernameLower}__${ev.groupId}`;
+      try {
+        await commitCheatEventRest(memId, ev, keepalive);
+        dequeueCheatEvent(ev.eventId);
+      } catch (e1) {
+        try {
+          await setDoc(doc(db, 'memberships', memId), { cheatEvents: arrayUnion(ev) }, { merge: true });
+          dequeueCheatEvent(ev.eventId);
+        } catch (e2) {
+          console.error('Cheat event kept in local retry queue', e2);
+        }
+      }
+    }
+
+    let cheatFlushInFlight = false;
+    async function flushPendingCheatEvents() {
+      if (cheatFlushInFlight || (navigator && navigator.onLine === false)) return;
+      const q = readLocalJson(CHEAT_QUEUE_KEY, []);
+      if (!q.length) return;
+      cheatFlushInFlight = true;
+      try {
+        for (const ev of q) {
+          if (!ev || !ev.eventId || !ev.usernameLower || !ev.groupId) { dequeueCheatEvent(ev ? ev.eventId : ''); continue; }
+          try {
+            await commitCheatEventRest(`${ev.usernameLower}__${ev.groupId}`, ev, false);
+            dequeueCheatEvent(ev.eventId);
+          } catch (e) { /* keep for later retry */ }
+        }
+      } finally {
+        cheatFlushInFlight = false;
+      }
+    }
+
+    const QUIZ_OUTBOX_KEY = 'pending_quiz_results_v1';
+    function quizOutboxKey(memId, entry) { return `${memId}::${entry.testId}::${entry.timestamp}`; }
+    function enqueueQuizResult(memId, entry) {
+      const key = quizOutboxKey(memId, entry);
+      const q = readLocalJson(QUIZ_OUTBOX_KEY, []).filter(x => x && x.key !== key);
+      q.push({ key, memId, entry });
+      writeLocalJson(QUIZ_OUTBOX_KEY, q.slice(-40));
+    }
+    function dequeueQuizResult(key) {
+      writeLocalJson(QUIZ_OUTBOX_KEY, readLocalJson(QUIZ_OUTBOX_KEY, []).filter(x => x && x.key !== key));
+    }
+    async function sendQuizResultToFirestore(memId, entry) {
+      await setDoc(doc(db, 'memberships', memId), { quizResults: arrayUnion(entry) }, { merge: true });
+    }
+    let quizFlushInFlight = false;
+    async function flushPendingQuizResults() {
+      if (quizFlushInFlight || (navigator && navigator.onLine === false)) return;
+      const q = readLocalJson(QUIZ_OUTBOX_KEY, []);
+      if (!q.length) return;
+      quizFlushInFlight = true;
+      try {
+        for (const item of q) {
+          if (!item || !item.memId || !item.entry) { if (item) dequeueQuizResult(item.key); continue; }
+          try {
+            await sendQuizResultToFirestore(item.memId, item.entry);
+            dequeueQuizResult(item.key);
+          } catch (e) { /* retry later */ }
+        }
+      } finally {
+        quizFlushInFlight = false;
+      }
+    }
+
+    async function requestExamFullscreen() {
+      try {
+        const el = document.documentElement;
+        if (!el.requestFullscreen) return false;
+        if (!document.fullscreenElement) {
+          await el.requestFullscreen();
+          if (examSession) examSession.fullscreenEntered = true;
+          return true;
+        }
+      } catch (e) { /* browser denied or unsupported (e.g. iOS Safari) */ }
+      return false;
+    }
+    window.requestExamFullscreen = requestExamFullscreen;
+
+    function startExamSession(kind, test) {
+      teardownExamSession();
+      examSession = {
+        kind: kind === 'external' ? 'external' : 'quiz',
+        test: test || {},
+        active: true,
+        ended: false,
+        cleaningUp: false,
+        cheatCount: 0,
+        events: [],
+        lastCheatAt: 0,
+        lastCheatType: '',
+        fullscreenEntered: !!document.fullscreenElement,
+        modalOpen: false,
+        historyLocked: false
+      };
+      document.body.classList.add('exam-mode');
+      const wm = document.getElementById('examWatermark');
+      wm.textContent = `${currentUser.name || ''} (${currentUser.username || currentUser.usernameLower || ''}) • ${test.title || 'اختبار'}`;
+      wm.classList.remove('hidden');
+      document.getElementById('logoutBtn').classList.add('hidden');
+      document.getElementById('viewerOpenNew').classList.add('hidden');
+
+      try {
+        history.pushState({ examLock: Date.now() }, '');
+        examSession.historyLocked = true;
+      } catch (e) {}
+
+      syncExamUI();
+      requestExamFullscreen();
+      flushPendingCheatEvents();
+    }
+
+    function teardownExamSession() {
+      if (examSession) {
+        examSession.cleaningUp = true;
+        examSession.active = false;
+      }
+      examSession = null;
+      document.body.classList.remove('exam-mode');
+      const wm = document.getElementById('examWatermark');
+      if (wm) wm.classList.add('hidden');
+      document.getElementById('cheatModalBackdrop').classList.add('hidden');
+      document.getElementById('quizExamBanner').classList.add('hidden');
+      document.getElementById('viewerExamBanner').classList.add('hidden');
+      const openNew = document.getElementById('viewerOpenNew');
+      if (openNew) openNew.classList.remove('hidden');
+      const logoutBtn = document.getElementById('logoutBtn');
+      if (logoutBtn) logoutBtn.classList.toggle('hidden', !currentUser);
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function syncExamUI() {
+      const active = isExamSessionActive();
+      const count = examSession ? examSession.cheatCount : 0;
+      const who = currentUser ? `${currentUser.name} (@${currentUser.username || currentUser.usernameLower})` : '';
+
+      const quizBanner = document.getElementById('quizExamBanner');
+      const showQuizBanner = active && examSession.kind === 'quiz' && !(currentQuiz && currentQuiz.submitted);
+      quizBanner.classList.toggle('hidden', !showQuizBanner);
+      document.getElementById('quizExamStudent').textContent = `مراقبة الاختبار مفعّلة — الطالب: ${who}`;
+      document.getElementById('quizCheatCounter').textContent = `${count} / ${CHEAT_MAX_VIOLATIONS}`;
+
+      const viewerBanner = document.getElementById('viewerExamBanner');
+      const showViewerBanner = active && examSession.kind === 'external';
+      viewerBanner.classList.toggle('hidden', !showViewerBanner);
+      document.getElementById('viewerExamStudent').textContent = `مراقبة الاختبار مفعّلة — الطالب: ${who}`;
+      document.getElementById('viewerCheatCounter').textContent = `${count} / ${CHEAT_MAX_VIOLATIONS}`;
+      if (active) document.getElementById('viewerOpenNew').classList.add('hidden');
+
+      if (active) document.getElementById('logoutBtn').classList.add('hidden');
+    }
+
+    function showExamTerminatedScreen(titleText, bodyHtml) {
+      teardownExamSession();
+      currentQuiz = null;
+      document.getElementById('quizTitle').textContent = titleText;
+      document.getElementById('quizMeta').textContent = '';
+      document.getElementById('quizExamBanner').classList.add('hidden');
+      document.getElementById('quizCheatNotice').classList.add('hidden');
+      document.getElementById('quizQuestionsWrap').innerHTML = '';
+      document.getElementById('submitQuizBtn').classList.add('hidden');
+      document.getElementById('closeQuizTopBtn').classList.add('hidden');
+      document.getElementById('closeQuizBottomBtn').classList.add('hidden');
+      document.getElementById('finishQuizReturnBtn').classList.remove('hidden');
+      const resBox = document.getElementById('quizResultBox');
+      resBox.style.background = 'linear-gradient(135deg, #fef2f2, #fff7ed)';
+      resBox.style.borderColor = '#fca5a5';
+      resBox.innerHTML = bodyHtml;
+      resBox.classList.remove('hidden');
+      document.getElementById('quizCard').classList.remove('hidden');
+      hideMsg('quizMsg');
+      syncGroupPageView();
+      document.getElementById('quizCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function recordCheatViolation(type, label, opts = {}) {
+      if (!isExamSessionActive()) return;
+      const now = Date.now();
+      if (!opts.forceCount && (now - examSession.lastCheatAt) < CHEAT_DEDUP_MS) return;
+
+      examSession.lastCheatAt = now;
+      examSession.lastCheatType = type;
+      examSession.cheatCount += 1;
+      const isLastWarning = examSession.cheatCount >= CHEAT_MAX_VIOLATIONS;
+
+      const ev = {
+        eventId: `${currentUser.usernameLower}_${now}_${Math.random().toString(36).slice(2, 8)}`,
+        type: String(type || 'violation'),
+        label: String(label || 'مخالفة قواعد الاختبار'),
+        countAtTime: examSession.cheatCount,
+        studentName: String(currentUser.name || ''),
+        usernameLower: String(currentUser.usernameLower || ''),
+        groupId: String(activeGroup.id || ''),
+        groupName: String(activeGroup.name || ''),
+        testId: String(examSession.test.id || ''),
+        testTitle: String(examSession.test.title || 'اختبار'),
+        testCode: String(examSession.test.testCode || ''),
+        examKind: examSession.kind === 'external' ? 'external' : 'quiz',
+        answeredCount: (examSession.kind === 'quiz' && currentQuiz) ? Object.keys(currentQuiz.answers || {}).length : 0,
+        totalQuestions: (examSession.kind === 'quiz' && Array.isArray(examSession.test.questions)) ? examSession.test.questions.length : 0,
+        time: new Date(now).toLocaleString('ar-EG'),
+        timestamp: now,
+        autoTerminated: isLastWarning
+      };
+
+      examSession.events.push(ev);
+      if (examSession.events.length > 150) examSession.events = examSession.events.slice(-150);
+
+      // Persist BEFORE any DOM work so it is never lost even on page unload
+      enqueueCheatEvent(ev);
+      persistCheatEvent(ev, true);
+
+      syncExamUI();
+      if (examSession.kind === 'quiz') {
+        const notice = document.getElementById('quizCheatNotice');
+        notice.classList.remove('hidden');
+        notice.innerHTML = `<div class="msg msg-error" style="margin-bottom:0;">⚠️ سُجّلت مخالفة: <strong>${esc(label)}</strong> — عدد المخالفات: ${examSession.cheatCount} من ${CHEAT_MAX_VIOLATIONS} (تم إبلاغ المدرس)</div>`;
+      }
+
+      if (opts.isUnload) return;
+
+      if (isLastWarning) {
+        examSession.active = false;
+        examSession.ended = true;
+        document.getElementById('cheatModalBackdrop').classList.add('hidden');
+        examSession.modalOpen = false;
+        if (examSession.kind === 'quiz') {
+          if (currentQuiz) {
+            currentQuiz.cheatCount = examSession.cheatCount;
+            currentQuiz.cheatEvents = [...examSession.events];
+          }
+          submitQuiz({ force: true, autoCheat: true });
+        } else {
+          showExamTerminatedScreen('تم إنهاء الاختبار بسبب المخالفات', `
+            <div style="font-weight:900; font-size:1.2rem; color:#b91c1c; margin-bottom:10px;">🛑 تم إنهاء عرض الاختبار تلقائياً بسبب تكرار المخالفات</div>
+            <div style="color:#7f1d1d; font-weight:700;">تم تسجيل ${examSession.cheatCount} مخالفات باسمك (آخرها: ${esc(label)}) وإبلاغ المدرس بها فوراً.</div>
+            <div class="small-muted" style="margin-top:8px;">راجع المدرس لمعرفة الإجراء المتبع بخصوص هذا الاختبار.</div>
+          `);
+        }
+        return;
+      }
+
+      if (!opts.silent) {
+        examSession.modalOpen = true;
+        document.getElementById('cheatModalStudent').textContent = `${currentUser.name} (@${currentUser.username || currentUser.usernameLower})`;
+        document.getElementById('cheatModalReason').textContent = label;
+        document.getElementById('cheatModalCount').textContent = `${examSession.cheatCount} من ${CHEAT_MAX_VIOLATIONS}`;
+        document.getElementById('cheatModalFooterNote').textContent =
+          `تنبيه: عند الوصول إلى ${CHEAT_MAX_VIOLATIONS} مخالفات يتم إنهاء الاختبار وتسليم إجاباتك تلقائياً مع إبلاغ المدرس. المخالفات المتبقية قبل الإنهاء التلقائي: ${CHEAT_MAX_VIOLATIONS - examSession.cheatCount}.`;
+        document.getElementById('cheatModalBackdrop').classList.remove('hidden');
+      }
+    }
+
+    window.acknowledgeCheatWarning = function () {
+      document.getElementById('cheatModalBackdrop').classList.add('hidden');
+      if (examSession) examSession.modalOpen = false;
+    };
+
+    // Global anti-cheat event listeners (single registration — each checks active session)
+    document.addEventListener('visibilitychange', () => {
+      if (!isExamSessionActive()) return;
+      if (document.visibilityState === 'hidden') {
+        recordCheatViolation('tab_switch', 'مغادرة صفحة الاختبار (التبديل إلى تبويب آخر أو تطبيق آخر أو تصغير المتصفح)');
+      } else {
+        flushPendingCheatEvents();
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      // Only for built-in quizzes (external iframes steal window focus legitimately when clicked)
+      if (isExamSessionActive() && examSession.kind === 'quiz' && document.visibilityState !== 'hidden' && !examSession.modalOpen) {
+        recordCheatViolation('window_blur', 'فقدان تركيز نافذة الاختبار (النقر خارج نافذة المتصفح / تقسيم الشاشة)');
+      }
+    });
+
+    document.addEventListener('contextmenu', (e) => {
+      if (!isExamSessionActive()) return;
+      e.preventDefault();
+      recordCheatViolation('contextmenu', 'محاولة فتح قائمة زر الماوس الأيمن داخل الاختبار');
+    });
+
+    document.addEventListener('copy', (e) => {
+      if (!isExamSessionActive()) return;
+      e.preventDefault();
+      recordCheatViolation('copy', 'محاولة نسخ نصوص أو أسئلة الاختبار');
+    });
+    document.addEventListener('cut', (e) => {
+      if (!isExamSessionActive()) return;
+      e.preventDefault();
+      recordCheatViolation('copy', 'محاولة قص نصوص من الاختبار');
+    });
+    document.addEventListener('paste', (e) => {
+      if (!isExamSessionActive()) return;
+      e.preventDefault();
+      recordCheatViolation('paste', 'محاولة لصق نصوص أو إجابات داخل الاختبار');
+    });
+    document.addEventListener('selectstart', (e) => {
+      if (isExamSessionActive()) e.preventDefault();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!isExamSessionActive()) return;
+      const k = String(e.key || '').toLowerCase();
+      const ctrl = e.ctrlKey || e.metaKey;
+      const isDevTools =
+        e.key === 'F12' ||
+        (ctrl && e.shiftKey && ['i', 'j', 'c'].includes(k)) ||
+        (e.metaKey && e.altKey && ['i', 'j', 'c'].includes(k)) ||
+        (ctrl && k === 'u');
+      if (isDevTools) {
+        e.preventDefault();
+        e.stopPropagation();
+        recordCheatViolation('devtools', 'محاولة فتح أدوات المطور (DevTools) أو عرض مصدر الصفحة');
+        return;
+      }
+      if (ctrl && ['c', 'x', 'v'].includes(k)) {
+        e.preventDefault();
+        e.stopPropagation();
+        recordCheatViolation(k === 'v' ? 'paste' : 'copy', k === 'v' ? 'محاولة لصق باستخدام اختصار لوحة المفاتيح' : 'محاولة نسخ باستخدام اختصار لوحة المفاتيح');
+        return;
+      }
+      if (ctrl && (k === 's' || k === 'p')) {
+        e.preventDefault();
+        e.stopPropagation();
+        recordCheatViolation('shortcut', k === 's' ? 'محاولة حفظ صفحة الاختبار على الجهاز' : 'محاولة طباعة صفحة الاختبار');
+        return;
+      }
+      if (ctrl && k === 'a') {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+
+    document.addEventListener('fullscreenchange', () => {
+      if (!examSession || examSession.cleaningUp) return;
+      if (document.fullscreenElement) {
+        examSession.fullscreenEntered = true;
+      } else if (examSession.fullscreenEntered && examSession.active) {
+        examSession.fullscreenEntered = false;
+        recordCheatViolation('fullscreen_exit', 'الخروج من وضع ملء الشاشة أثناء الاختبار');
+      }
+    });
+
+    window.addEventListener('popstate', () => {
+      if (!isExamSessionActive()) return;
+      try { history.pushState({ examLock: Date.now() }, ''); } catch (e) {}
+      recordCheatViolation('back_button', 'الضغط على زر الرجوع (Back) للخروج من الاختبار');
+    });
+
+    window.addEventListener('beforeunload', (e) => {
+      if (isExamSessionActive() && !(currentQuiz && currentQuiz.submitted)) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    window.addEventListener('pagehide', () => {
+      if (isExamSessionActive() && !(currentQuiz && currentQuiz.submitted)) {
+        recordCheatViolation('page_close', 'إغلاق صفحة الاختبار أو تحديثها (Refresh) أثناء أداء الاختبار', { silent: true, isUnload: true });
+      }
+    });
+
+    window.addEventListener('online', () => {
+      flushPendingCheatEvents();
+      flushPendingQuizResults();
+    });
 
     // ==================== QUIZ ENGINE ====================
     function startQuiz(test) {
-      currentQuiz = { test, submitted: false, answers: {} };
+      currentQuiz = { test, submitted: false, answers: {}, cheatEvents: [], cheatCount: 0, autoCheat: false };
       document.getElementById('quizTitle').textContent = test.title || 'اختبار';
-      document.getElementById('quizMeta').textContent = `عدد الأسئلة: ${test.questions.length} سؤال — اختر إجابة واحدة لكل سؤال ثم اضغط تسليم الاختبار.`;
+      document.getElementById('quizMeta').textContent = `عدد الأسئلة: ${test.questions.length} سؤال — أجب عن جميع الأسئلة ثم اضغط تسليم الاختبار. النتيجة تُرسل للمدرس فقط ولا تظهر للطالب.`;
       document.getElementById('quizResultBox').classList.add('hidden');
+      document.getElementById('quizResultBox').innerHTML = '';
+      document.getElementById('quizResultBox').style.background = '';
+      document.getElementById('quizResultBox').style.borderColor = '';
       document.getElementById('submitQuizBtn').classList.remove('hidden');
+      document.getElementById('closeQuizTopBtn').classList.remove('hidden');
+      document.getElementById('closeQuizBottomBtn').classList.remove('hidden');
+      document.getElementById('finishQuizReturnBtn').classList.add('hidden');
+      document.getElementById('quizCheatNotice').classList.add('hidden');
+      document.getElementById('quizCheatNotice').innerHTML = '';
       hideMsg('quizMsg');
       renderQuizQuestions();
       document.getElementById('quizCard').classList.remove('hidden');
+      syncExamUI();
+      syncGroupPageView();
       document.getElementById('quizCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
@@ -864,16 +1434,27 @@
       if (chosen) chosen.classList.add('selected');
     };
 
-    window.submitQuiz = async function () {
+    window.submitQuiz = async function (opts) {
+      if (!opts || typeof opts.preventDefault === 'function' || typeof opts !== 'object') opts = {};
+      const force = !!opts.force || !!opts.autoCheat || !!opts.earlyExit;
+      const autoCheat = !!opts.autoCheat;
+      const earlyExit = !!opts.earlyExit;
+
       if (!currentQuiz || currentQuiz.submitted) return;
       hideMsg('quizMsg');
       const test = currentQuiz.test;
       const total = test.questions.length;
+
+      // Capture violation info from live exam session before stopping monitoring
+      const sess = (examSession && examSession.kind === 'quiz') ? examSession : null;
+      const cheatEventsArr = sess ? [...sess.events] : (Array.isArray(currentQuiz.cheatEvents) ? [...currentQuiz.cheatEvents] : []);
+      const cheatCount = sess ? Math.max(sess.cheatCount, cheatEventsArr.length) : Math.max(Number(currentQuiz.cheatCount || 0), cheatEventsArr.length);
+
       const unanswered = [];
       for (let i = 0; i < total; i++) {
         if (!currentQuiz.answers[i]) unanswered.push(i);
       }
-      if (unanswered.length) {
+      if (unanswered.length && !force) {
         showMsg('quizMsg', `⚠️ يرجى الإجابة على جميع الأسئلة. بقيت ${unanswered.length} أسئلة بدون إجابة.`, 'error');
         unanswered.forEach(i => document.getElementById('qbox_' + i)?.classList.add('unanswered'));
         document.getElementById('qbox_' + unanswered[0])?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -887,65 +1468,113 @@
         const selected = Number(currentQuiz.answers[i]);
         const correct = Number(q.answer);
         if (selected === correct) score++;
+        // Disable answers WITHOUT revealing correct/wrong options or score to the student
         const qbox = document.getElementById('qbox_' + i);
         if (qbox) {
-          qbox.querySelectorAll('input[type="radio"]').forEach(r => r.disabled = true);
-          qbox.querySelectorAll('.quiz-opt').forEach(el => el.classList.remove('selected'));
-        }
-        const correctEl = document.getElementById(`qopt_${i}_${correct}`);
-        if (correctEl) correctEl.classList.add('correct');
-        if (selected !== correct) {
-          const wrongEl = document.getElementById(`qopt_${i}_${selected}`);
-          if (wrongEl) wrongEl.classList.add('wrong');
+          qbox.classList.remove('unanswered');
+          qbox.querySelectorAll('input[type="radio"]').forEach(r => { r.disabled = true; });
+          qbox.querySelectorAll('.quiz-opt').forEach(el => el.classList.remove('correct', 'wrong', 'selected'));
         }
       }
 
-      const percent = total ? Math.round((score / total) * 100) : 0;
-      let msg = 'أحسنت!';
-      if (percent >= 90) msg = 'ممتاز! درجة رائعة 🌟';
-      else if (percent >= 75) msg = 'جيد جداً! 👏';
-      else if (percent >= 50) msg = 'جيد، يمكنك التحسن أكثر 💪';
-      else msg = 'حاول مرة أخرى واجتهد أكثر 📚';
+      // Stop anti-cheat monitoring once submitted so normal navigation afterwards is never flagged
+      teardownExamSession();
 
+      const percent = total ? Math.round((score / total) * 100) : 0;
       const resBox = document.getElementById('quizResultBox');
-      resBox.innerHTML = `
-        <div style="font-weight:800; color:#334155;">${esc(msg)}</div>
-        <div class="quiz-result-score">${score} / ${total}</div>
-        <div style="font-weight:700; color:#1e40af;">النسبة المئوية: ${percent}%</div>
-        <div class="small-muted" style="margin-top:8px;">اللون الأخضر = الإجابة الصحيحة، اللون الأحمر = اختيارك الخاطئ.</div>`;
+      resBox.style.background = autoCheat ? 'linear-gradient(135deg, #fef2f2, #fff7ed)' : (earlyExit ? 'linear-gradient(135deg, #fffbeb, #fef3c7)' : 'linear-gradient(135deg, #eff6ff, #dcfce7)');
+      resBox.style.borderColor = autoCheat ? '#fca5a5' : (earlyExit ? '#fcd34d' : '#bfdbfe');
+
+      if (autoCheat) {
+        resBox.innerHTML = `
+          <div style="font-weight:900; font-size:1.18rem; color:#b91c1c; margin-bottom:8px;">🛑 تم إنهاء الاختبار تلقائياً بسبب تكرار المخالفات</div>
+          <div style="font-weight:700; color:#7f1d1d;">تم تسجيل ${cheatCount} مخالفات باسمك وإبلاغ المدرس بها، وتم تسليم الإجابات التي أجبت عليها.</div>
+          <div class="small-muted" style="margin-top:8px;">لن تظهر الدرجة في هذه الصفحة — يراجع المدرس إجاباتك ويقرر النتيجة.</div>`;
+      } else if (earlyExit) {
+        resBox.innerHTML = `
+          <div style="font-weight:900; font-size:1.12rem; color:#92400e; margin-bottom:8px;">✅ تم تسليم إجاباتك وإنهاء الاختبار</div>
+          <div style="font-weight:700; color:#78350f;">سُجّل إنهاء الاختبار المبكر في سجل الملاحظات للمدرس.</div>
+          <div class="small-muted" style="margin-top:8px;">لن تظهر الدرجة في هذه الصفحة — يراجعها المدرس ويُطلعك عليها.</div>`;
+      } else {
+        resBox.innerHTML = `
+          <div style="font-weight:900; font-size:1.22rem; color:#166534; margin-bottom:8px;">✅ تم استلام وتسليم إجاباتك بنجاح</div>
+          <div style="font-weight:700; color:#1e3a8a;">أُرسلت إجاباتك إلى المدرس. لن تظهر النتيجة أو الإجابات الصحيحة في هذه الصفحة.</div>
+          <div class="small-muted" style="margin-top:8px;">يقوم المدرس بمراجعة الاختبارات وإطلاعك على درجتك لاحقاً.</div>`;
+      }
       resBox.classList.remove('hidden');
+
       document.getElementById('submitQuizBtn').classList.add('hidden');
+      document.getElementById('closeQuizTopBtn').classList.add('hidden');
+      document.getElementById('closeQuizBottomBtn').classList.add('hidden');
+      document.getElementById('finishQuizReturnBtn').classList.remove('hidden');
+      document.getElementById('quizExamBanner').classList.add('hidden');
+      document.getElementById('quizCheatNotice').classList.add('hidden');
       resBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
-      // Save result to student's membership record (no extra Firestore rules needed)
-      try {
-        if (activeGroup && currentUser) {
-          const memId = `${currentUser.usernameLower}__${activeGroup.id}`;
-          const entry = {
-            testId: test.id,
-            testTitle: test.title || 'اختبار',
-            score,
-            total,
-            percent,
-            groupId: activeGroup.id,
-            groupName: activeGroup.name || '',
-            studentName: currentUser.name || '',
-            time: new Date().toLocaleString('ar-EG'),
-            timestamp: Date.now()
-          };
-          await setDoc(doc(db, 'memberships', memId), {
-            quizResults: arrayUnion(entry)
-          }, { merge: true });
+      // Save result (score + cheating metadata) to membership record for admin/manager review.
+      // Outbox queue guarantees delivery even on unstable internet or immediate tab close.
+      if (activeGroup && currentUser) {
+        const memId = `${currentUser.usernameLower}__${activeGroup.id}`;
+        const entry = {
+          testId: test.id,
+          testTitle: test.title || 'اختبار',
+          score,
+          total,
+          percent,
+          groupId: activeGroup.id,
+          groupName: activeGroup.name || '',
+          studentName: currentUser.name || '',
+          usernameLower: currentUser.usernameLower || '',
+          time: new Date().toLocaleString('ar-EG'),
+          timestamp: Date.now(),
+          cheatCount,
+          cheatFlag: cheatCount > 0,
+          autoSubmittedDueToCheat: autoCheat,
+          earlyExit,
+          cheatEvents: cheatEventsArr.slice(-80)
+        };
+        enqueueQuizResult(memId, entry);
+        try {
+          await sendQuizResultToFirestore(memId, entry);
+          dequeueQuizResult(quizOutboxKey(memId, entry));
+        } catch (e) {
+          console.error('Failed to save quiz result directly; kept in outbox queue', e);
+          showToast('⏳ تم حفظ إجاباتك على جهازك وسيتم إرسالها للمدرس فور توفر الإنترنت');
         }
-      } catch (e) {
-        console.error('Failed to save quiz result', e);
       }
     };
 
+    // Pure UI cleanup — internal only
     window.closeQuiz = function () {
       currentQuiz = null;
       document.getElementById('quizCard').classList.add('hidden');
       document.getElementById('quizQuestionsWrap').innerHTML = '';
+      if (document.getElementById('groupPage')) syncGroupPageView();
+    };
+
+    window.requestCloseQuiz = function () {
+      if (!currentQuiz) {
+        teardownExamSession();
+        window.closeQuiz();
+        syncGroupPageView();
+        return;
+      }
+      if (currentQuiz.submitted) {
+        finishQuizAndReturn();
+        return;
+      }
+      if (!confirm('هل أنت متأكد من إنهاء الاختبار الآن؟\nسيتم تسليم الإجابات التي أجبت عليها حتى الآن وتسجيل الخروج المبكر كمخالفة يطلع عليها المدرس.')) return;
+      recordCheatViolation('early_exit', 'إنهاء الاختبار والخروج منه قبل التسليم النهائي', { silent: true, forceCount: true });
+      submitQuiz({ force: true, earlyExit: true });
+    };
+
+    window.finishQuizAndReturn = function () {
+      teardownExamSession();
+      window.closeQuiz();
+      flushPendingCheatEvents();
+      flushPendingQuizResults();
+      syncGroupPageView();
+      document.getElementById('groupListCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
 
     // Auto-restore session
