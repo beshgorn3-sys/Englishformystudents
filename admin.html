@@ -397,14 +397,23 @@ Which word means "كبير"?,big,small,red,fast,1</div>
           </div>
         </div>
 
+        <div class="form-group" style="background:#eff6ff; border:1px solid #bfdbfe; padding:12px 14px; border-radius:12px;">
+          <label for="passageSourceSelect" style="color:#1e40af;">مصدر أسئلة النص (اختر هل تريد نصاً واحداً أم أكثر)</label>
+          <select id="passageSourceSelect" onchange="onPassageSourceChange()">
+            <option value="one_random">🎲 نص واحد عشوائي — كل الأسئلة من نص واحد فقط</option>
+            <option value="multi">🔀 توزيع عشوائي من عدة نصوص (قد يظهر أكثر من نص في الاختبار)</option>
+          </select>
+          <div class="hint" id="passageSourceHint" style="color:#1e40af;">لن يظهر في الاختبار إلا نص واحد فقط (تُسحب منه الأسئلة المطلوبة) مع بقاء نصه كاملاً فوق أسئلته.</div>
+        </div>
+
         <div class="grid-2">
           <div class="form-group">
             <label for="numGeneralInput">عدد الأسئلة من الأسئلة العامة (بنك الأسئلة)</label>
             <input type="number" id="numGeneralInput" min="0" step="1" value="5" oninput="clearDraftPreview()" />
           </div>
           <div class="form-group">
-            <label for="numTextInput">عدد الأسئلة من النصوص وأسئلتها</label>
-            <input type="number" id="numTextInput" min="0" step="1" value="5" oninput="clearDraftPreview()" />
+            <label for="numTextInput">عدد الأسئلة من النص وأسئلته</label>
+            <input type="number" id="numTextInput" min="0" step="1" value="5" oninput="clearDraftPreview(); updateQuizAvailability()" />
           </div>
         </div>
 
@@ -414,7 +423,8 @@ Which word means "كبير"?,big,small,red,fast,1</div>
         </div>
 
         <div id="quizDraftBox" class="hidden" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:14px; padding:14px 16px; margin-bottom:16px;">
-          <h4 style="margin-bottom:10px; color:#0f172a;">معاينة الأسئلة المختارة للاختبار (<span id="draftCountLabel">0</span> سؤال)</h4>
+          <h4 style="margin-bottom:6px; color:#0f172a;">معاينة الأسئلة المختارة للاختبار (<span id="draftCountLabel">0</span> سؤال)</h4>
+          <div id="draftSummaryInfo" class="hint" style="font-weight:700; color:#166534; margin-bottom:12px;"></div>
           <div id="quizDraftList" class="list"></div>
         </div>
 
@@ -1546,10 +1556,58 @@ Which word means "كبير"?,big,small,red,fast,1</div>
       return { general, textEntries };
     }
 
+    function getFilteredPassages() {
+      const unitFilter = document.getElementById('quizUnitFilter').value || 'all';
+      return getPassages().filter(p => unitFilter === 'all' || p.unit === unitFilter);
+    }
+
+    function refreshPassageSourceOptions() {
+      const sel = document.getElementById('passageSourceSelect');
+      if (!sel) return;
+      const prev = sel.value || 'one_random';
+      const unitFilter = document.getElementById('quizUnitFilter').value || 'all';
+      const ps = getFilteredPassages();
+      let html = '<option value="one_random">🎲 نص واحد عشوائي — كل الأسئلة من نص واحد فقط</option>';
+      ps.forEach(p => {
+        const cnt = (p.questions || []).length;
+        const unitSuffix = unitFilter === 'all' && p.unit ? ` — ${p.unit}` : '';
+        html += `<option value="${esc(p.id)}">📄 ${esc(p.title || 'نص بدون عنوان')} (${cnt} سؤال)${esc(unitSuffix)}</option>`;
+      });
+      html += '<option value="multi">🔀 توزيع عشوائي من عدة نصوص (قد يظهر أكثر من نص في الاختبار)</option>';
+      sel.innerHTML = html;
+      sel.value = Array.from(sel.options).some(o => o.value === prev) ? prev : 'one_random';
+    }
+
+    window.onPassageSourceChange = function () {
+      clearDraftPreview();
+      updateQuizAvailability();
+    };
+
     window.updateQuizAvailability = function () {
       const { general, textEntries } = getAvailablePools();
+      const ps = getFilteredPassages();
       const el = document.getElementById('quizAvailabilityHint');
-      if (el) el.textContent = `المتاح في هذه الوحدة: ${general.length} سؤال عام — ${textEntries.length} سؤال من النصوص`;
+      if (el) el.textContent = `المتاح في هذه الوحدة: ${general.length} سؤال عام — ${ps.length} نص (فيهم ${textEntries.length} سؤال)`;
+      refreshPassageSourceOptions();
+
+      const sourceVal = document.getElementById('passageSourceSelect').value || 'one_random';
+      const nText = Math.max(0, parseInt(document.getElementById('numTextInput').value || '0', 10) || 0);
+      const hintEl = document.getElementById('passageSourceHint');
+      if (hintEl) {
+        if (sourceVal === 'multi') {
+          hintEl.textContent = 'سيتم سحب الأسئلة عشوائياً من جميع نصوص الوحدة، لذلك قد تظهر أكثر من نصوص مختلفة في الاختبار إذا تفرقت الأسئلة بينها.';
+          hintEl.style.color = '#92400e';
+        } else if (sourceVal === 'one_random') {
+          const enough = ps.filter(p => (p.questions || []).length >= nText).length;
+          hintEl.textContent = `لن يظهر في الاختبار إلا نص واحد فقط. النصوص التي تملك (${nText}) سؤال أو أكثر لهذا العدد: ${enough} من أصل ${ps.length} نص.`;
+          hintEl.style.color = enough > 0 || nText === 0 ? '#166534' : '#b91c1c';
+        } else {
+          const chosen = ps.find(p => p.id === sourceVal);
+          const cnt = chosen ? (chosen.questions || []).length : 0;
+          hintEl.textContent = chosen ? `سيتم سحب الأسئلة من نص واحد محدد: "${chosen.title}" — يحتوي على ${cnt} سؤال، والمطلوب سحب ${nText} سؤال منه.` : '';
+          hintEl.style.color = cnt >= nText ? '#166534' : '#b91c1c';
+        }
+      }
     };
 
     function sampleN(arr, n) {
@@ -1580,29 +1638,71 @@ Which word means "كبير"?,big,small,red,fast,1</div>
         showToast(`⚠️ عدد الأسئلة العامة المطلوب (${nGen}) أكبر من المتاح في هذه الوحدة (${general.length} سؤال فقط)`);
         return;
       }
-      if (nText > textEntries.length) {
-        showToast(`⚠️ عدد أسئلة النصوص المطلوب (${nText}) أكبر من المتاح في هذه الوحدة (${textEntries.length} سؤال فقط)`);
-        return;
+      const sourceVal = document.getElementById('passageSourceSelect').value || 'one_random';
+      const orderedText = [];
+      const passageOrder = [];
+
+      if (nText > 0) {
+        if (sourceVal === 'multi') {
+          // Distribute across multiple passages (may include more than one passage)
+          if (nText > textEntries.length) {
+            showToast(`⚠️ عدد أسئلة النصوص المطلوب (${nText}) أكبر من المتاح في هذه الوحدة (${textEntries.length} سؤال فقط)`);
+            return;
+          }
+          const textPicked = sampleN(textEntries, nText);
+          const byPassage = {};
+          textPicked.forEach(item => {
+            const pid = item.passageId;
+            if (!byPassage[pid]) {
+              byPassage[pid] = [];
+              passageOrder.push(item._passage);
+            }
+            byPassage[pid].push({ q: item.q, options: [...item.options], answer: item.answer, passageId: pid });
+          });
+          passageOrder.forEach(p => {
+            orderedText.push(...byPassage[p.id]);
+          });
+        } else {
+          // Single passage only (random or specific) -> never pulls 2 passages
+          const unitPassages = getFilteredPassages();
+          let chosenPassage = null;
+
+          if (sourceVal === 'one_random') {
+            const candidates = unitPassages.filter(p => (p.questions || []).length >= nText);
+            if (!unitPassages.length) {
+              showToast('⚠️ لا توجد نصوص مضافة في هذه الوحدة. أضف نصاً أولاً أو اجعل عدد أسئلة النص = 0.');
+              return;
+            }
+            if (!candidates.length) {
+              const maxQ = Math.max(...unitPassages.map(p => (p.questions || []).length));
+              showToast(`⚠️ لا يوجد نص واحد يحتوي على ${nText} سؤال. أكبر نص متاح يحتوي على ${maxQ} سؤال فقط — قلّل عدد أسئلة النص أو أضف أسئلة للنص، أو اختر "توزيع عشوائي من عدة نصوص".`);
+              updateQuizAvailability();
+              return;
+            }
+            chosenPassage = sampleN(candidates, 1)[0];
+          } else {
+            chosenPassage = unitPassages.find(p => p.id === sourceVal);
+            if (!chosenPassage) {
+              showToast('⚠️ النص المختار غير موجود في هذه الوحدة — اختر نصاً آخر من القائمة');
+              updateQuizAvailability();
+              return;
+            }
+            const cnt = (chosenPassage.questions || []).length;
+            if (cnt < nText) {
+              showToast(`⚠️ النص "${chosenPassage.title}" يحتوي على ${cnt} سؤال فقط، بينما طلبت سحب ${nText} سؤال منه`);
+              return;
+            }
+          }
+
+          const picked = sampleN(chosenPassage.questions || [], nText);
+          passageOrder.push({ id: chosenPassage.id, title: chosenPassage.title, text: chosenPassage.text });
+          picked.forEach(q => {
+            orderedText.push({ q: q.q, options: [...(q.options || [])], answer: Number(q.answer), passageId: chosenPassage.id });
+          });
+        }
       }
 
       const genPicked = sampleN(general, nGen).map(x => ({ q: x.q, options: [...x.options], answer: x.answer }));
-      const textPicked = sampleN(textEntries, nText);
-
-      // Keep text questions grouped by passage so passage appears once before its questions
-      const orderedText = [];
-      const passageOrder = [];
-      const byPassage = {};
-      textPicked.forEach(item => {
-        const pid = item.passageId;
-        if (!byPassage[pid]) {
-          byPassage[pid] = [];
-          passageOrder.push(item._passage);
-        }
-        byPassage[pid].push({ q: item.q, options: [...item.options], answer: item.answer, passageId: pid });
-      });
-      passageOrder.forEach(p => {
-        orderedText.push(...byPassage[p.id]);
-      });
 
       // Order: passage(s) and their questions FIRST (grouped per passage), then general questions
       draftQuestions = [...orderedText, ...genPicked];
@@ -1614,6 +1714,19 @@ Which word means "كبير"?,big,small,red,fast,1</div>
       const box = document.getElementById('quizDraftBox');
       box.classList.remove('hidden');
       document.getElementById('draftCountLabel').textContent = draftQuestions.length;
+      const sumEl = document.getElementById('draftSummaryInfo');
+      if (sumEl) {
+        const nTextCount = draftQuestions.filter(q => q.passageId).length;
+        const nGenCount = draftQuestions.length - nTextCount;
+        const parts = [];
+        if (nTextCount > 0 && draftPassages.length === 1) {
+          parts.push(`النص (فقط): "${draftPassages[0].title}" (${nTextCount} سؤال منه)`);
+        } else if (nTextCount > 0) {
+          parts.push(`أسئلة من ${draftPassages.length} نصوص (${nTextCount} سؤال)`);
+        }
+        if (nGenCount > 0) parts.push(`الأسئلة العامة (${nGenCount} سؤال)`);
+        sumEl.textContent = 'ترتيب الاختبار: ' + parts.join(' ← ثم ');
+      }
       const passageMap = {};
       draftPassages.forEach(p => { passageMap[p.id] = p; });
       let lastPid = '__none__';
