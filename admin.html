@@ -139,6 +139,59 @@
     .cheat-details { margin-top:6px; font-size:0.82rem; color:#7f1d1d; }
     .cheat-details summary { cursor:pointer; font-weight:700; color:#b91c1c; }
     .cheat-details ul { margin:6px 0 0; padding-right:18px; color:#334155; }
+
+    /* Moving announcements (top of student page + live admin preview) */
+    .announcements-wrap { width: 100%; position: relative; z-index: 60; }
+    .ann-strip { position: relative; width: 100%; overflow: hidden; color: #fff; font-weight: 800; font-size: 0.98rem; box-shadow: 0 2px 8px rgba(15,23,42,0.12); }
+    .ann-strip + .ann-strip { border-top: 1px solid rgba(255,255,255,0.22); }
+    .ann-viewport { position: relative; height: 46px; overflow: hidden; width: 100%; }
+    .ann-track { position: absolute; top: 0; left: 0; width: max-content; height: 46px; line-height: 46px; white-space: nowrap; padding: 0 24px; font-weight: 800; will-change: transform, left, opacity; }
+    .ann-center { position: static; height: auto; min-height: 46px; line-height: 1.6; white-space: normal; display: flex; align-items: center; justify-content: center; text-align: center; padding: 10px 28px; width: 100%; }
+    .ann-theme-blue   { background: linear-gradient(90deg, #1d4ed8, #2563eb); }
+    .ann-theme-green  { background: linear-gradient(90deg, #15803d, #16a34a); }
+    .ann-theme-red    { background: linear-gradient(90deg, #b91c1c, #ef4444); }
+    .ann-theme-amber  { background: linear-gradient(90deg, #92400e, #d97706); }
+    .ann-theme-purple { background: linear-gradient(90deg, #6d28d9, #8b5cf6); }
+    .ann-theme-teal   { background: linear-gradient(90deg, #0f766e, #14b8a6); }
+    .ann-theme-dark   { background: linear-gradient(90deg, #0f172a, #334155); }
+    @keyframes annMoveRTL {
+      0%   { left: 100%; transform: translateX(0); }
+      100% { left: 0%;   transform: translateX(-100%); }
+    }
+    @keyframes annMoveLTR {
+      0%   { left: 0%;   transform: translateX(-100%); }
+      100% { left: 100%; transform: translateX(0); }
+    }
+    .ann-m-marquee_rtl    { animation-name: annMoveRTL; animation-timing-function: linear; animation-iteration-count: infinite; }
+    .ann-m-marquee_ltr    { animation-name: annMoveLTR; animation-timing-function: linear; animation-iteration-count: infinite; }
+    .ann-m-marquee_bounce { animation-name: annMoveRTL; animation-timing-function: ease-in-out; animation-iteration-count: infinite; animation-direction: alternate; }
+    @keyframes annVertical {
+      0%   { transform: translateY(115%); opacity: 0; }
+      14%  { transform: translateY(0);    opacity: 1; }
+      84%  { transform: translateY(0);    opacity: 1; }
+      100% { transform: translateY(-115%); opacity: 0; }
+    }
+    .ann-m-vertical { left: 0 !important; right: 0; width: 100%; text-align: center; animation-name: annVertical; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+    @keyframes annSwing {
+      0%, 100% { transform: translateX(0); }
+      25%      { transform: translateX(24px); }
+      75%      { transform: translateX(-24px); }
+    }
+    .ann-m-swing { animation-name: annSwing; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+    @keyframes annPulse {
+      0%, 100% { opacity: 1; }
+      50%      { opacity: 0.55; }
+    }
+    .ann-m-pulse { animation-name: annPulse; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+    @keyframes annFade {
+      0%, 100% { opacity: 0.18; }
+      50%      { opacity: 1; }
+    }
+    .ann-m-fade { animation-name: annFade; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+    .ann-type-box { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; }
+    .ann-cursor { font-weight: 900; animation: annCursorBlink 0.85s steps(1) infinite; }
+    @keyframes annCursorBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    .announce-preview-box { border-radius: 12px; overflow: hidden; border: 1px solid #cbd5e1; background: #f8fafc; min-height: 46px; }
   </style>
 </head>
 <body>
@@ -218,6 +271,7 @@
         <button class="main-tab-btn" id="mtab-students" data-mtab="students" onclick="switchMainTab('students', true)">🎓 الطلاب</button>
         <button class="main-tab-btn" id="mtab-results" data-mtab="results" onclick="switchMainTab('results', true)">📊 نتائج الطلاب</button>
         <button class="main-tab-btn" id="mtab-cheats" data-mtab="cheats" onclick="switchMainTab('cheats', true)">🚨 سجل الغش</button>
+        <button class="main-tab-btn" id="mtab-announce" data-mtab="announce" onclick="switchMainTab('announce', true)">📢 إعلانات الطلاب</button>
       </div>
 
       <!-- Create Group + Groups List (main tab: groups) -->
@@ -719,6 +773,88 @@ Which word means "كبير"?,big,small,red,fast,1</div>
         <h3 style="margin:22px 0 10px; color:#0f172a;">🕒 التسلسل الزمني لكل المخالفات المرصودة (تُسجَّل فور حدوثها)</h3>
         <div class="list" id="cheatEventsList"></div>
       </div>
+
+      <!-- Announcements management (main tab: announce, main admin only) -->
+      <div class="card hidden" id="announceCard">
+        <h2 class="section-title">📢 إعلانات أعلى صفحة الطالب</h2>
+        <p class="section-desc">أنشئ إعلانات متحركة تظهر في <strong>أعلى صفحة الطالب</strong> مباشرة فوق الشريط العلوي. يمكنك إضافة عدة إعلانات والتحكم في حركتها واتجاهها وسرعتها وألوانها وإيقافها أو تفعيلها، وتظهر التحديثات للطالب فورياً دون تحديث الصفحة.</p>
+
+        <div class="filter-card" style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+          <label style="display:flex; align-items:center; gap:10px; cursor:pointer; font-weight:800; margin:0;">
+            <input type="checkbox" id="announceMasterToggle" checked onchange="toggleAnnouncementsMaster()" style="width:20px; height:20px; padding:0; margin:0; flex:none;" />
+            <span>مفتاح التفعيل العام (إظهار الإعلانات للطلاب)</span>
+          </label>
+          <span class="pill pill-green" id="announceMasterStatus">العرض العام مفعّل للطلاب</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label for="announceTextInput">نص الإعلان — إلزامي</label>
+            <textarea id="announceTextInput" rows="2" maxlength="300" style="min-height:64px;" placeholder="مثال: اختبار الوحدة الأولى يوم السبت القادم — بالتوفيق لجميع الطلاب 🌟" oninput="scheduleAnnouncePreview()"></textarea>
+            <div class="hint">حتى 300 حرف. حركة «الكتابة التدريجية» تظهر بشكل جميل مع النصوص القصيرة والمتوسطة.</div>
+          </div>
+          <div class="form-group">
+            <label for="announceMotionSelect">نوع الحركة</label>
+            <select id="announceMotionSelect" onchange="renderAnnouncePreview()">
+              <option value="marquee_rtl">⬅️ من اليمين إلى اليسار (شريط متحرك)</option>
+              <option value="marquee_ltr">➡️ من اليسار إلى اليمين (عكس الاتجاه)</option>
+              <option value="marquee_bounce">🔁 ذهاب وإياب (يمين ↔ يسار باستمرار)</option>
+              <option value="vertical">⬆️ حركة عمودية (يصعد من الأسفل ويخرج للأعلى)</option>
+              <option value="typewriter">⌨️ كتابة تدريجية حرفاً بحرف</option>
+              <option value="swing">🌊 تمايل يمين ويسار</option>
+              <option value="pulse">✨ نبض خفيف متوهج</option>
+              <option value="fade">🔆 تلاشي وظهور متدرج</option>
+              <option value="static">📌 ثابت بدون حركة</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="announceDurationSelect">السرعة / مدة الدورة</label>
+            <select id="announceDurationSelect" onchange="renderAnnouncePreview()">
+              <option value="10">سريعة جداً (10 ثوانٍ)</option>
+              <option value="18">سريعة (18 ثانية)</option>
+              <option value="28" selected>متوسطة (28 ثانية — افتراضي)</option>
+              <option value="45">هادئة وبطيئة (45 ثانية)</option>
+              <option value="70">بطيئة جداً (70 ثانية)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="announceThemeSelect">لون الخلفية</label>
+            <select id="announceThemeSelect" onchange="renderAnnouncePreview()">
+              <option value="blue">أزرق رسمي</option>
+              <option value="green">أخضر</option>
+              <option value="red">أحمر (للتنبيهات والمواعيد المهمة)</option>
+              <option value="amber">برتقالي</option>
+              <option value="purple">بنفسجي</option>
+              <option value="teal">تركوازي</option>
+              <option value="dark">داكن فاخر</option>
+            </select>
+          </div>
+          <div class="form-group" style="display:flex; align-items:end; margin-bottom:0;">
+            <label style="display:flex; align-items:center; gap:10px; cursor:pointer; font-weight:800; margin-bottom:12px;">
+              <input type="checkbox" id="announceActiveInput" checked style="width:20px; height:20px; padding:0; margin:0; flex:none;" />
+              <span>مفعّل (يظهر للطلاب بعد الحفظ)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>معاينة مباشرة — هكذا سيراه الطالب تماماً:</label>
+          <div id="announcePreviewWrap" class="announcements-wrap announce-preview-box"></div>
+        </div>
+
+        <input type="hidden" id="announceEditId" value="" />
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:22px;">
+          <button class="btn btn-primary" id="announceSaveBtn" onclick="saveAnnouncement()">+ نشر الإعلان</button>
+          <button class="btn btn-outline hidden" id="announceCancelEditBtn" onclick="resetAnnouncementForm()">إلغاء التعديل</button>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <h3 style="margin:0; color:#0f172a;">الإعلانات المحفوظة</h3>
+          <span class="pill pill-blue" id="announceCountSummary">0 إعلان</span>
+        </div>
+        <p style="font-size:0.85rem; color:#64748b; margin:0 0 12px;">تظهر الإعلانات المفعّلة بالترتيب في أعلى صفحة الطالب (يظهر حتى 5 إعلانات مفعّلة كحد أقصى — يُنصح بتفعيل 1 إلى 3 فقط حتى لا تزدحم شاشة الهاتف).</p>
+        <div class="list" id="announceList"></div>
+      </div>
     </div>
   </div>
 
@@ -960,7 +1096,7 @@ Which word means "كبير"?,big,small,red,fast,1</div>
 
     window.switchMainTab = function (tab, scrollToTop = false) {
       const isMain = adminRole === 'main';
-      if (!isMain && (tab === 'groups' || tab === 'students')) tab = 'quiz';
+      if (!isMain && (tab === 'groups' || tab === 'students' || tab === 'announce')) tab = 'quiz';
       if (isMain && tab === 'results') tab = 'groups';
       activeMainTab = tab;
 
@@ -970,7 +1106,7 @@ Which word means "كبير"?,big,small,red,fast,1</div>
 
       const allCards = [
         'createGroupCard', 'groupsCard', 'bankGeneralCard', 'bankPassagesCard',
-        'createQuizCard', 'contentCard', 'studentsCard', 'groupResultsCard', 'cheatLogsCard'
+        'createQuizCard', 'contentCard', 'studentsCard', 'groupResultsCard', 'cheatLogsCard', 'announceCard'
       ];
       allCards.forEach(id => {
         const el = document.getElementById(id);
@@ -990,6 +1126,7 @@ Which word means "كبير"?,big,small,red,fast,1</div>
       else if (tab === 'students' && isMain) show(['studentsCard']);
       else if (tab === 'results' && !isMain) show(['groupResultsCard']);
       else if (tab === 'cheats') { show(['cheatLogsCard']); renderCheatLogs(); }
+      else if (tab === 'announce' && isMain) { show(['announceCard']); renderAnnouncements(); renderAnnouncePreview(); }
 
       if (scrollToTop) {
         const bar = document.getElementById('mainTabsBar');
@@ -1107,6 +1244,7 @@ Which word means "كبير"?,big,small,red,fast,1</div>
       document.getElementById('mtab-students').classList.toggle('hidden', !isMain);
       document.getElementById('mtab-results').classList.toggle('hidden', isMain);
       document.getElementById('mtab-cheats').classList.toggle('hidden', false);
+      document.getElementById('mtab-announce').classList.toggle('hidden', !isMain);
       document.getElementById('cheatFilterGroupWrap').classList.toggle('hidden', !isMain);
       document.getElementById('cheatClearBox').classList.toggle('hidden', !isMain);
       document.getElementById('cheatLogsDesc').innerHTML = isMain
@@ -1186,6 +1324,7 @@ Which word means "كبير"?,big,small,red,fast,1</div>
         renderPassagesList();
         updateQuizAvailability();
         renderContentList();
+        renderAnnouncements();
         updateStats();
       }, (err) => { console.error(err); setSync(false, '⚠️ تعذر قراءة المحتوى من Firestore'); });
 
@@ -2954,6 +3093,296 @@ Which word means "كبير"?,big,small,red,fast,1</div>
           </tr>`;
       }).join('');
     }
+  
+    // ==================== ANNOUNCEMENTS HELPERS ====================
+    const ANN_MOTION_LABELS = {
+      marquee_rtl: 'من اليمين إلى اليسار ⬅️',
+      marquee_ltr: 'من اليسار إلى اليمين ➡️',
+      marquee_bounce: 'ذهاب وإياب (يمين ↔ يسار) 🔁',
+      vertical: 'صعود عمودي متعاقب ⬆️',
+      typewriter: 'كتابة تدريجية حرفاً بحرف ⌨️',
+      swing: 'تمايل يمين ويسار 🌊',
+      pulse: 'نبض خفيف متوهج ✨',
+      fade: 'تلاشي وظهور متدرج 🔆',
+      static: 'ثابت بدون حركة 📌'
+    };
+    const ANN_THEME_LABELS = {
+      blue: 'أزرق', green: 'أخضر', red: 'أحمر (تنبيه)', amber: 'برتقالي',
+      purple: 'بنفسجي', teal: 'تركوازي', dark: 'داكن'
+    };
+
+    function normalizeAnnItem(item) {
+      item = item || {};
+      const motions = ['marquee_rtl','marquee_ltr','marquee_bounce','vertical','typewriter','swing','pulse','fade','static'];
+      const themes = ['blue','green','red','amber','purple','teal','dark'];
+      const motion = motions.includes(item.motion) ? item.motion : 'marquee_rtl';
+      const theme = themes.includes(item.theme) ? item.theme : 'blue';
+      const d = Number(item.duration);
+      const duration = (isFinite(d) && d >= 3 && d <= 180) ? d : 28;
+      return {
+        text: String(item.text || '').trim(),
+        motion,
+        theme,
+        duration
+      };
+    }
+
+    function buildAnnStripHtml(rawItem) {
+      const it = normalizeAnnItem(rawItem);
+      const dur = it.duration + 's';
+      const safe = esc(it.text);
+      const themeCls = 'ann-theme-' + it.theme;
+      if (['marquee_rtl', 'marquee_ltr', 'marquee_bounce', 'vertical'].includes(it.motion)) {
+        return `<div class="ann-strip ${themeCls}"><div class="ann-viewport"><div class="ann-track ann-m-${it.motion}" dir="auto" style="animation-duration:${dur};">${safe}</div></div></div>`;
+      }
+      if (it.motion === 'typewriter') {
+        return `<div class="ann-strip ${themeCls}"><div class="ann-center"><div class="ann-type-box" dir="auto"><span class="ann-tw-text">${safe}</span><span class="ann-cursor">|</span></div></div></div>`;
+      }
+      const animCls = it.motion === 'static' ? '' : ' ann-m-' + it.motion;
+      return `<div class="ann-strip ${themeCls}"><div class="ann-center${animCls}" dir="auto" style="animation-duration:${dur};">${safe}</div></div>`;
+    }
+
+    function startAnnTypewriters(rootEl, items, timerBag) {
+      if (!rootEl) return;
+      const twItems = items.map(normalizeAnnItem).filter(it => it.text && it.motion === 'typewriter');
+      if (!twItems.length) return;
+      const boxes = Array.from(rootEl.querySelectorAll('.ann-type-box') || []);
+      boxes.forEach((box, idx) => {
+        const conf = twItems[idx];
+        if (!conf) return;
+        const tw = box.querySelector('.ann-tw-text');
+        if (!tw) return;
+        const chars = Array.from(conf.text);
+        const cycleMs = Math.max(3000, conf.duration * 1000);
+        let elapsed = 0;
+        const id = setInterval(() => {
+          elapsed = (elapsed + 60) % cycleMs;
+          const typePhase = cycleMs * 0.45;
+          const holdEnd = cycleMs * 0.88;
+          let n;
+          if (elapsed < typePhase) n = Math.ceil(chars.length * (elapsed / typePhase));
+          else if (elapsed < holdEnd) n = chars.length;
+          else n = 0;
+          tw.textContent = chars.slice(0, n).join('');
+        }, 60);
+        timerBag.push(id);
+      });
+    }
+
+    function clearAnnTimerBag(bag) {
+      bag.forEach(id => clearInterval(id));
+      bag.length = 0;
+    }
+
+    // ==================== ADMIN ANNOUNCEMENTS MANAGEMENT ====================
+    const annListTimers = [];
+    const annPreviewTimers = [];
+    let annPreviewDebounce = null;
+
+    function getAnnouncementDocs() {
+      return allContentDocs
+        .filter(d => d.kind === 'announcement')
+        .sort((a, b) => (a.orderMs || 0) - (b.orderMs || 0));
+    }
+
+    function isAnnounceMasterEnabled() {
+      const m = allContentDocs.find(d => d.kind === 'announcement_master');
+      return !m || m.enabled !== false;
+    }
+
+    function readAnnounceForm() {
+      return normalizeAnnItem({
+        text: document.getElementById('announceTextInput').value,
+        motion: document.getElementById('announceMotionSelect').value,
+        duration: Number(document.getElementById('announceDurationSelect').value),
+        theme: document.getElementById('announceThemeSelect').value
+      });
+    }
+
+    window.renderAnnouncePreview = function () {
+      clearAnnTimerBag(annPreviewTimers);
+      const wrap = document.getElementById('announcePreviewWrap');
+      if (!wrap) return;
+      const item = readAnnounceForm();
+      const hasRealText = !!item.text;
+      if (!hasRealText) item.text = 'معاينة: هكذا سيظهر إعلانك المتحرك في أعلى صفحة الطالب';
+      wrap.innerHTML = buildAnnStripHtml(item);
+      startAnnTypewriters(wrap, hasRealText ? [item] : [{ ...item, motion: 'static' }], annPreviewTimers);
+    };
+
+    window.scheduleAnnouncePreview = function () {
+      clearTimeout(annPreviewDebounce);
+      annPreviewDebounce = setTimeout(() => window.renderAnnouncePreview(), 280);
+    };
+
+    window.resetAnnouncementForm = function () {
+      document.getElementById('announceEditId').value = '';
+      document.getElementById('announceTextInput').value = '';
+      document.getElementById('announceMotionSelect').value = 'marquee_rtl';
+      document.getElementById('announceDurationSelect').value = '28';
+      document.getElementById('announceThemeSelect').value = 'blue';
+      document.getElementById('announceActiveInput').checked = true;
+      document.getElementById('announceSaveBtn').textContent = '+ نشر الإعلان';
+      document.getElementById('announceCancelEditBtn').classList.add('hidden');
+      window.renderAnnouncePreview();
+    };
+
+    window.saveAnnouncement = async function () {
+      if (adminRole !== 'main') { showToast('⚠️ إدارة الإعلانات من صلاحيات المدير الرئيسي فقط'); return; }
+      const item = readAnnounceForm();
+      if (!item.text) { showToast('⚠️ اكتب نص الإعلان أولاً'); return; }
+      const editId = document.getElementById('announceEditId').value;
+      const btn = document.getElementById('announceSaveBtn');
+      btn.disabled = true;
+      try {
+        const active = document.getElementById('announceActiveInput').checked;
+        if (editId) {
+          await setDoc(doc(db, 'content', editId), {
+            kind: 'announcement',
+            tab: 'announcement',
+            text: item.text,
+            motion: item.motion,
+            duration: item.duration,
+            theme: item.theme,
+            active,
+            updatedAt: serverTimestamp()
+          }, { merge: true });
+          showToast('✅ تم حفظ تعديلات الإعلان وتحديثه لدى الطلاب');
+        } else {
+          await addDoc(collection(db, 'content'), {
+            kind: 'announcement',
+            tab: 'announcement',
+            text: item.text,
+            motion: item.motion,
+            duration: item.duration,
+            theme: item.theme,
+            active,
+            orderMs: Date.now(),
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          });
+          showToast('✅ تم نشر الإعلان في أعلى صفحة الطالب');
+        }
+        window.resetAnnouncementForm();
+      } catch (e) {
+        console.error(e);
+        showToast('⚠️ تعذر حفظ الإعلان: ' + (e.message || e));
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.toggleAnnouncementsMaster = async function () {
+      if (adminRole !== 'main') {
+        showToast('⚠️ مفتاح الإعلانات للمدير الرئيسي فقط');
+        renderAnnouncements();
+        return;
+      }
+      const enabled = document.getElementById('announceMasterToggle').checked;
+      try {
+        await setDoc(doc(db, 'content', 'announcements_master'), {
+          kind: 'announcement_master',
+          tab: 'announcement',
+          enabled,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        showToast(enabled ? '✅ تم تفعيل ظهور الإعلانات للطلاب' : '⏸️ تم إخفاء الإعلانات عن الطلاب مؤقتاً (بقيت محفوظة لديك)');
+      } catch (e) {
+        console.error(e);
+        showToast('⚠️ تعذر تغيير مفتاح الإعلانات');
+        renderAnnouncements();
+      }
+    };
+
+    window.toggleAnnouncementActive = async function (id) {
+      if (adminRole !== 'main') { showToast('⚠️ للمدير الرئيسي فقط'); return; }
+      const item = allContentDocs.find(d => d.id === id && d.kind === 'announcement');
+      if (!item) return;
+      try {
+        await setDoc(doc(db, 'content', id), { active: item.active === false, updatedAt: serverTimestamp() }, { merge: true });
+      } catch (e) { console.error(e); showToast('⚠️ تعذر تغيير حالة الإعلان'); }
+    };
+
+    window.editAnnouncement = function (id) {
+      if (adminRole !== 'main') return;
+      const item = allContentDocs.find(d => d.id === id && d.kind === 'announcement');
+      if (!item) return;
+      const n = normalizeAnnItem(item);
+      document.getElementById('announceEditId').value = id;
+      document.getElementById('announceTextInput').value = n.text;
+      document.getElementById('announceMotionSelect').value = n.motion;
+      document.getElementById('announceDurationSelect').value = String(n.duration);
+      document.getElementById('announceThemeSelect').value = n.theme;
+      document.getElementById('announceActiveInput').checked = item.active !== false;
+      document.getElementById('announceSaveBtn').textContent = '💾 حفظ تعديلات الإعلان';
+      document.getElementById('announceCancelEditBtn').classList.remove('hidden');
+      window.renderAnnouncePreview();
+      document.getElementById('announceCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    window.deleteAnnouncement = async function (id) {
+      if (adminRole !== 'main') { showToast('⚠️ للمدير الرئيسي فقط'); return; }
+      if (!confirm('هل أنت متأكد من حذف هذا الإعلان نهائياً من صفحة الطلاب؟')) return;
+      try {
+        await deleteDoc(doc(db, 'content', id));
+        if (document.getElementById('announceEditId').value === id) window.resetAnnouncementForm();
+        showToast('🗑️ تم حذف الإعلان');
+      } catch (e) { console.error(e); showToast('⚠️ تعذر حذف الإعلان'); }
+    };
+
+    window.renderAnnouncements = function () {
+      const card = document.getElementById('announceCard');
+      if (!card) return;
+      const masterOn = isAnnounceMasterEnabled();
+      const masterTgl = document.getElementById('announceMasterToggle');
+      if (masterTgl) masterTgl.checked = masterOn;
+      const masterPill = document.getElementById('announceMasterStatus');
+      if (masterPill) {
+        masterPill.textContent = masterOn ? 'العرض العام مفعّل للطلاب' : 'العرض العام متوقف — الإعلانات مخفية عن الطلاب';
+        masterPill.className = masterOn ? 'pill pill-green' : 'pill pill-red';
+      }
+      const list = getAnnouncementDocs();
+      const activeCount = list.filter(x => x.active !== false).length;
+      document.getElementById('announceCountSummary').textContent = `${list.length} إعلان محفوظ • ${activeCount} مفعّل حالياً`;
+
+      clearAnnTimerBag(annListTimers);
+      const listEl = document.getElementById('announceList');
+      if (!list.length) {
+        listEl.innerHTML = '<div class="empty">لا توجد إعلانات محفوظة بعد. اكتب إعلاناً أعلاه واضغط «نشر الإعلان» ليظهر فوراً في أعلى صفحة الطالب.</div>';
+      } else {
+        listEl.innerHTML = list.map(item => {
+          const n = normalizeAnnItem(item);
+          const isActive = item.active !== false;
+          const statusLabel = !isActive ? 'متوقف مؤقتاً' : (masterOn ? 'ظاهر للطلاب الآن' : 'مفعّل (مخفي بسبب الإيقاف العام)');
+          const statusCls = !isActive ? 'pill-amber' : (masterOn ? 'pill-green' : 'pill-red');
+          return `
+            <div class="list-item" style="flex-direction:column; align-items:stretch;">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
+                <div class="list-item-main">
+                  <div class="list-item-title">📢 ${esc(n.text)}</div>
+                  <div class="list-item-meta">
+                    <span class="pill ${statusCls}">${statusLabel}</span>
+                    <span>الحركة: ${esc(ANN_MOTION_LABELS[n.motion] || n.motion)}</span>
+                    <span>المدة: ${n.duration} ثانية</span>
+                    <span>اللون: ${esc(ANN_THEME_LABELS[n.theme] || n.theme)}</span>
+                  </div>
+                </div>
+                <div class="inline-actions">
+                  <button class="btn btn-outline btn-sm" onclick="toggleAnnouncementActive('${esc(item.id)}')">${isActive ? '⏸️ إيقاف مؤقت' : '▶️ تفعيل'}</button>
+                  <button class="btn btn-outline btn-sm" onclick="editAnnouncement('${esc(item.id)}')">✏️ تعديل</button>
+                  <button class="btn btn-danger btn-sm" onclick="deleteAnnouncement('${esc(item.id)}')">حذف</button>
+                </div>
+              </div>
+              <div class="announcements-wrap announce-preview-box" style="margin-top:10px;">${buildAnnStripHtml(n)}</div>
+            </div>`;
+        }).join('');
+        startAnnTypewriters(listEl, list.map(normalizeAnnItem), annListTimers);
+      }
+      if (document.getElementById('announcePreviewWrap') && !document.getElementById('announcePreviewWrap').innerHTML) {
+        window.renderAnnouncePreview();
+      }
+    };
+
   </script>
 </body>
 </html>

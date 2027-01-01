@@ -167,9 +167,64 @@
     }
     .cheat-modal h3 { color:#b91c1c; font-size:1.3rem; margin:0 0 12px; }
     .cheat-modal-row { background:#fef2f2; border:1px solid #fecaca; border-radius:10px; padding:10px 12px; margin-bottom:10px; font-size:0.95rem; color:#7f1d1d; }
+
+    /* Moving announcements (top of student page + live admin preview) */
+    .announcements-wrap { width: 100%; position: relative; z-index: 60; }
+    .ann-strip { position: relative; width: 100%; overflow: hidden; color: #fff; font-weight: 800; font-size: 0.98rem; box-shadow: 0 2px 8px rgba(15,23,42,0.12); }
+    .ann-strip + .ann-strip { border-top: 1px solid rgba(255,255,255,0.22); }
+    .ann-viewport { position: relative; height: 46px; overflow: hidden; width: 100%; }
+    .ann-track { position: absolute; top: 0; left: 0; width: max-content; height: 46px; line-height: 46px; white-space: nowrap; padding: 0 24px; font-weight: 800; will-change: transform, left, opacity; }
+    .ann-center { position: static; height: auto; min-height: 46px; line-height: 1.6; white-space: normal; display: flex; align-items: center; justify-content: center; text-align: center; padding: 10px 28px; width: 100%; }
+    .ann-theme-blue   { background: linear-gradient(90deg, #1d4ed8, #2563eb); }
+    .ann-theme-green  { background: linear-gradient(90deg, #15803d, #16a34a); }
+    .ann-theme-red    { background: linear-gradient(90deg, #b91c1c, #ef4444); }
+    .ann-theme-amber  { background: linear-gradient(90deg, #92400e, #d97706); }
+    .ann-theme-purple { background: linear-gradient(90deg, #6d28d9, #8b5cf6); }
+    .ann-theme-teal   { background: linear-gradient(90deg, #0f766e, #14b8a6); }
+    .ann-theme-dark   { background: linear-gradient(90deg, #0f172a, #334155); }
+    @keyframes annMoveRTL {
+      0%   { left: 100%; transform: translateX(0); }
+      100% { left: 0%;   transform: translateX(-100%); }
+    }
+    @keyframes annMoveLTR {
+      0%   { left: 0%;   transform: translateX(-100%); }
+      100% { left: 100%; transform: translateX(0); }
+    }
+    .ann-m-marquee_rtl    { animation-name: annMoveRTL; animation-timing-function: linear; animation-iteration-count: infinite; }
+    .ann-m-marquee_ltr    { animation-name: annMoveLTR; animation-timing-function: linear; animation-iteration-count: infinite; }
+    .ann-m-marquee_bounce { animation-name: annMoveRTL; animation-timing-function: ease-in-out; animation-iteration-count: infinite; animation-direction: alternate; }
+    @keyframes annVertical {
+      0%   { transform: translateY(115%); opacity: 0; }
+      14%  { transform: translateY(0);    opacity: 1; }
+      84%  { transform: translateY(0);    opacity: 1; }
+      100% { transform: translateY(-115%); opacity: 0; }
+    }
+    .ann-m-vertical { left: 0 !important; right: 0; width: 100%; text-align: center; animation-name: annVertical; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+    @keyframes annSwing {
+      0%, 100% { transform: translateX(0); }
+      25%      { transform: translateX(24px); }
+      75%      { transform: translateX(-24px); }
+    }
+    .ann-m-swing { animation-name: annSwing; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+    @keyframes annPulse {
+      0%, 100% { opacity: 1; }
+      50%      { opacity: 0.55; }
+    }
+    .ann-m-pulse { animation-name: annPulse; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+    @keyframes annFade {
+      0%, 100% { opacity: 0.18; }
+      50%      { opacity: 1; }
+    }
+    .ann-m-fade { animation-name: annFade; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+    .ann-type-box { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; }
+    .ann-cursor { font-weight: 900; animation: annCursorBlink 0.85s steps(1) infinite; }
+    @keyframes annCursorBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    .announce-preview-box { border-radius: 12px; overflow: hidden; border: 1px solid #cbd5e1; background: #f8fafc; min-height: 46px; }
   </style>
 </head>
 <body>
+  <!-- Moving announcements bar (controlled by main admin in admin.html) -->
+  <div id="announcementsWrap" class="announcements-wrap hidden" aria-live="polite"></div>
   <header>
     <div class="header-inner">
       <div class="brand">📚 منصة الطالب</div>
@@ -1601,6 +1656,129 @@
       document.getElementById('authCard').classList.remove('hidden');
     }
 
+
+    // ==================== ANNOUNCEMENTS HELPERS ====================
+    const ANN_MOTION_LABELS = {
+      marquee_rtl: 'من اليمين إلى اليسار ⬅️',
+      marquee_ltr: 'من اليسار إلى اليمين ➡️',
+      marquee_bounce: 'ذهاب وإياب (يمين ↔ يسار) 🔁',
+      vertical: 'صعود عمودي متعاقب ⬆️',
+      typewriter: 'كتابة تدريجية حرفاً بحرف ⌨️',
+      swing: 'تمايل يمين ويسار 🌊',
+      pulse: 'نبض خفيف متوهج ✨',
+      fade: 'تلاشي وظهور متدرج 🔆',
+      static: 'ثابت بدون حركة 📌'
+    };
+    const ANN_THEME_LABELS = {
+      blue: 'أزرق', green: 'أخضر', red: 'أحمر (تنبيه)', amber: 'برتقالي',
+      purple: 'بنفسجي', teal: 'تركوازي', dark: 'داكن'
+    };
+
+    function normalizeAnnItem(item) {
+      item = item || {};
+      const motions = ['marquee_rtl','marquee_ltr','marquee_bounce','vertical','typewriter','swing','pulse','fade','static'];
+      const themes = ['blue','green','red','amber','purple','teal','dark'];
+      const motion = motions.includes(item.motion) ? item.motion : 'marquee_rtl';
+      const theme = themes.includes(item.theme) ? item.theme : 'blue';
+      const d = Number(item.duration);
+      const duration = (isFinite(d) && d >= 3 && d <= 180) ? d : 28;
+      return {
+        text: String(item.text || '').trim(),
+        motion,
+        theme,
+        duration
+      };
+    }
+
+    function buildAnnStripHtml(rawItem) {
+      const it = normalizeAnnItem(rawItem);
+      const dur = it.duration + 's';
+      const safe = esc(it.text);
+      const themeCls = 'ann-theme-' + it.theme;
+      if (['marquee_rtl', 'marquee_ltr', 'marquee_bounce', 'vertical'].includes(it.motion)) {
+        return `<div class="ann-strip ${themeCls}"><div class="ann-viewport"><div class="ann-track ann-m-${it.motion}" dir="auto" style="animation-duration:${dur};">${safe}</div></div></div>`;
+      }
+      if (it.motion === 'typewriter') {
+        return `<div class="ann-strip ${themeCls}"><div class="ann-center"><div class="ann-type-box" dir="auto"><span class="ann-tw-text">${safe}</span><span class="ann-cursor">|</span></div></div></div>`;
+      }
+      const animCls = it.motion === 'static' ? '' : ' ann-m-' + it.motion;
+      return `<div class="ann-strip ${themeCls}"><div class="ann-center${animCls}" dir="auto" style="animation-duration:${dur};">${safe}</div></div>`;
+    }
+
+    function startAnnTypewriters(rootEl, items, timerBag) {
+      if (!rootEl) return;
+      const twItems = items.map(normalizeAnnItem).filter(it => it.text && it.motion === 'typewriter');
+      if (!twItems.length) return;
+      const boxes = Array.from(rootEl.querySelectorAll('.ann-type-box') || []);
+      boxes.forEach((box, idx) => {
+        const conf = twItems[idx];
+        if (!conf) return;
+        const tw = box.querySelector('.ann-tw-text');
+        if (!tw) return;
+        const chars = Array.from(conf.text);
+        const cycleMs = Math.max(3000, conf.duration * 1000);
+        let elapsed = 0;
+        const id = setInterval(() => {
+          elapsed = (elapsed + 60) % cycleMs;
+          const typePhase = cycleMs * 0.45;
+          const holdEnd = cycleMs * 0.88;
+          let n;
+          if (elapsed < typePhase) n = Math.ceil(chars.length * (elapsed / typePhase));
+          else if (elapsed < holdEnd) n = chars.length;
+          else n = 0;
+          tw.textContent = chars.slice(0, n).join('');
+        }, 60);
+        timerBag.push(id);
+      });
+    }
+
+    function clearAnnTimerBag(bag) {
+      bag.forEach(id => clearInterval(id));
+      bag.length = 0;
+    }
+
+    // ==================== STUDENT ANNOUNCEMENTS FEED ====================
+    let studentAnnouncements = [];
+    let studentAnnouncementsMaster = true;
+    const annStudentTimers = [];
+    let annStudentFeedStarted = false;
+
+    function renderStudentAnnouncements() {
+      const wrap = document.getElementById('announcementsWrap');
+      if (!wrap) return;
+      clearAnnTimerBag(annStudentTimers);
+      const active = studentAnnouncementsMaster
+        ? studentAnnouncements.filter(a => a.active !== false && String(a.text || '').trim())
+        : [];
+      active.sort((a, b) => (a.orderMs || 0) - (b.orderMs || 0));
+      const shown = active.slice(0, 5);
+      if (!shown.length) {
+        wrap.classList.add('hidden');
+        wrap.innerHTML = '';
+        return;
+      }
+      wrap.innerHTML = shown.map(buildAnnStripHtml).join('');
+      wrap.classList.remove('hidden');
+      startAnnTypewriters(wrap, shown, annStudentTimers);
+    }
+
+    function startAnnouncementsFeed() {
+      if (annStudentFeedStarted) return;
+      annStudentFeedStarted = true;
+      const q = query(collection(db, 'content'), where('tab', '==', 'announcement'));
+      onSnapshot(q, (snap) => {
+        const docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        studentAnnouncements = docs.filter(d => d.kind === 'announcement');
+        const masterDoc = docs.find(d => d.kind === 'announcement_master');
+        studentAnnouncementsMaster = !masterDoc || masterDoc.enabled !== false;
+        renderStudentAnnouncements();
+      }, (err) => {
+        console.error('Announcements listener failed:', err);
+      });
+    }
+    window.addEventListener('pagehide', () => clearAnnTimerBag(annStudentTimers));
+
+    startAnnouncementsFeed();
     boot();
   </script>
 </body>
