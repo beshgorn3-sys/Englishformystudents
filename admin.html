@@ -252,6 +252,44 @@ Which word means "كبير"?,big,small,red,fast,1</div>
           </div>
           <div id="bankImportReport"></div>
 
+          <!-- Edit single bank question (main admin) -->
+          <div id="editBankQCard" class="hidden" style="background:#fffbeb; border:2px solid #f59e0b; border-radius:16px; padding:18px 20px; margin-top:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+              <h3 style="color:#92400e; margin:0;">✏️ تعديل السؤال في بنك الأسئلة</h3>
+              <span class="pill" style="background:#fef3c7; color:#92400e;">وضع التعديل</span>
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="editBankQUnitInput" style="color:#92400e;">الوحدة (اختر وحدة موجودة أو اكتب وحدة جديدة لنقل السؤال إليها)</label>
+                <input type="text" id="editBankQUnitInput" list="unitsDatalist" />
+              </div>
+              <div class="form-group">
+                <label for="editBankQAnswerSelect" style="color:#92400e;">رقم الإجابة الصحيحة (1 - 4)</label>
+                <select id="editBankQAnswerSelect">
+                  <option value="1">1 — الخيار الأول</option>
+                  <option value="2">2 — الخيار الثاني</option>
+                  <option value="3">3 — الخيار الثالث</option>
+                  <option value="4">4 — الخيار الرابع</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="editBankQTextInput">نص السؤال</label>
+              <textarea id="editBankQTextInput" style="min-height:80px;"></textarea>
+            </div>
+            <div class="grid-2">
+              <div class="form-group"><label for="editBankOpt1">الخيار الأول (1)</label><input type="text" id="editBankOpt1" dir="auto" /></div>
+              <div class="form-group"><label for="editBankOpt2">الخيار الثاني (2)</label><input type="text" id="editBankOpt2" dir="auto" /></div>
+              <div class="form-group"><label for="editBankOpt3">الخيار الثالث (3)</label><input type="text" id="editBankOpt3" dir="auto" /></div>
+              <div class="form-group"><label for="editBankOpt4">الخيار الرابع (4)</label><input type="text" id="editBankOpt4" dir="auto" /></div>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-success" onclick="saveBankQuestionEdit()" id="saveEditBankQBtn">💾 حفظ تعديل السؤال</button>
+              <button class="btn btn-danger" onclick="cancelBankQuestionEdit()" style="background:#f1f5f9; color:#334155;">إلغاء التعديل</button>
+            </div>
+            <div id="editBankQReport" style="margin-top:10px;"></div>
+          </div>
+
           <div class="divider"></div>
           <h3 style="margin-bottom:12px; color:#0f172a;" id="bankListTitle">أسئلة البنك العام</h3>
           <div id="bankQuestionsList" class="list"></div>
@@ -1148,8 +1186,89 @@ Which word means "كبير"?,big,small,red,fast,1</div>
               ${(item.options || []).map((o, i) => `<div class="q-opt-item ${Number(item.answer) === i + 1 ? 'correct' : ''}" dir="auto">${i + 1}. ${esc(o)}</div>`).join('')}
             </div>
           </div>
-          <button class="btn btn-danger btn-sm" onclick="deleteBankQuestion('${esc(item.id)}')">حذف</button>
+          <div class="inline-actions" style="flex-direction:column; align-items:stretch;">
+            ${adminRole === 'main' ? `<button class="btn btn-primary btn-sm" onclick="startEditBankQuestion('${esc(item.id)}')">✏️ تعديل</button>` : ''}
+            <button class="btn btn-danger btn-sm" onclick="deleteBankQuestion('${esc(item.id)}')">حذف</button>
+          </div>
         </div>`).join('') + (items.length > 200 ? `<div class="hint">تم عرض أول 200 سؤال فقط من أصل ${items.length}. استخدم التصفية حسب الوحدة لعرض البقية.</div>` : '');
+    };
+
+    // ==================== EDIT SINGLE BANK QUESTION (MAIN ADMIN) ====================
+    let editingBankQId = null;
+
+    window.startEditBankQuestion = function (id) {
+      if (adminRole !== 'main') return showToast('⚠️ تعديل أسئلة البنك متاح للمدير الرئيسي فقط');
+      const item = getBankQuestions().find(q => q.id === id);
+      if (!item) { showToast('⚠️ السؤال غير موجود'); return; }
+      editingBankQId = item.id;
+      switchBankTab('general');
+      const opts = Array.isArray(item.options) ? item.options : [];
+      document.getElementById('editBankQUnitInput').value = item.unit || '';
+      document.getElementById('editBankQTextInput').value = item.q || '';
+      document.getElementById('editBankOpt1').value = opts[0] || '';
+      document.getElementById('editBankOpt2').value = opts[1] || '';
+      document.getElementById('editBankOpt3').value = opts[2] || '';
+      document.getElementById('editBankOpt4').value = opts[3] || '';
+      const ans = Number(item.answer);
+      document.getElementById('editBankQAnswerSelect').value = String([1, 2, 3, 4].includes(ans) ? ans : 1);
+      document.getElementById('editBankQReport').innerHTML = '';
+      document.getElementById('editBankQCard').classList.remove('hidden');
+      document.getElementById('editBankQCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    window.cancelBankQuestionEdit = function () {
+      editingBankQId = null;
+      document.getElementById('editBankQCard').classList.add('hidden');
+      document.getElementById('editBankQReport').innerHTML = '';
+    };
+
+    window.saveBankQuestionEdit = async function () {
+      if (adminRole !== 'main') return showToast('⚠️ هذه الصلاحية للمدير الرئيسي فقط');
+      if (!editingBankQId) return;
+      const existing = getBankQuestions().find(q => q.id === editingBankQId);
+      if (!existing) {
+        showToast('⚠️ هذا السؤال لم يعد موجوداً في البنك');
+        cancelBankQuestionEdit();
+        return;
+      }
+
+      const unit = document.getElementById('editBankQUnitInput').value.trim();
+      const q = document.getElementById('editBankQTextInput').value.trim();
+      const options = [
+        document.getElementById('editBankOpt1').value.trim(),
+        document.getElementById('editBankOpt2').value.trim(),
+        document.getElementById('editBankOpt3').value.trim(),
+        document.getElementById('editBankOpt4').value.trim()
+      ];
+      const answer = parseInt(document.getElementById('editBankQAnswerSelect').value, 10);
+
+      if (!unit) { showToast('⚠️ اكتب الوحدة التابع لها السؤال'); document.getElementById('editBankQUnitInput').focus(); return; }
+      if (!q) { showToast('⚠️ نص السؤال لا يمكن أن يكون فارغاً'); document.getElementById('editBankQTextInput').focus(); return; }
+      if (options.some(o => !o)) { showToast('⚠️ يجب ملء الخيارات الأربعة كلها وعدم ترك أي خيار فارغاً'); return; }
+      if (![1, 2, 3, 4].includes(answer)) { showToast('⚠️ اختر رقم الإجابة الصحيحة من 1 إلى 4'); return; }
+
+      const btn = document.getElementById('saveEditBankQBtn');
+      btn.disabled = true;
+      try {
+        await setDoc(doc(db, 'content', existing.id), {
+          unit,
+          q,
+          options,
+          answer
+        }, { merge: true });
+
+        cancelBankQuestionEdit();
+        ensureSelectOption('bankUnitFilter', unit);
+        renderBankQuestionsList();
+        document.getElementById('bankImportReport').innerHTML =
+          `<div class="info-box" style="background:#dcfce7; border-color:#86efac; color:#166534; margin-top:12px;">✅ تم تعديل السؤال "${esc(q)}" وحفظه في الوحدة "<strong>${esc(unit)}</strong>".</div>`;
+        showToast('✅ تم تعديل السؤال بنجاح');
+      } catch (e) {
+        console.error(e);
+        showToast('⚠️ تعذر حفظ تعديل السؤال في Firestore');
+      } finally {
+        btn.disabled = false;
+      }
     };
 
     window.deleteBankQuestion = async function (id) {
