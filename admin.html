@@ -117,6 +117,17 @@
     .q-opt-item.correct { background:#dcfce7; border-color:#86efac; color:#14532d; font-weight:700; }
     .passage-preview { background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; margin-top:8px; font-size:0.88rem; white-space:pre-wrap; max-height:160px; overflow-y:auto; }
     .error-list { background:#fef2f2; border:1px solid #fecaca; border-radius:10px; padding:10px 14px; margin-top:10px; font-size:0.86rem; color:#991b1b; max-height:200px; overflow-y:auto; }
+    .main-tabs-bar { display:flex; flex-wrap:wrap; gap:8px; background:#e2e8f0; padding:8px; border-radius:16px; margin-bottom:20px; }
+    .main-tab-btn { flex:1 1 auto; padding:11px 14px; border:none; border-radius:11px; background:transparent; color:#334155; font-weight:800; font-size:0.93rem; cursor:pointer; transition: background .18s, color .18s, box-shadow .18s; white-space:nowrap; font-family:inherit; }
+    .main-tab-btn:hover { background:rgba(255,255,255,0.65); color:#0f172a; }
+    .main-tab-btn.active { background:#fff; color:#1d4ed8; box-shadow:0 2px 8px rgba(15,23,42,0.08); }
+    .sub-tabs-bar { display:flex; gap:8px; flex-wrap:wrap; border-bottom:2px solid #e2e8f0; margin-bottom:18px; }
+    .sub-tab-btn { padding:9px 16px; border:none; background:transparent; color:#64748b; font-weight:800; font-size:0.92rem; cursor:pointer; border-bottom:3px solid transparent; margin-bottom:-2px; border-radius:8px 8px 0 0; font-family:inherit; }
+    .sub-tab-btn:hover { color:#1d4ed8; background:#f8fafc; }
+    .sub-tab-btn.active { color:#1d4ed8; border-bottom-color:#2563eb; background:#eff6ff; }
+    .filter-card { background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:14px 16px; margin-bottom:16px; }
+    .pagination-bar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-top:14px; padding:10px 14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; }
+    .pagination-pages { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
   </style>
 </head>
 <body>
@@ -132,6 +143,7 @@
   </header>
 
   <datalist id="unitsDatalist"></datalist>
+  <datalist id="lessonsDatalist"></datalist>
 
   <div class="container">
     <div id="loginCard" class="card login-box">
@@ -184,9 +196,20 @@
         <div class="stat-card"><div class="stat-label">الطلاب المسجلون</div><div class="stat-value" id="statStudents">0</div></div>
       </div>
 
-      <!-- 1. Create Group (main only) -->
+      <!-- MAIN FEATURE TABS -->
+      <div class="main-tabs-bar" id="mainTabsBar">
+        <button class="main-tab-btn active" id="mtab-groups" data-mtab="groups" onclick="switchMainTab('groups', true)">👥 المجموعات</button>
+        <button class="main-tab-btn" id="mtab-bank" data-mtab="bank" onclick="switchMainTab('bank', true)">📚 بنك الأسئلة</button>
+        <button class="main-tab-btn" id="mtab-passages" data-mtab="passages" onclick="switchMainTab('passages', true)">📄 النصوص وأسئلتها</button>
+        <button class="main-tab-btn" id="mtab-quiz" data-mtab="quiz" onclick="switchMainTab('quiz', true)">📝 إنشاء اختبار</button>
+        <button class="main-tab-btn" id="mtab-content" data-mtab="content" onclick="switchMainTab('content', true)">📂 محتوى المجموعات</button>
+        <button class="main-tab-btn" id="mtab-students" data-mtab="students" onclick="switchMainTab('students', true)">🎓 الطلاب</button>
+        <button class="main-tab-btn" id="mtab-results" data-mtab="results" onclick="switchMainTab('results', true)">📊 نتائج الطلاب</button>
+      </div>
+
+      <!-- Create Group + Groups List (main tab: groups) -->
       <div class="card" id="createGroupCard">
-        <h2 class="section-title">1) إنشاء مجموعة جديدة</h2>
+        <h2 class="section-title">إنشاء مجموعة جديدة</h2>
         <p class="section-desc">أنشئ مجموعة للطلاب. سيستخدم الطلاب <strong>كود المجموعة</strong> للانضمام إليها، ولن يروا محتوى المجموعات الأخرى.</p>
         <div class="grid-2">
           <div class="form-group">
@@ -205,38 +228,41 @@
         <button class="btn btn-primary" onclick="createGroup()">+ إنشاء المجموعة</button>
       </div>
 
-      <!-- 2. Groups list + group managers (main only) -->
+      <!-- Groups list + group managers (main tab: groups) -->
       <div class="card" id="groupsCard">
-        <h2 class="section-title">2) المجموعات</h2>
+        <h2 class="section-title">المجموعات ومديروها</h2>
         <p class="section-desc">اختر مجموعة لإدارة محتواها، أو عيّن لها <strong>مدير مجموعة</strong> يستطيع إنشاء الاختبارات فقط.</p>
         <div id="groupsList" class="list"></div>
       </div>
 
-      <!-- QUESTION BANK & PASSAGES (both roles) -->
-      <div class="card" id="bankCard">
-        <h2 class="section-title">بنك الأسئلة والنصوص (مخزن الأسئلة حسب الوحدة)</h2>
-        <p class="section-desc">أضف الأسئلة هنا مرة واحدة، ثم أنشئ منها اختبارات لأي مجموعة بعدد أسئلة تحدده أنت.</p>
+      <!-- QUESTION BANK (main tab: bank) -->
+      <div class="card hidden" id="bankGeneralCard">
+        <h2 class="section-title">📚 بنك الأسئلة العام</h2>
+        <p class="section-desc" id="bankGeneralDesc">أضف الأسئلة مصنّفة حسب <strong>الوحدة</strong> (واختيارياً <strong>الدرس</strong> و<strong>رقم الصفحة</strong>). لا تُعرض أسئلة البنك تلقائياً حتى تختار فلتراً، وتُعرض 15 سؤالاً فقط في كل صفحة.</p>
 
-        <div class="tabs">
-          <button class="tab-btn active" id="bankTabBtn-general" onclick="switchBankTab('general')">📚 إضافة أسئلة (CSV)</button>
-          <button class="tab-btn" id="bankTabBtn-passage" onclick="switchBankTab('passage')">📄 إضافة نص وأسئلته (CSV)</button>
+        <div class="sub-tabs-bar" id="bankSubTabsBar">
+          <button class="sub-tab-btn active" id="bankSubBtn-add" onclick="switchBankSubTab('add')">➕ إضافة أسئلة (CSV)</button>
+          <button class="sub-tab-btn" id="bankSubBtn-browse" onclick="switchBankSubTab('browse')">🔍 استعراض وتعديل الأسئلة</button>
         </div>
 
-        <!-- General Questions CSV -->
-        <div id="bankPanel-general">
+        <!-- Add Questions Panel -->
+        <div id="bankSubPanel-add">
           <div class="unit-bar">
-            <div class="grid-2">
+            <div class="grid-3">
               <div class="form-group" style="margin-bottom:0;">
-                <label for="bankUnitInput">1️⃣ اختر الوحدة (تصنيف الأسئلة) — إلزامي قبل إدخال الأسئلة</label>
-                <input type="text" id="bankUnitInput" list="unitsDatalist" placeholder="مثال: الوحدة الأولى أو Unit 1" oninput="renderBankQuestionsList()" />
+                <label for="bankUnitInput">1️⃣ الوحدة (تصنيف الأسئلة) — إلزامي</label>
+                <input type="text" id="bankUnitInput" list="unitsDatalist" placeholder="مثال: الوحدة الأولى أو Unit 1" />
               </div>
               <div class="form-group" style="margin-bottom:0;">
-                <label for="bankUnitFilter">تصفية القائمة حسب الوحدة</label>
-                <select id="bankUnitFilter" onchange="renderBankQuestionsList()">
-                  <option value="all">جميع الوحدات</option>
-                </select>
+                <label for="bankLessonInput">الدرس (اختياري — للفلترة الدقيقة)</label>
+                <input type="text" id="bankLessonInput" list="lessonsDatalist" placeholder="مثال: الدرس الأول أو Lesson 1" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="bankPageInput">رقم الصفحة (اختياري — للفلترة الدقيقة)</label>
+                <input type="text" id="bankPageInput" placeholder="مثال: 25" />
               </div>
             </div>
+            <div class="hint" style="margin-top:8px;">💡 لإضافة دفعة أخرى لنفس الوحدة/الدرس/الصفحة اترك الخانات كما هي والصق الأسئلة الجديدة مباشرة.</div>
           </div>
 
           <div class="form-group">
@@ -247,31 +273,69 @@ Which word means "كبير"?,big,small,red,fast,1</div>
             <div class="hint">💡 يمكنك فصل الحقول بالفاصلة الإنجليزية (,) أو العربية (،). إذا احتوى السؤال أو الخيار على فاصلة فضعه بين علامتي تنصيص &quot;...&quot;. الرقم الأخير (1-4) يحدد ترتيب الإجابة الصحيحة.</div>
           </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button class="btn btn-success" onclick="importBankQuestions()" id="importBankBtn">+ حفظ الأسئلة في بنك الوحدة</button>
+            <button class="btn btn-success" onclick="importBankQuestions()" id="importBankBtn">+ حفظ الأسئلة في البنك</button>
             <button class="btn btn-outline" onclick="clearBankCsvInput()">مسح مربع النص</button>
           </div>
           <div id="bankImportReport"></div>
+        </div>
+
+        <!-- Browse Questions Panel (filtered + paginated) -->
+        <div id="bankSubPanel-browse" class="hidden">
+          <div class="filter-card" id="bankFilterBar">
+            <div class="grid-3">
+              <div class="form-group">
+                <label for="bankFilterUnit">🏷️ حسب الوحدة</label>
+                <select id="bankFilterUnit" onchange="onBankFilterChange('unit')"><option value="all">كل الوحدات</option></select>
+              </div>
+              <div class="form-group">
+                <label for="bankFilterLesson">📖 حسب الدرس</label>
+                <select id="bankFilterLesson" onchange="onBankFilterChange('lesson')"><option value="all">كل الدروس</option></select>
+              </div>
+              <div class="form-group">
+                <label for="bankFilterPage">📄 حسب رقم الصفحة</label>
+                <select id="bankFilterPage" onchange="onBankFilterChange('page')"><option value="all">كل الصفحات</option></select>
+              </div>
+            </div>
+            <div class="toolbar" style="margin-bottom:0;">
+              <div class="form-group">
+                <label for="bankSearchInput">🔎 بحث في نص السؤال أو الخيارات (اختياري)</label>
+                <input type="text" id="bankSearchInput" placeholder="اكتب كلمة من السؤال للبحث السريع..." oninput="onBankSearchInput()" />
+              </div>
+              <div class="form-group" style="flex:0; min-width:130px;">
+                <label>&nbsp;</label>
+                <button class="btn btn-outline btn-block" onclick="resetBankFilters()">مسح الفلاتر</button>
+              </div>
+            </div>
+          </div>
 
           <!-- Edit single bank question (main admin) -->
-          <div id="editBankQCard" class="hidden" style="background:#fffbeb; border:2px solid #f59e0b; border-radius:16px; padding:18px 20px; margin-top:20px;">
+          <div id="editBankQCard" class="hidden" style="background:#fffbeb; border:2px solid #f59e0b; border-radius:16px; padding:18px 20px; margin-bottom:20px;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
               <h3 style="color:#92400e; margin:0;">✏️ تعديل السؤال في بنك الأسئلة</h3>
               <span class="pill" style="background:#fef3c7; color:#92400e;">وضع التعديل</span>
             </div>
-            <div class="grid-2">
+            <div class="grid-3">
               <div class="form-group">
-                <label for="editBankQUnitInput" style="color:#92400e;">الوحدة (اختر وحدة موجودة أو اكتب وحدة جديدة لنقل السؤال إليها)</label>
+                <label for="editBankQUnitInput" style="color:#92400e;">الوحدة</label>
                 <input type="text" id="editBankQUnitInput" list="unitsDatalist" />
               </div>
               <div class="form-group">
-                <label for="editBankQAnswerSelect" style="color:#92400e;">رقم الإجابة الصحيحة (1 - 4)</label>
-                <select id="editBankQAnswerSelect">
-                  <option value="1">1 — الخيار الأول</option>
-                  <option value="2">2 — الخيار الثاني</option>
-                  <option value="3">3 — الخيار الثالث</option>
-                  <option value="4">4 — الخيار الرابع</option>
-                </select>
+                <label for="editBankQLessonInput" style="color:#92400e;">الدرس (اختياري)</label>
+                <input type="text" id="editBankQLessonInput" list="lessonsDatalist" placeholder="مثال: الدرس الأول" />
               </div>
+              <div class="form-group">
+                <label for="editBankQPageInput" style="color:#92400e;">رقم الصفحة (اختياري)</label>
+                <input type="text" id="editBankQPageInput" placeholder="مثال: 25" />
+              </div>
+            </div>
+            <div class="form-group" style="max-width:360px;">
+              <label for="editBankQAnswerSelect" style="color:#92400e;">رقم الإجابة الصحيحة (1 - 4)</label>
+              <select id="editBankQAnswerSelect">
+                <option value="1">1 — الخيار الأول</option>
+                <option value="2">2 — الخيار الثاني</option>
+                <option value="3">3 — الخيار الثالث</option>
+                <option value="4">4 — الخيار الرابع</option>
+              </select>
             </div>
             <div class="form-group">
               <label for="editBankQTextInput">نص السؤال</label>
@@ -290,33 +354,45 @@ Which word means "كبير"?,big,small,red,fast,1</div>
             <div id="editBankQReport" style="margin-top:10px;"></div>
           </div>
 
-          <div class="divider"></div>
-          <h3 style="margin-bottom:12px; color:#0f172a;" id="bankListTitle">أسئلة البنك العام</h3>
+          <div id="bankBrowseMsg"></div>
+          <h3 style="margin-bottom:12px; color:#0f172a;" id="bankListTitle">استعراض أسئلة البنك</h3>
           <div id="bankQuestionsList" class="list"></div>
+          <div id="bankPagination"></div>
+        </div>
+      </div>
+
+      <!-- PASSAGES & THEIR QUESTIONS (main tab: passages) -->
+      <div class="card hidden" id="bankPassagesCard">
+        <h2 class="section-title">📄 النصوص القرائية وأسئلتها</h2>
+        <p class="section-desc" id="bankPassagesDesc">أضف النص وأسئلته مصنّفين حسب <strong>الوحدة</strong> (واختيارياً <strong>الدرس</strong> و<strong>رقم الصفحة</strong>)، واعرضها بالفلاتر بشكل منظم.</p>
+
+        <div class="sub-tabs-bar" id="passagesSubTabsBar">
+          <button class="sub-tab-btn active" id="passagesSubBtn-add" onclick="switchPassagesSubTab('add')">➕ إضافة نص وأسئلته (CSV)</button>
+          <button class="sub-tab-btn" id="passagesSubBtn-browse" onclick="switchPassagesSubTab('browse')">📄 استعراض النصوص المضافة</button>
         </div>
 
-        <!-- Passages + Passage Questions CSV -->
-        <div id="bankPanel-passage" class="hidden">
+        <!-- Add Passage Panel -->
+        <div id="passagesSubPanel-add">
           <div class="unit-bar">
-            <div class="grid-2">
+            <div class="grid-3">
               <div class="form-group" style="margin-bottom:0;">
-                <label for="passageUnitInput">1️⃣ اختر الوحدة (تصنيف النص وأسئلته) — إلزامي</label>
+                <label for="passageUnitInput">الوحدة التابع لها النص — إلزامي</label>
                 <input type="text" id="passageUnitInput" list="unitsDatalist" placeholder="مثال: الوحدة الثانية أو Unit 2" />
               </div>
               <div class="form-group" style="margin-bottom:0;">
-                <label for="passageUnitFilter">تصفية النصوص حسب الوحدة</label>
-                <select id="passageUnitFilter" onchange="renderPassagesList()">
-                  <option value="all">جميع الوحدات</option>
-                </select>
+                <label for="passageLessonInput">الدرس (اختياري)</label>
+                <input type="text" id="passageLessonInput" list="lessonsDatalist" placeholder="مثال: الدرس الثاني أو Lesson 2" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="passagePageInput">رقم الصفحة (اختياري)</label>
+                <input type="text" id="passagePageInput" placeholder="مثال: 30" />
               </div>
             </div>
           </div>
 
-          <div class="grid-2">
-            <div class="form-group" style="grid-column: 1 / -1;">
-              <label for="passageTitleInput">عنوان النص</label>
-              <input type="text" id="passageTitleInput" placeholder="مثال: My Family — قراءة النص والإجابة" />
-            </div>
+          <div class="form-group">
+            <label for="passageTitleInput">عنوان النص</label>
+            <input type="text" id="passageTitleInput" placeholder="مثال: My Family — قراءة النص والإجابة" />
           </div>
           <div class="form-group">
             <label for="passageTextInput">مربع نص إدخال النص (المقطع القرائي)</label>
@@ -328,20 +404,52 @@ Which word means "كبير"?,big,small,red,fast,1</div>
             <div class="csv-preview">Where does Sami live?,In a village,In a big city,In a school,On a farm,2</div>
             <textarea id="passageCsvInput" placeholder="سؤال خاص بالنص,الخيار 1,الخيار 2,الخيار 3,الخيار 4,2"></textarea>
           </div>
-          <button class="btn btn-success" onclick="savePassage()">+ حفظ النص وأسئلته في البنك</button>
+          <button class="btn btn-success" onclick="savePassage()" id="savePassageBtn">+ حفظ النص وأسئلته في البنك</button>
           <div id="passageImportReport"></div>
+        </div>
+
+        <!-- Browse Passages Panel -->
+        <div id="passagesSubPanel-browse" class="hidden">
+          <div class="filter-card" id="passageFilterBar">
+            <div class="grid-3">
+              <div class="form-group">
+                <label for="passageFilterUnit">🏷️ حسب الوحدة</label>
+                <select id="passageFilterUnit" onchange="onPassageFilterChange('unit')"><option value="all">كل الوحدات</option></select>
+              </div>
+              <div class="form-group">
+                <label for="passageFilterLesson">📖 حسب الدرس</label>
+                <select id="passageFilterLesson" onchange="onPassageFilterChange('lesson')"><option value="all">كل الدروس</option></select>
+              </div>
+              <div class="form-group">
+                <label for="passageFilterPage">📄 حسب رقم الصفحة</label>
+                <select id="passageFilterPage" onchange="onPassageFilterChange('page')"><option value="all">كل الصفحات</option></select>
+              </div>
+            </div>
+            <div style="display:flex; justify-content:flex-end;">
+              <button class="btn btn-outline btn-sm" onclick="resetPassageFilters()">مسح الفلاتر</button>
+            </div>
+          </div>
 
           <!-- Dedicated Passage Edit Box (main admin) -->
-          <div id="editPassageCard" class="hidden" style="background:#fffbeb; border:2px solid #f59e0b; border-radius:16px; padding:18px 20px; margin-top:20px;">
+          <div id="editPassageCard" class="hidden" style="background:#fffbeb; border:2px solid #f59e0b; border-radius:16px; padding:18px 20px; margin-bottom:20px;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-              <h3 style="color:#92400e; margin:0;">✏️ تعديل النص وأسئلته ونقله إلى وحدة أخرى</h3>
+              <h3 style="color:#92400e; margin:0;">✏️ تعديل النص وأسئلته ونقله إلى وحدة أو درس أو صفحة أخرى</h3>
               <span class="pill" style="background:#fef3c7; color:#92400e;">وضع التعديل</span>
             </div>
 
-            <div class="form-group" style="background:#fff; border:1px solid #fde68a; padding:12px 14px; border-radius:12px;">
-              <label for="editPassageUnitInput" style="color:#92400e;">الوحدة التابع لها النص (اختر من الوحدات الحالية أو اكتب اسم وحدة جديدة لنقله إليها)</label>
-              <input type="text" id="editPassageUnitInput" list="unitsDatalist" placeholder="مثال: الوحدة الثالثة" />
-              <div class="hint">💡 لنقل النص وأسئلته إلى وحدة أخرى: غيّر اسم الوحدة هنا ثم اضغط "حفظ التعديلات".</div>
+            <div class="grid-3" style="background:#fff; border:1px solid #fde68a; padding:12px 14px; border-radius:12px; margin-bottom:16px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="editPassageUnitInput" style="color:#92400e;">الوحدة (إلزامي)</label>
+                <input type="text" id="editPassageUnitInput" list="unitsDatalist" placeholder="مثال: الوحدة الثالثة" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="editPassageLessonInput" style="color:#92400e;">الدرس (اختياري)</label>
+                <input type="text" id="editPassageLessonInput" list="lessonsDatalist" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="editPassagePageInput" style="color:#92400e;">رقم الصفحة (اختياري)</label>
+                <input type="text" id="editPassagePageInput" />
+              </div>
             </div>
 
             <div class="form-group">
@@ -367,32 +475,49 @@ Which word means "كبير"?,big,small,red,fast,1</div>
             <div id="editPassageReport"></div>
           </div>
 
-          <div class="divider"></div>
-          <h3 style="margin-bottom:12px; color:#0f172a;">النصوص المضافة وأسئلتها</h3>
+          <div id="passageBrowseMsg"></div>
+          <h3 style="margin-bottom:12px; color:#0f172a;" id="passagesListTitle">النصوص المضافة</h3>
           <div id="passagesList" class="list"></div>
+          <div id="passagePagination"></div>
         </div>
       </div>
 
-      <!-- CREATE TEST FROM BANK & PASSAGES (both roles) -->
-      <div class="card" id="createQuizCard">
+      <!-- CREATE TEST FROM BANK & PASSAGES (main tab: quiz) -->
+      <div class="card hidden" id="createQuizCard">
         <h2 class="section-title">إنشاء اختبار للطلاب (من الأسئلة والنصوص)</h2>
-        <p class="section-desc">حدد الوحدة وعدد الأسئلة التي تريد سحبها عشوائياً من النصوص ومن الأسئلة العامة، ثم أنشئ الاختبار. <strong>الترتيب في الاختبار: النص وأسئلته في البداية ثم الأسئلة العامة.</strong></p>
+        <p class="section-desc">حدد المجموعة ثم صنّف مصدر الأسئلة حسب <strong>الوحدة</strong> أو <strong>الدرس</strong> أو <strong>رقم الصفحة</strong> وعدد الأسئلة المطلوب، ثم أنشئ الاختبار. <strong>الترتيب في الاختبار: النص وأسئلته في البداية ثم الأسئلة العامة.</strong></p>
 
-        <div class="grid-3">
-          <div class="form-group">
-            <label for="quizGroupSelect">المجموعة المستلمة للاختبار</label>
-            <select id="quizGroupSelect" onchange="onQuizGroupChange()"></select>
+        <div class="filter-card">
+          <div class="grid-3">
+            <div class="form-group">
+              <label for="quizGroupSelect">👥 المجموعة المستلمة للاختبار</label>
+              <select id="quizGroupSelect" onchange="onQuizGroupChange()"></select>
+            </div>
+            <div class="form-group">
+              <label for="quizUnitFilter">🏷️ الوحدة</label>
+              <select id="quizUnitFilter" onchange="onQuizFilterChange('unit')">
+                <option value="all">جميع الوحدات</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="quizLessonFilter">📖 الدرس</label>
+              <select id="quizLessonFilter" onchange="onQuizFilterChange('lesson')">
+                <option value="all">جميع الدروس</option>
+              </select>
+            </div>
           </div>
-          <div class="form-group">
-            <label for="quizUnitFilter">تصنيف الوحدة للسحب منها</label>
-            <select id="quizUnitFilter" onchange="onQuizUnitChange()">
-              <option value="all">جميع الوحدات</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>&nbsp;</label>
-            <div class="hint" style="padding:10px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; margin:0;" id="quizAvailabilityHint">
-              المتاح: 0 سؤال عام — 0 سؤال من النصوص
+          <div class="toolbar" style="margin-bottom:0;">
+            <div class="form-group" style="max-width:260px;">
+              <label for="quizPageFilter">📄 رقم الصفحة</label>
+              <select id="quizPageFilter" onchange="onQuizFilterChange('page')">
+                <option value="all">جميع الصفحات</option>
+              </select>
+            </div>
+            <div class="form-group" style="flex:2;">
+              <label>&nbsp;</label>
+              <div class="hint" style="padding:11px 13px; background:#fff; border:1px solid #cbd5e1; border-radius:10px; margin:0; color:#0f172a; font-weight:700;" id="quizAvailabilityHint">
+                المتاح: 0 سؤال عام — 0 نص
+              </div>
             </div>
           </div>
         </div>
@@ -447,8 +572,8 @@ Which word means "كبير"?,big,small,red,fast,1</div>
         <div id="quizSaveMsg"></div>
       </div>
 
-      <!-- GROUP CONTENT MANAGEMENT -->
-      <div class="card" id="contentCard">
+      <!-- GROUP CONTENT MANAGEMENT (main tab: content) -->
+      <div class="card hidden" id="contentCard">
         <h2 class="section-title" id="contentSectionTitle">محتوى المجموعات (الاختبارات / النصوص / التمارين)</h2>
         <p class="section-desc" id="contentSectionDesc">عرض الاختبارات والمحتوى المضاف لكل مجموعة.</p>
 
@@ -509,8 +634,8 @@ Which word means "كبير"?,big,small,red,fast,1</div>
         <div class="list" id="groupResultsList"></div>
       </div>
 
-      <!-- Students (main only) -->
-      <div class="card" id="studentsCard">
+      <!-- Students (main tab: students, main only) -->
+      <div class="card hidden" id="studentsCard">
         <h2 class="section-title">الطلاب المسجلون</h2>
         <p class="section-desc">قائمة الطلاب الذين أنشأوا حسابات في التطبيق ونتائجهم في الاختبارات الإلكترونية.</p>
         <div class="table-wrap">
@@ -560,7 +685,16 @@ Which word means "كبير"?,big,small,red,fast,1</div>
     let students = [];
     let memberships = [];
     let activeContentTab = 'tests';
-    let activeBankTab = 'general';
+    let activeMainTab = 'groups';
+    let activeBankSubTab = 'add';
+    let activePassagesSubTab = 'add';
+    let bankBrowsePage = 1;
+    let passageBrowsePage = 1;
+    let bankShowAllMode = false;
+    const BANK_PAGE_SIZE = 15;
+    const PASSAGE_PAGE_SIZE = 10;
+    let lastImportedBankMeta = null;
+    let lastSavedPassageMeta = null;
     let selectedGroupId = '';
     let quizSelectedGroupId = '';
     let adminRole = 'main';
@@ -629,20 +763,193 @@ Which word means "كبير"?,big,small,red,fast,1</div>
       sel.value = value;
     }
 
+    // Normalized matching so Arabic-Indic digits (٢٥) match Western digits (25) for page numbers
+    function normTag(v) {
+      return toWesternDigits(String(v ?? '')).trim().toLowerCase();
+    }
+
+    function normPage(v) {
+      return toWesternDigits(String(v ?? '')).trim();
+    }
+
+    function matchesMeta(item, crit) {
+      if (crit.unit && crit.unit !== 'all' && (item.unit || '') !== crit.unit) return false;
+      if (crit.lesson && crit.lesson !== 'all' && normTag(item.lesson) !== normTag(crit.lesson)) return false;
+      if (crit.page && crit.page !== 'all' && normPage(item.page) !== normPage(crit.page)) return false;
+      return true;
+    }
+
+    function getItemUnits(items) {
+      const set = new Set();
+      items.forEach(d => { const u = String(d.unit || '').trim(); if (u) set.add(u); });
+      return Array.from(set).sort((a, b) => a.localeCompare(b, 'ar'));
+    }
+
+    function getItemLessons(items, unit = 'all') {
+      const map = new Map();
+      items.forEach(d => {
+        if (unit !== 'all' && (d.unit || '') !== unit) return;
+        const raw = String(d.lesson || '').trim();
+        const key = normTag(raw);
+        if (key && !map.has(key)) map.set(key, raw);
+      });
+      return Array.from(map.values()).sort((a, b) => a.localeCompare(b, 'ar'));
+    }
+
+    function getItemPages(items, unit = 'all', lesson = 'all') {
+      const set = new Set();
+      items.forEach(d => {
+        if (!matchesMeta(d, { unit, lesson, page: 'all' })) return;
+        const p = normPage(d.page);
+        if (p) set.add(p);
+      });
+      return Array.from(set).sort((a, b) => {
+        const na = Number(a), nb = Number(b);
+        if (!Number.isNaN(na) && !Number.isNaN(nb)) return na - nb;
+        return a.localeCompare(b, 'ar');
+      });
+    }
+
+    function rebuildSelectPreserving(selId, values, allLabel) {
+      const el = document.getElementById(selId);
+      if (!el) return;
+      const prev = el.value || 'all';
+      el.innerHTML = `<option value="all">${esc(allLabel)}</option>` +
+        values.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+      el.value = prev === 'all' || values.includes(prev) ? prev : 'all';
+    }
+
+    function setFilterSelect(id, value) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (!value || value === 'all') { el.value = 'all'; return; }
+      ensureSelectOption(id, value);
+      el.value = value;
+    }
+
+    function refreshFilterTrio(itemSource, unitId, lessonId, pageId, allLabels) {
+      rebuildSelectPreserving(unitId, getItemUnits(itemSource), allLabels[0]);
+      const u = document.getElementById(unitId).value || 'all';
+      rebuildSelectPreserving(lessonId, getItemLessons(itemSource, u), allLabels[1]);
+      const l = document.getElementById(lessonId).value || 'all';
+      rebuildSelectPreserving(pageId, getItemPages(itemSource, u, l), allLabels[2]);
+    }
+
+    function refreshBankFilterOptions() {
+      refreshFilterTrio(getBankQuestions(), 'bankFilterUnit', 'bankFilterLesson', 'bankFilterPage', ['كل الوحدات', 'كل الدروس', 'كل الصفحات']);
+    }
+
+    function refreshPassageFilterOptions() {
+      refreshFilterTrio(getPassages(), 'passageFilterUnit', 'passageFilterLesson', 'passageFilterPage', ['كل الوحدات', 'كل الدروس', 'كل الصفحات']);
+    }
+
+    function refreshQuizFilterOptions() {
+      refreshFilterTrio([...getBankQuestions(), ...getPassages()], 'quizUnitFilter', 'quizLessonFilter', 'quizPageFilter', ['جميع الوحدات', 'جميع الدروس', 'جميع الصفحات']);
+    }
+
     function refreshUnitDropdowns() {
       const units = getAllUnits();
       document.getElementById('unitsDatalist').innerHTML = units.map(u => `<option value="${esc(u)}"></option>`).join('');
+      const lessonSet = new Map();
+      [...getBankQuestions(), ...getPassages()].forEach(d => {
+        const raw = String(d.lesson || '').trim();
+        const k = normTag(raw);
+        if (k && !lessonSet.has(k)) lessonSet.set(k, raw);
+      });
+      ['bankLessonInput', 'passageLessonInput'].forEach(id => {
+        const raw = (document.getElementById(id)?.value || '').trim();
+        if (raw && !lessonSet.has(normTag(raw))) lessonSet.set(normTag(raw), raw);
+      });
+      const lessons = Array.from(lessonSet.values()).sort((a, b) => a.localeCompare(b, 'ar'));
+      document.getElementById('lessonsDatalist').innerHTML = lessons.map(l => `<option value="${esc(l)}"></option>`).join('');
 
-      const populateSelect = (id, allLabel) => {
-        const el = document.getElementById(id);
-        const prev = el.value || 'all';
-        el.innerHTML = `<option value="all">${allLabel}</option>` + units.map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join('');
-        el.value = units.includes(prev) ? prev : 'all';
-      };
-      populateSelect('bankUnitFilter', 'جميع الوحدات');
-      populateSelect('passageUnitFilter', 'جميع الوحدات');
-      populateSelect('quizUnitFilter', 'جميع الوحدات');
+      refreshBankFilterOptions();
+      refreshPassageFilterOptions();
+      refreshQuizFilterOptions();
     }
+
+    function renderPaginationBar(containerId, currentPage, totalPages, totalItems, goFnName, nounLabel) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      if (!totalItems) { el.innerHTML = ''; return; }
+      if (totalPages <= 1) {
+        el.innerHTML = `<div class="hint" style="margin-top:12px;">إجمالي النتائج: ${totalItems} ${nounLabel}</div>`;
+        return;
+      }
+      const startP = Math.max(1, Math.min(currentPage - 2, totalPages - 4));
+      const endP = Math.min(totalPages, startP + 4);
+      let nums = '';
+      for (let p = startP; p <= endP; p++) {
+        nums += `<button class="btn ${p === currentPage ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="${goFnName}(${p})" style="min-width:36px;">${p}</button>`;
+      }
+      el.innerHTML = `
+        <div class="pagination-bar">
+          <button class="btn btn-outline btn-sm" ${currentPage <= 1 ? 'disabled style="opacity:.45;cursor:not-allowed;"' : ''} onclick="${goFnName}(${currentPage - 1})">→ السابق</button>
+          <div class="pagination-pages">
+            <span style="font-size:0.86rem; font-weight:800; color:#334155; margin-left:4px;">صفحة ${currentPage} من ${totalPages} (${totalItems} ${nounLabel})</span>
+            ${nums}
+          </div>
+          <button class="btn btn-outline btn-sm" ${currentPage >= totalPages ? 'disabled style="opacity:.45;cursor:not-allowed;"' : ''} onclick="${goFnName}(${currentPage + 1})">التالي ←</button>
+        </div>`;
+    }
+
+    window.switchMainTab = function (tab, scrollToTop = false) {
+      const isMain = adminRole === 'main';
+      if (!isMain && (tab === 'groups' || tab === 'students')) tab = 'quiz';
+      if (isMain && tab === 'results') tab = 'groups';
+      activeMainTab = tab;
+
+      document.querySelectorAll('#mainTabsBar .main-tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-mtab') === tab);
+      });
+
+      const allCards = [
+        'createGroupCard', 'groupsCard', 'bankGeneralCard', 'bankPassagesCard',
+        'createQuizCard', 'contentCard', 'studentsCard', 'groupResultsCard'
+      ];
+      allCards.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+
+      const show = ids => ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('hidden');
+      });
+
+      if (tab === 'groups' && isMain) show(['createGroupCard', 'groupsCard']);
+      else if (tab === 'bank') show(['bankGeneralCard']);
+      else if (tab === 'passages') show(['bankPassagesCard']);
+      else if (tab === 'quiz') show(['createQuizCard']);
+      else if (tab === 'content') show(['contentCard']);
+      else if (tab === 'students' && isMain) show(['studentsCard']);
+      else if (tab === 'results' && !isMain) show(['groupResultsCard']);
+
+      if (scrollToTop) {
+        const bar = document.getElementById('mainTabsBar');
+        if (bar) bar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+
+    window.switchBankSubTab = function (sub) {
+      if (adminRole !== 'main') sub = 'browse';
+      activeBankSubTab = sub;
+      document.getElementById('bankSubBtn-add').classList.toggle('active', sub === 'add');
+      document.getElementById('bankSubBtn-browse').classList.toggle('active', sub === 'browse');
+      document.getElementById('bankSubPanel-add').classList.toggle('hidden', sub !== 'add');
+      document.getElementById('bankSubPanel-browse').classList.toggle('hidden', sub !== 'browse');
+      if (sub === 'browse') renderBankQuestionsList();
+    };
+
+    window.switchPassagesSubTab = function (sub) {
+      if (adminRole !== 'main') sub = 'browse';
+      activePassagesSubTab = sub;
+      document.getElementById('passagesSubBtn-add').classList.toggle('active', sub === 'add');
+      document.getElementById('passagesSubBtn-browse').classList.toggle('active', sub === 'browse');
+      document.getElementById('passagesSubPanel-add').classList.toggle('hidden', sub !== 'add');
+      document.getElementById('passagesSubPanel-browse').classList.toggle('hidden', sub !== 'browse');
+      if (sub === 'browse') renderPassagesList();
+    };
 
     window.switchLoginTab = function (tab) {
       const isMain = tab === 'main';
@@ -730,13 +1037,26 @@ Which word means "كبير"?,big,small,red,fast,1</div>
 
     function applyRoleUI() {
       const isMain = adminRole === 'main';
-      document.getElementById('createGroupCard').classList.toggle('hidden', !isMain);
-      document.getElementById('groupsCard').classList.toggle('hidden', !isMain);
-      document.getElementById('studentsCard').classList.toggle('hidden', !isMain);
-      document.getElementById('groupResultsCard').classList.toggle('hidden', isMain);
+      document.getElementById('mtab-groups').classList.toggle('hidden', !isMain);
+      document.getElementById('mtab-students').classList.toggle('hidden', !isMain);
+      document.getElementById('mtab-results').classList.toggle('hidden', isMain);
+      document.getElementById('statsGrid').classList.toggle('hidden', !isMain);
+      document.getElementById('bankSubTabsBar').classList.toggle('hidden', !isMain);
+      document.getElementById('passagesSubTabsBar').classList.toggle('hidden', !isMain);
+      document.getElementById('mtab-bank').textContent = isMain ? '📚 بنك الأسئلة' : '📚 بنك الأسئلة (اطلاع)';
+      document.getElementById('mtab-passages').textContent = isMain ? '📄 النصوص وأسئلتها' : '📄 النصوص (اطلاع)';
+      document.getElementById('bankGeneralDesc').innerHTML = isMain
+        ? 'أضف الأسئلة مصنّفة حسب <strong>الوحدة</strong> (واختيارياً <strong>الدرس</strong> و<strong>رقم الصفحة</strong>). لا تُعرض أسئلة البنك تلقائياً حتى تختار فلتراً، وتُعرض 15 سؤالاً فقط في كل صفحة.'
+        : 'تصفّح أسئلة البنك بالفلاتر للاطلاع فقط — إضافة الأسئلة وتعديلها وحذفها من صلاحيات المدير الرئيسي.';
+      document.getElementById('bankPassagesDesc').innerHTML = isMain
+        ? 'أضف النص وأسئلته مصنّفين حسب <strong>الوحدة</strong> (واختيارياً <strong>الدرس</strong> و<strong>رقم الصفحة</strong>)، واعرضها بالفلاتر بشكل منظم.'
+        : 'تصفّح النصوص وأسئلتها بالفلاتر للاطلاع فقط — إضافة النصوص وتعديلها من صلاحيات المدير الرئيسي.';
       document.getElementById('groupAdminBanner').classList.toggle('hidden', isMain);
       document.getElementById('tabBtn-texts').classList.toggle('hidden', !isMain);
       document.getElementById('tabBtn-exercises').classList.toggle('hidden', !isMain);
+
+      switchBankSubTab(isMain ? 'add' : 'browse');
+      switchPassagesSubTab(isMain ? 'add' : 'browse');
 
       const sel = document.getElementById('contentGroupSelect');
       sel.disabled = !isMain;
@@ -753,6 +1073,7 @@ Which word means "كبير"?,big,small,red,fast,1</div>
       }
       updateGroupAdminBanner();
       renderGroupSelects();
+      switchMainTab(isMain ? 'groups' : 'quiz');
     }
 
     function updateGroupAdminBanner() {
@@ -957,8 +1278,18 @@ Which word means "كبير"?,big,small,red,fast,1</div>
       if (adminRole !== 'main') return;
       selectedGroupId = groupId;
       document.getElementById('contentGroupSelect').value = groupId;
+      switchContentTab('tests');
       renderContentList();
+      switchMainTab('content');
       document.getElementById('contentCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    window.goToGroupContent = function (groupId) {
+      selectedGroupId = groupId;
+      document.getElementById('contentGroupSelect').value = groupId;
+      switchContentTab('tests');
+      renderContentList();
+      switchMainTab('content', true);
     };
 
     function renderGroupSelects() {
@@ -1036,11 +1367,13 @@ Which word means "كبير"?,big,small,red,fast,1</div>
     };
 
     window.switchBankTab = function (tab) {
-      activeBankTab = tab;
-      document.getElementById('bankTabBtn-general').classList.toggle('active', tab === 'general');
-      document.getElementById('bankTabBtn-passage').classList.toggle('active', tab === 'passage');
-      document.getElementById('bankPanel-general').classList.toggle('hidden', tab !== 'general');
-      document.getElementById('bankPanel-passage').classList.toggle('hidden', tab !== 'passage');
+      if (tab === 'passage') {
+        switchMainTab('passages');
+        switchPassagesSubTab('browse');
+      } else {
+        switchMainTab('bank');
+        switchBankSubTab('browse');
+      }
     };
 
     window.refreshContentList = function () { renderContentList(); showToast('تم تحديث القائمة'); };
@@ -1137,7 +1470,10 @@ Which word means "كبير"?,big,small,red,fast,1</div>
     };
 
     window.importBankQuestions = async function () {
+      if (adminRole !== 'main') return showToast('⚠️ إضافة أسئلة البنك متاحة للمدير الرئيسي فقط');
       const unit = document.getElementById('bankUnitInput').value.trim();
+      const lesson = document.getElementById('bankLessonInput').value.trim();
+      const page = normPage(document.getElementById('bankPageInput').value);
       if (!unit) { showToast('⚠️ اختر/اكتب الوحدة أولاً قبل إضافة الأسئلة'); document.getElementById('bankUnitInput').focus(); return; }
       const raw = document.getElementById('bankCsvInput').value;
       const { valid, errors } = parseQuestionsCsv(raw);
@@ -1152,16 +1488,20 @@ Which word means "كبير"?,big,small,red,fast,1</div>
           kind: 'question',
           tab: 'bank',
           unit,
+          lesson: lesson || '',
+          page: page || '',
           q: q.q,
           options: q.options,
           answer: q.answer,
           createdAt: serverTimestamp()
         }));
         await writeDocsInBatches(docsData);
-        ensureSelectOption('bankUnitFilter', unit);
-        renderBankQuestionsList();
+        lastImportedBankMeta = { unit, lesson, page };
+        refreshUnitDropdowns();
         document.getElementById('bankCsvInput').value = '';
-        renderImportReport('bankImportReport', valid.length, errors, `الوحدة "${unit}"`);
+        renderImportReport('bankImportReport', valid.length, errors, `الوحدة "${unit}"${lesson ? ` — الدرس "${lesson}"` : ''}${page ? ` — صفحة ${page}` : ''}`);
+        document.getElementById('bankImportReport').innerHTML +=
+          `<div style="margin-top:10px;"><button class="btn btn-primary btn-sm" onclick="showLastImportedBankQuestions()">🔍 عرض أسئلة هذا التصنيف فقط</button></div>`;
         showToast(`✅ تمت إضافة ${valid.length} سؤال إلى بنك الوحدة`);
       } catch (e) {
         console.error(e);
@@ -1171,36 +1511,141 @@ Which word means "كبير"?,big,small,red,fast,1</div>
       }
     };
 
+    window.showLastImportedBankQuestions = function () {
+      if (!lastImportedBankMeta) return;
+      const m = lastImportedBankMeta;
+      switchBankSubTab('browse');
+      setFilterSelect('bankFilterUnit', m.unit);
+      refreshBankFilterOptions();
+      setFilterSelect('bankFilterLesson', m.lesson || 'all');
+      refreshBankFilterOptions();
+      setFilterSelect('bankFilterPage', m.page || 'all');
+      refreshBankFilterOptions();
+      document.getElementById('bankSearchInput').value = '';
+      document.getElementById('bankBrowseMsg').innerHTML = '';
+      bankShowAllMode = false;
+      bankBrowsePage = 1;
+      renderBankQuestionsList();
+      document.getElementById('bankFilterBar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    window.onBankFilterChange = function (level) {
+      if (level === 'unit') {
+        document.getElementById('bankFilterLesson').value = 'all';
+        document.getElementById('bankFilterPage').value = 'all';
+      } else if (level === 'lesson') {
+        document.getElementById('bankFilterPage').value = 'all';
+      }
+      bankShowAllMode = false;
+      bankBrowsePage = 1;
+      refreshBankFilterOptions();
+      renderBankQuestionsList();
+    };
+
+    window.onBankSearchInput = function () {
+      bankBrowsePage = 1;
+      renderBankQuestionsList();
+    };
+
+    window.resetBankFilters = function () {
+      document.getElementById('bankFilterUnit').value = 'all';
+      refreshBankFilterOptions();
+      document.getElementById('bankFilterLesson').value = 'all';
+      document.getElementById('bankFilterPage').value = 'all';
+      document.getElementById('bankSearchInput').value = '';
+      refreshBankFilterOptions();
+      bankShowAllMode = false;
+      bankBrowsePage = 1;
+      renderBankQuestionsList();
+    };
+
+    window.showAllBankPaged = function () {
+      bankShowAllMode = true;
+      bankBrowsePage = 1;
+      renderBankQuestionsList();
+    };
+
+    window.goBankPage = function (p) {
+      bankBrowsePage = Math.max(1, Number(p) || 1);
+      renderBankQuestionsList();
+      document.getElementById('bankFilterBar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
     window.renderBankQuestionsList = function () {
       const el = document.getElementById('bankQuestionsList');
       if (!el) return;
-      const filterUnit = document.getElementById('bankUnitFilter').value;
-      const items = getBankQuestions().filter(q => !filterUnit || filterUnit === 'all' || q.unit === filterUnit);
-      document.getElementById('bankListTitle').textContent = `أسئلة البنك العام (${items.length} سؤال)`;
+      const pagEl = document.getElementById('bankPagination');
+      const allBank = getBankQuestions();
+      const crit = {
+        unit: document.getElementById('bankFilterUnit').value || 'all',
+        lesson: document.getElementById('bankFilterLesson').value || 'all',
+        page: document.getElementById('bankFilterPage').value || 'all'
+      };
+      const searchRaw = (document.getElementById('bankSearchInput').value || '').trim().toLowerCase();
+      const hasFilter = crit.unit !== 'all' || crit.lesson !== 'all' || crit.page !== 'all' || searchRaw !== '';
 
-      if (!items.length) {
-        el.innerHTML = '<div class="empty">لا توجد أسئلة في بنك الوحدة المحددة بعد. أدخل أسئلة CSV من الأعلى.</div>';
+      // Default: DO NOT render all bank questions -> keep the page short and fast
+      if (!hasFilter && !bankShowAllMode) {
+        document.getElementById('bankListTitle').textContent = `استعراض أسئلة البنك (الإجمالي الكلي: ${allBank.length} سؤال — غير معروضة)`;
+        el.innerHTML = `
+          <div class="info-box" style="margin-bottom:0; text-align:center; padding:20px 16px;">
+            <div style="font-size:1.05rem; font-weight:800; margin-bottom:6px;">👌 أسئلة البنك مخفية حتى تختار فلتراً</div>
+            <div style="font-size:0.92rem;">اختر <strong>الوحدة</strong> أو <strong>الدرس</strong> أو <strong>رقم الصفحة</strong> من الفلاتر بالأعلى لعرض الأسئلة المطابقة فقط (${BANK_PAGE_SIZE} سؤالاً في كل صفحة).</div>
+            <div style="margin-top:12px;">
+              <button class="btn btn-outline btn-sm" onclick="showAllBankPaged()">تصفح البنك كاملاً صفحات متتابعة (${BANK_PAGE_SIZE} سؤال/صفحة)</button>
+            </div>
+          </div>`;
+        if (pagEl) pagEl.innerHTML = '';
         return;
       }
-      // Show max 200 in DOM for speed with note
-      const shown = items.slice(0, 200);
+
+      const items = allBank.filter(q => {
+        if (!matchesMeta(q, crit)) return false;
+        if (searchRaw) {
+          const hay = (String(q.q || '') + ' ' + (q.options || []).join(' ')).toLowerCase();
+          if (!hay.includes(searchRaw)) return false;
+        }
+        return true;
+      });
+
+      const totalPages = Math.max(1, Math.ceil(items.length / BANK_PAGE_SIZE));
+      if (bankBrowsePage > totalPages) bankBrowsePage = totalPages;
+      if (bankBrowsePage < 1) bankBrowsePage = 1;
+      const startIdx = (bankBrowsePage - 1) * BANK_PAGE_SIZE;
+      const shown = items.slice(startIdx, startIdx + BANK_PAGE_SIZE);
+
+      document.getElementById('bankListTitle').textContent = items.length
+        ? `الأسئلة المطابقة للفلتر: ${items.length} سؤال (يعرض الآن ${shown.length} فقط)`
+        : 'الأسئلة المطابقة للفلتر: 0 سؤال';
+
+      if (!items.length) {
+        el.innerHTML = '<div class="empty">لا توجد أسئلة مطابقة لهذه الفلاتر. جرّب تغيير الوحدة أو الدرس أو رقم الصفحة (الأسئلة القديمة غير المصنّفة بدرس/صفحة تظهر عند اختيار "كل الدروس" و"كل الصفحات").</div>';
+        if (pagEl) pagEl.innerHTML = '';
+        return;
+      }
+
       el.innerHTML = shown.map((item, idx) => `
         <div class="list-item">
           <div class="list-item-main">
             <div class="list-item-meta" style="margin-bottom:4px;">
               <span class="pill pill-blue">${esc(item.unit || 'بدون وحدة')}</span>
-              <span>سؤال #${idx + 1}</span>
+              ${item.lesson ? `<span class="pill" style="background:#fef3c7; color:#92400e;">📖 ${esc(item.lesson)}</span>` : ''}
+              ${item.page ? `<span class="pill pill-green">📄 صفحة ${esc(item.page)}</span>` : ''}
+              <span>سؤال #${startIdx + idx + 1}</span>
             </div>
             <div class="list-item-title" dir="auto">${esc(item.q)}</div>
             <div class="q-opts">
               ${(item.options || []).map((o, i) => `<div class="q-opt-item ${Number(item.answer) === i + 1 ? 'correct' : ''}" dir="auto">${i + 1}. ${esc(o)}</div>`).join('')}
             </div>
           </div>
+          ${adminRole === 'main' ? `
           <div class="inline-actions" style="flex-direction:column; align-items:stretch;">
-            ${adminRole === 'main' ? `<button class="btn btn-primary btn-sm" onclick="startEditBankQuestion('${esc(item.id)}')">✏️ تعديل</button>` : ''}
+            <button class="btn btn-primary btn-sm" onclick="startEditBankQuestion('${esc(item.id)}')">✏️ تعديل</button>
             <button class="btn btn-danger btn-sm" onclick="deleteBankQuestion('${esc(item.id)}')">حذف</button>
-          </div>
-        </div>`).join('') + (items.length > 200 ? `<div class="hint">تم عرض أول 200 سؤال فقط من أصل ${items.length}. استخدم التصفية حسب الوحدة لعرض البقية.</div>` : '');
+          </div>` : ''}
+        </div>`).join('');
+
+      renderPaginationBar('bankPagination', bankBrowsePage, totalPages, items.length, 'goBankPage', 'سؤال');
     };
 
     // ==================== EDIT SINGLE BANK QUESTION (MAIN ADMIN) ====================
@@ -1211,9 +1656,12 @@ Which word means "كبير"?,big,small,red,fast,1</div>
       const item = getBankQuestions().find(q => q.id === id);
       if (!item) { showToast('⚠️ السؤال غير موجود'); return; }
       editingBankQId = item.id;
-      switchBankTab('general');
+      switchMainTab('bank');
+      switchBankSubTab('browse');
       const opts = Array.isArray(item.options) ? item.options : [];
       document.getElementById('editBankQUnitInput').value = item.unit || '';
+      document.getElementById('editBankQLessonInput').value = item.lesson || '';
+      document.getElementById('editBankQPageInput').value = item.page || '';
       document.getElementById('editBankQTextInput').value = item.q || '';
       document.getElementById('editBankOpt1').value = opts[0] || '';
       document.getElementById('editBankOpt2').value = opts[1] || '';
@@ -1243,6 +1691,8 @@ Which word means "كبير"?,big,small,red,fast,1</div>
       }
 
       const unit = document.getElementById('editBankQUnitInput').value.trim();
+      const lesson = document.getElementById('editBankQLessonInput').value.trim();
+      const page = normPage(document.getElementById('editBankQPageInput').value);
       const q = document.getElementById('editBankQTextInput').value.trim();
       const options = [
         document.getElementById('editBankOpt1').value.trim(),
@@ -1262,16 +1712,29 @@ Which word means "كبير"?,big,small,red,fast,1</div>
       try {
         await setDoc(doc(db, 'content', existing.id), {
           unit,
+          lesson,
+          page,
           q,
           options,
           answer
         }, { merge: true });
 
         cancelBankQuestionEdit();
-        ensureSelectOption('bankUnitFilter', unit);
+        // Show the edited question under its new classification so it never "disappears" from view
+        document.getElementById('bankSearchInput').value = '';
+        document.getElementById('bankFilterUnit').value = 'all';
+        refreshBankFilterOptions();
+        setFilterSelect('bankFilterUnit', unit);
+        refreshBankFilterOptions();
+        setFilterSelect('bankFilterLesson', lesson || 'all');
+        refreshBankFilterOptions();
+        setFilterSelect('bankFilterPage', page || 'all');
+        refreshBankFilterOptions();
+        bankShowAllMode = false;
+        bankBrowsePage = 1;
         renderBankQuestionsList();
-        document.getElementById('bankImportReport').innerHTML =
-          `<div class="info-box" style="background:#dcfce7; border-color:#86efac; color:#166534; margin-top:12px;">✅ تم تعديل السؤال "${esc(q)}" وحفظه في الوحدة "<strong>${esc(unit)}</strong>".</div>`;
+        document.getElementById('bankBrowseMsg').innerHTML =
+          `<div class="info-box" style="background:#dcfce7; border-color:#86efac; color:#166534; margin-bottom:12px;">✅ تم تعديل السؤال وحفظه في الوحدة "<strong>${esc(unit)}</strong>"${lesson ? ` — الدرس "<strong>${esc(lesson)}</strong>"` : ''}${page ? ` — صفحة <strong>${esc(page)}</strong>` : ''}.</div>`;
         showToast('✅ تم تعديل السؤال بنجاح');
       } catch (e) {
         console.error(e);
@@ -1282,9 +1745,11 @@ Which word means "كبير"?,big,small,red,fast,1</div>
     };
 
     window.deleteBankQuestion = async function (id) {
+      if (adminRole !== 'main') return showToast('⚠️ حذف أسئلة البنك متاح للمدير الرئيسي فقط');
       if (!confirm('حذف هذا السؤال من البنك؟')) return;
       try {
         await deleteDoc(doc(db, 'content', id));
+        if (editingBankQId === id) cancelBankQuestionEdit();
         showToast('تم حذف السؤال');
       } catch (e) {
         console.error(e);
@@ -1294,7 +1759,10 @@ Which word means "كبير"?,big,small,red,fast,1</div>
 
     // ==================== PASSAGES + THEIR QUESTIONS ====================
     window.savePassage = async function () {
+      if (adminRole !== 'main') return showToast('⚠️ إضافة النصوص متاحة للمدير الرئيسي فقط');
       const unit = document.getElementById('passageUnitInput').value.trim();
+      const lesson = document.getElementById('passageLessonInput').value.trim();
+      const page = normPage(document.getElementById('passagePageInput').value);
       const title = document.getElementById('passageTitleInput').value.trim();
       const text = document.getElementById('passageTextInput').value.trim();
       const csvRaw = document.getElementById('passageCsvInput').value;
@@ -1312,17 +1780,22 @@ Which word means "كبير"?,big,small,red,fast,1</div>
           kind: 'passage',
           tab: 'passage_bank',
           unit,
+          lesson: lesson || '',
+          page: page || '',
           title,
           text,
           questions: valid, // [{q, options, answer}]
           createdAt: serverTimestamp()
         });
+        lastSavedPassageMeta = { unit, lesson, page };
         document.getElementById('passageTitleInput').value = '';
         document.getElementById('passageTextInput').value = '';
         document.getElementById('passageCsvInput').value = '';
-        ensureSelectOption('passageUnitFilter', unit);
+        refreshUnitDropdowns();
         renderPassagesList();
         renderImportReport('passageImportReport', valid.length, errors, `نص "${title}" في وحدة "${unit}"`);
+        document.getElementById('passageImportReport').innerHTML +=
+          `<div style="margin-top:10px;"><button class="btn btn-primary btn-sm" onclick="showLastSavedPassages()">📄 عرض النصوص في هذا التصنيف</button></div>`;
         showToast('✅ تم حفظ النص وأسئلته');
       } catch (e) {
         console.error(e);
@@ -1330,22 +1803,86 @@ Which word means "كبير"?,big,small,red,fast,1</div>
       }
     };
 
+    window.showLastSavedPassages = function () {
+      if (!lastSavedPassageMeta) return;
+      const m = lastSavedPassageMeta;
+      switchMainTab('passages');
+      switchPassagesSubTab('browse');
+      setFilterSelect('passageFilterUnit', m.unit);
+      refreshPassageFilterOptions();
+      setFilterSelect('passageFilterLesson', m.lesson || 'all');
+      refreshPassageFilterOptions();
+      setFilterSelect('passageFilterPage', m.page || 'all');
+      refreshPassageFilterOptions();
+      document.getElementById('passageBrowseMsg').innerHTML = '';
+      passageBrowsePage = 1;
+      renderPassagesList();
+      document.getElementById('passageFilterBar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    window.onPassageFilterChange = function (level) {
+      if (level === 'unit') {
+        document.getElementById('passageFilterLesson').value = 'all';
+        document.getElementById('passageFilterPage').value = 'all';
+      } else if (level === 'lesson') {
+        document.getElementById('passageFilterPage').value = 'all';
+      }
+      passageBrowsePage = 1;
+      refreshPassageFilterOptions();
+      renderPassagesList();
+    };
+
+    window.resetPassageFilters = function () {
+      document.getElementById('passageFilterUnit').value = 'all';
+      refreshPassageFilterOptions();
+      document.getElementById('passageFilterLesson').value = 'all';
+      document.getElementById('passageFilterPage').value = 'all';
+      refreshPassageFilterOptions();
+      passageBrowsePage = 1;
+      renderPassagesList();
+    };
+
+    window.goPassagePage = function (p) {
+      passageBrowsePage = Math.max(1, Number(p) || 1);
+      renderPassagesList();
+      document.getElementById('passageFilterBar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
     window.renderPassagesList = function () {
       const el = document.getElementById('passagesList');
       if (!el) return;
-      const filterUnit = document.getElementById('passageUnitFilter').value;
-      const items = getPassages().filter(p => !filterUnit || filterUnit === 'all' || p.unit === filterUnit);
+      const crit = {
+        unit: document.getElementById('passageFilterUnit').value || 'all',
+        lesson: document.getElementById('passageFilterLesson').value || 'all',
+        page: document.getElementById('passageFilterPage').value || 'all'
+      };
+      const items = getPassages().filter(p => matchesMeta(p, crit));
+
+      const totalPages = Math.max(1, Math.ceil(items.length / PASSAGE_PAGE_SIZE));
+      if (passageBrowsePage > totalPages) passageBrowsePage = totalPages;
+      if (passageBrowsePage < 1) passageBrowsePage = 1;
+      const startIdx = (passageBrowsePage - 1) * PASSAGE_PAGE_SIZE;
+      const shown = items.slice(startIdx, startIdx + PASSAGE_PAGE_SIZE);
+
+      const titleEl = document.getElementById('passagesListTitle');
+      if (titleEl) titleEl.textContent = `النصوص المطابقة للفلتر (${items.length} نص)`;
+
       if (!items.length) {
-        el.innerHTML = '<div class="empty">لا توجد نصوص في هذه الوحدة بعد.</div>';
+        el.innerHTML = '<div class="empty">لا توجد نصوص مطابقة لهذا التصنيف. اختر وحدة أخرى أو اضغط "مسح الفلاتر" لعرض كل النصوص.</div>';
+        const pagEmpty = document.getElementById('passagePagination');
+        if (pagEmpty) pagEmpty.innerHTML = '';
         return;
       }
-      el.innerHTML = items.map(p => {
+
+      el.innerHTML = shown.map(p => {
         const qs = Array.isArray(p.questions) ? p.questions : [];
         return `
           <div class="list-item">
             <div class="list-item-main">
               <div class="list-item-meta" style="margin-bottom:4px;">
                 <span class="pill pill-blue">${esc(p.unit || 'بدون وحدة')}</span>
+                ${p.lesson ? `<span class="pill" style="background:#fef3c7; color:#92400e;">📖 ${esc(p.lesson)}</span>` : ''}
+                ${p.page ? `<span class="pill pill-green">📄 صفحة ${esc(p.page)}</span>` : ''}
                 <span class="pill pill-green">${qs.length} سؤال خاص بالنص</span>
               </div>
               <div class="list-item-title" dir="auto">📄 ${esc(p.title)}</div>
@@ -1361,19 +1898,23 @@ Which word means "كبير"?,big,small,red,fast,1</div>
                       </div>
                     </div>`).join('')}
                 </div>
+                ${adminRole === 'main' ? `
                 <div style="margin-top:10px;">
                   <label style="font-size:0.84rem; font-weight:700;">إضافة أسئلة أخرى لهذا النص (بنفس صيغة CSV):</label>
                   <textarea id="addQToPassage_${esc(p.id)}" style="min-height:80px; margin-top:6px;" placeholder="نص السؤال,خيار1,خيار2,خيار3,خيار4,1"></textarea>
                   <button class="btn btn-primary btn-sm" style="margin-top:6px;" onclick="appendQuestionsToPassage('${esc(p.id)}')">إضافة أسئلة للنص</button>
-                </div>
+                </div>` : ''}
               </details>
             </div>
+            ${adminRole === 'main' ? `
             <div class="inline-actions" style="flex-direction:column; align-items:stretch;">
-              ${adminRole === 'main' ? `<button class="btn btn-primary btn-sm" onclick="startEditPassage('${esc(p.id)}')">✏️ تعديل النص وأسئلته</button>` : ''}
+              <button class="btn btn-primary btn-sm" onclick="startEditPassage('${esc(p.id)}')">✏️ تعديل النص وأسئلته</button>
               <button class="btn btn-danger btn-sm" onclick="deletePassage('${esc(p.id)}')">حذف النص</button>
-            </div>
+            </div>` : ''}
           </div>`;
       }).join('');
+
+      renderPaginationBar('passagePagination', passageBrowsePage, totalPages, items.length, 'goPassagePage', 'نص');
     };
 
     // ==================== EDIT PASSAGE + ITS QUESTIONS + UNIT ====================
@@ -1404,8 +1945,11 @@ Which word means "كبير"?,big,small,red,fast,1</div>
       const p = getPassages().find(x => x.id === passageId);
       if (!p) { showToast('⚠️ النص غير موجود'); return; }
       editingPassageId = p.id;
-      switchBankTab('passage');
+      switchMainTab('passages');
+      switchPassagesSubTab('browse');
       document.getElementById('editPassageUnitInput').value = p.unit || '';
+      document.getElementById('editPassageLessonInput').value = p.lesson || '';
+      document.getElementById('editPassagePageInput').value = p.page || '';
       document.getElementById('editPassageTitleInput').value = p.title || '';
       document.getElementById('editPassageTextInput').value = p.text || '';
       document.getElementById('editPassageCsvInput').value = questionsToCsv(p.questions);
@@ -1455,6 +1999,8 @@ Which word means "كبير"?,big,small,red,fast,1</div>
       }
 
       const unit = document.getElementById('editPassageUnitInput').value.trim();
+      const lesson = document.getElementById('editPassageLessonInput').value.trim();
+      const page = normPage(document.getElementById('editPassagePageInput').value);
       const title = document.getElementById('editPassageTitleInput').value.trim();
       const text = document.getElementById('editPassageTextInput').value.trim();
       const { valid, errors } = parseQuestionsCsv(document.getElementById('editPassageCsvInput').value);
@@ -1481,6 +2027,8 @@ Which word means "كبير"?,big,small,red,fast,1</div>
         const movedUnit = (p.unit || '') !== unit;
         await setDoc(doc(db, 'content', p.id), {
           unit,
+          lesson,
+          page,
           title,
           text,
           questions: valid
@@ -1488,9 +2036,18 @@ Which word means "كبير"?,big,small,red,fast,1</div>
 
         const newUnit = unit;
         cancelPassageEdit();
-        ensureSelectOption('passageUnitFilter', newUnit);
+        document.getElementById('passageFilterUnit').value = 'all';
+        refreshPassageFilterOptions();
+        setFilterSelect('passageFilterUnit', newUnit);
+        refreshPassageFilterOptions();
+        setFilterSelect('passageFilterLesson', lesson || 'all');
+        refreshPassageFilterOptions();
+        setFilterSelect('passageFilterPage', page || 'all');
+        refreshPassageFilterOptions();
+        passageBrowsePage = 1;
         renderPassagesList();
-        renderImportReport('passageImportReport', valid.length, [], `نص "${title}" في وحدة "${newUnit}"${movedUnit ? ' (تم نقله بنجاح إلى الوحدة الجديدة)' : ' (تم تحديث النص وأسئلته)'}`);
+        document.getElementById('passageBrowseMsg').innerHTML =
+          `<div class="info-box" style="background:#dcfce7; border-color:#86efac; color:#166534; margin-bottom:12px;">✅ تم تحديث نص "${esc(title)}" وأسئلته (${valid.length} سؤال) في الوحدة "<strong>${esc(newUnit)}</strong>"${lesson ? ` — الدرس "<strong>${esc(lesson)}</strong>"` : ''}${page ? ` — صفحة <strong>${esc(page)}</strong>` : ''}${movedUnit ? ' (تم نقله إلى الوحدة الجديدة بنجاح)' : ''}.</div>`;
         showToast('✅ تم حفظ تعديلات النص وأسئلته');
       } catch (e) {
         console.error(e);
@@ -1501,6 +2058,7 @@ Which word means "كبير"?,big,small,red,fast,1</div>
     };
 
     window.appendQuestionsToPassage = async function (passageId) {
+      if (adminRole !== 'main') return showToast('⚠️ هذه الصلاحية للمدير الرئيسي فقط');
       const ta = document.getElementById('addQToPassage_' + passageId);
       const { valid, errors } = parseQuestionsCsv(ta.value);
       if (!valid.length) {
@@ -1520,9 +2078,11 @@ Which word means "كبير"?,big,small,red,fast,1</div>
     };
 
     window.deletePassage = async function (id) {
+      if (adminRole !== 'main') return showToast('⚠️ حذف النصوص متاح للمدير الرئيسي فقط');
       if (!confirm('هل تريد حذف هذا النص وجميع أسئلته من البنك؟ (لن يؤثر ذلك على الاختبارات التي تم إنشاؤها سابقاً)')) return;
       try {
         await deleteDoc(doc(db, 'content', id));
+        if (editingPassageId === id) cancelPassageEdit();
         showToast('تم حذف النص');
       } catch (e) {
         console.error(e);
@@ -1531,18 +2091,37 @@ Which word means "كبير"?,big,small,red,fast,1</div>
     };
 
     // ==================== CREATE QUIZ FROM BANK & PASSAGES ====================
-    window.onQuizUnitChange = function () {
+    function getQuizCriteria() {
+      return {
+        unit: document.getElementById('quizUnitFilter').value || 'all',
+        lesson: document.getElementById('quizLessonFilter').value || 'all',
+        page: document.getElementById('quizPageFilter').value || 'all'
+      };
+    }
+
+    window.onQuizFilterChange = function (level) {
+      if (level === 'unit') {
+        document.getElementById('quizLessonFilter').value = 'all';
+        document.getElementById('quizPageFilter').value = 'all';
+      } else if (level === 'lesson') {
+        document.getElementById('quizPageFilter').value = 'all';
+      }
+      refreshQuizFilterOptions();
       updateQuizAvailability();
       clearDraftPreview();
     };
 
+    window.onQuizUnitChange = function () {
+      onQuizFilterChange('unit');
+    };
+
     function getAvailablePools() {
-      const unitFilter = document.getElementById('quizUnitFilter').value || 'all';
-      const general = getBankQuestions().filter(q => unitFilter === 'all' || q.unit === unitFilter)
+      const crit = getQuizCriteria();
+      const general = getBankQuestions().filter(q => matchesMeta(q, crit))
         .map(q => ({ q: q.q, options: q.options || [], answer: Number(q.answer) }));
 
       const textEntries = [];
-      getPassages().filter(p => unitFilter === 'all' || p.unit === unitFilter).forEach(p => {
+      getFilteredPassages().forEach(p => {
         (p.questions || []).forEach(q => {
           textEntries.push({
             q: q.q,
@@ -1557,8 +2136,8 @@ Which word means "كبير"?,big,small,red,fast,1</div>
     }
 
     function getFilteredPassages() {
-      const unitFilter = document.getElementById('quizUnitFilter').value || 'all';
-      return getPassages().filter(p => unitFilter === 'all' || p.unit === unitFilter);
+      const crit = getQuizCriteria();
+      return getPassages().filter(p => matchesMeta(p, crit));
     }
 
     function refreshPassageSourceOptions() {
@@ -1587,7 +2166,7 @@ Which word means "كبير"?,big,small,red,fast,1</div>
       const { general, textEntries } = getAvailablePools();
       const ps = getFilteredPassages();
       const el = document.getElementById('quizAvailabilityHint');
-      if (el) el.textContent = `المتاح في هذه الوحدة: ${general.length} سؤال عام — ${ps.length} نص (فيهم ${textEntries.length} سؤال)`;
+      if (el) el.textContent = `المتاح حسب الفلاتر المحددة: ${general.length} سؤال عام — ${ps.length} نص (فيهم ${textEntries.length} سؤال)`;
       refreshPassageSourceOptions();
 
       const sourceVal = document.getElementById('passageSourceSelect').value || 'one_random';
@@ -1635,7 +2214,7 @@ Which word means "كبير"?,big,small,red,fast,1</div>
         return;
       }
       if (nGen > general.length) {
-        showToast(`⚠️ عدد الأسئلة العامة المطلوب (${nGen}) أكبر من المتاح في هذه الوحدة (${general.length} سؤال فقط)`);
+        showToast(`⚠️ عدد الأسئلة العامة المطلوب (${nGen}) أكبر من المتاح ضمن الفلاتر المحددة (${general.length} سؤال فقط)`);
         return;
       }
       const sourceVal = document.getElementById('passageSourceSelect').value || 'one_random';
@@ -1646,7 +2225,7 @@ Which word means "كبير"?,big,small,red,fast,1</div>
         if (sourceVal === 'multi') {
           // Distribute across multiple passages (may include more than one passage)
           if (nText > textEntries.length) {
-            showToast(`⚠️ عدد أسئلة النصوص المطلوب (${nText}) أكبر من المتاح في هذه الوحدة (${textEntries.length} سؤال فقط)`);
+            showToast(`⚠️ عدد أسئلة النصوص المطلوب (${nText}) أكبر من المتاح ضمن الفلاتر المحددة (${textEntries.length} سؤال فقط)`);
             return;
           }
           const textPicked = sampleN(textEntries, nText);
@@ -1670,7 +2249,7 @@ Which word means "كبير"?,big,small,red,fast,1</div>
           if (sourceVal === 'one_random') {
             const candidates = unitPassages.filter(p => (p.questions || []).length >= nText);
             if (!unitPassages.length) {
-              showToast('⚠️ لا توجد نصوص مضافة في هذه الوحدة. أضف نصاً أولاً أو اجعل عدد أسئلة النص = 0.');
+              showToast('⚠️ لا توجد نصوص مطابقة للفلاتر المحددة. اختر وحدة/درساً آخر أو اجعل عدد أسئلة النص = 0.');
               return;
             }
             if (!candidates.length) {
@@ -1764,7 +2343,10 @@ Which word means "كبير"?,big,small,red,fast,1</div>
       if (dup) { showToast('⚠️ كود الاختبار مستخدم لاختبار آخر في نفس المجموعة. ولّد كوداً آخر'); return; }
 
       const group = groups.find(g => g.id === groupId);
-      const unitFilter = document.getElementById('quizUnitFilter').value || 'all';
+      const crit = getQuizCriteria();
+      const labelParts = [crit.unit === 'all' ? 'جميع الوحدات' : crit.unit];
+      if (crit.lesson !== 'all') labelParts.push(crit.lesson);
+      if (crit.page !== 'all') labelParts.push('صفحة ' + crit.page);
       try {
         await addDoc(collection(db, 'content'), {
           kind: 'quiz',
@@ -1773,7 +2355,7 @@ Which word means "كبير"?,big,small,red,fast,1</div>
           groupName: group ? group.name : '',
           title,
           testCode: code,
-          unitLabel: unitFilter === 'all' ? 'جميع الوحدات' : unitFilter,
+          unitLabel: labelParts.join(' — '),
           questions: draftQuestions,
           passages: draftPassages,
           createdAt: serverTimestamp()
@@ -1783,9 +2365,9 @@ Which word means "كبير"?,big,small,red,fast,1</div>
         document.getElementById('quizCodeInput').value = '';
         selectedGroupId = groupId;
         document.getElementById('contentGroupSelect').value = groupId;
-        switchContentTab('tests');
+        renderContentList();
         showToast('✅ تم إنشاء الاختبار وحفظه للطلاب');
-        msgEl.innerHTML = `<div class="info-box" style="margin-top:12px; background:#dcfce7; border-color:#86efac; color:#166534;">✅ تم إنشاء الاختبار "<strong>${esc(title)}</strong>" في مجموعة "<strong>${esc(group ? group.name : '')}</strong>" — الكود للطلاب: <span class="code-badge">${esc(code)}</span></div>`;
+        msgEl.innerHTML = `<div class="info-box" style="margin-top:12px; background:#dcfce7; border-color:#86efac; color:#166534;">✅ تم إنشاء الاختبار "<strong>${esc(title)}</strong>" في مجموعة "<strong>${esc(group ? group.name : '')}</strong>" — الكود للطلاب: <span class="code-badge">${esc(code)}</span><br><button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="goToGroupContent('${esc(groupId)}')">📂 عرض الاختبار داخل محتوى المجموعة</button></div>`;
       } catch (e) {
         console.error(e);
         showToast('⚠️ تعذر حفظ الاختبار: تحقق من Firestore Rules');
