@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Work Together to Make it Better - Interactive Lesson</title>
+    <!-- خطوط جوجل -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- أيقونات FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #007bff;
+            --primary-dark: #0056b3;
+            --secondary: #28a745;
+            --accent: #ff6b6b;
+            --bg: #f4f7f6;
+            --card-bg: #ffffff;
+            --text: #2c3e50;
+            --text-light: #6c757d;
+            --shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding-bottom: 50px;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary), #00c6ff);
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+            box-shadow: var(--shadow);
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* Tabs Navigation */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+
+        .tab-btn {
+            background: var(--card-bg);
+            border: 2px solid transparent;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--text);
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn:hover {
+            transform: translateY(-2px);
+            color: var(--primary);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Sections */
+        .section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+
+        /* Audio Controls */
+        .audio-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            background: #eef5ff;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .audio-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+
+        .audio-btn:hover { background: var(--primary-dark); }
+        .audio-btn.stop { background: var(--accent); }
+
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        /* Reading Text & Clickable Words */
+        .story-title {
+            font-family: 'Poppins', sans-serif;
+            text-align: center;
+            color: var(--primary);
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+
+        .story-text {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.15rem;
+            line-height: 2.2;
+            text-align: justify;
+            direction: ltr;
+        }
+
+        .word {
+            cursor: pointer;
+            padding: 2px 4px;
+            border-radius: 6px;
+            transition: background 0.2s, color 0.2s;
+            display: inline-block;
+        }
+
+        .word:hover {
+            background: #e3f2fd;
+            color: var(--primary-dark);
+        }
+
+        .word.selected {
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Popup / Translation Box */
+        .translation-box {
+            position: sticky;
+            bottom: 15px;
+            background: white;
+            border-top: 4px solid var(--primary);
+            border-radius: 15px;
+            padding: 15px 20px;
+            box-shadow: 0 -5px 25px rgba(0,0,0,0.15);
+            display: none;
+            z-index: 100;
+            margin-top: 20px;
+        }
+
+        .translation-box.show {
+            display: block;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .trans-content {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .word-info h3 {
+            font-family: 'Poppins', sans-serif;
+            color: var(--primary);
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .word-info .arabic-trans {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+
+        .synonym-info {
+            margin-top: 8px;
+            font-size: 0.95rem;
+            color: var(--text-light);
+            background: #f8f9fa;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border-right: 3px solid var(--accent);
+        }
+
+        .synonym-info strong {
+            font-family: 'Poppins', sans-serif;
+            color: var(--text);
+        }
+
+        .speak-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            background: #eef5ff;
+            color: var(--primary);
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Full Arabic Translation Section */
+        .arabic-story {
+            font-size: 1.15rem;
+            line-height: 2;
+            text-align: justify;
+        }
+
+        .arabic-story p {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #e0e0e0;
+        }
+
+        /* Memory Game Styles */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .game-stats {
+            display: flex;
+            gap: 15px;
+            font-weight: 700;
+        }
+
+        .stat-badge {
+            background: #eef5ff;
+            color: var(--primary);
+            padding: 8px 15px;
+            border-radius: 10px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 600px) {
+            .grid { grid-template-columns: repeat(2, 1fr); }
+            header h1 { font-size: 1.4rem; }
+            .story-text { font-size: 1rem; }
+        }
+
+        .memory-card {
+            height: 100px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .card-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.5s;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+
+        .memory-card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .memory-card.matched .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #007bff, #00c6ff);
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .card-back {
+            background: #ffffff;
+            border: 2px solid var(--primary);
+            color: var(--text);
+            transform: rotateY(180deg);
+            font-size: 1rem;
+        }
+
+        .memory-card.matched .card-back {
+            background: #d4edda;
+            border-color: var(--secondary);
+            color: #155724;
+        }
+
+        .memory-card.english .card-back {
+            font-family: 'Poppins', sans-serif;
+            direction: ltr;
+            color: var(--primary-dark);
+        }
+
+        .restart-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .restart-btn:hover { background: #218838; }
+
+        .win-message {
+            text-align: center;
+            font-size: 1.3rem;
+            color: var(--secondary);
+            font-weight: 700;
+            margin-top: 20px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Work Together to Make it Better</h1>
+        <p>Module 1 - Unit 1 | From Microsoft to Tomatoes</p>
+    </header>
+
+    <div class="container">
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="openTab('reading')">
+                <i class="fa-solid fa-book-open"></i> النص والاستماع
+            </button>
+            <button class="tab-btn" onclick="openTab('translation')">
+                <i class="fa-solid fa-language"></i> الترجمة الكاملة
+            </button>
+            <button class="tab-btn" onclick="openTab('game')">
+                <i class="fa-solid fa-gamepad"></i> لعبة الذاكرة
+            </button>
+        </div>
+
+        <!-- 1. Reading & Listening Section -->
+        <div id="reading" class="section active">
+            <div class="card">
+                <div class="audio-controls">
+                    <button class="audio-btn" id="playBtn" onclick="playStory()">
+                        <i class="fa-solid fa-play"></i> استماع للنص كاملاً
+                    </button>
+                    <button class="audio-btn stop" onclick="stopStory()">
+                        <i class="fa-solid fa-stop"></i> إيقاف
+                    </button>
+                    <div class="speed-control">
+                        <label for="speedRange">السرعة:</label>
+                        <input type="range" id="speedRange" min="0.5" max="1.5" step="0.1" value="0.9" onchange="changeSpeed(this.value)">
+                        <span id="speedVal">0.9x</span>
+                    </div>
+                </div>
+
+                <h2 class="story-title">From Microsoft to Tomatoes</h2>
+                
+                <div class="story-text" id="storyContainer">
+                    <!-- سيتم توليد الكلمات القابلة للنقر عبر الجافاسكريبت -->
+                </div>
+
+                <!-- نافذة الترجمة المنبثقة عند الضغط على كلمة -->
+                <div class="translation-box" id="translationBox">
+                    <div class="trans-content">
+                        <div class="word-info">
+                            <h3>
+                                <span id="selectedWord">Word</span>
+                                <button class="icon-btn" onclick="speakSelectedWord()" title="نطق الكلمة">
+                                    <i class="fa-solid fa-volume-high"></i>
+                                </button>
+                            </h3>
+                            <div class="arabic-trans" id="selectedTranslation">الترجمة</div>
+                            <div class="synonym-info">
+                                <span>مرادف (Synonym): </span>
+                                <strong id="selectedSynonym">Synonym</strong> 
+                                (<span id="selectedSynonymTrans">ترجمة المرادف</span>)
+                                <button class="icon-btn" style="width:30px;height:30px;font-size:0.8rem;display:inline-flex;vertical-align:middle;margin-right:5px;" onclick="speakSelectedSynonym()" title="نطق المرادف">
+                                    <i class="fa-solid fa-volume-high"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Full Arabic Translation Section -->
+        <div id="translation" class="section">
+            <div class="card">
+                <h2 class="story-title" style="direction: rtl; font-family: 'Cairo';">من مايكروسوفت إلى الطماطم (الترجمة الكاملة)</h2>
+                <div class="arabic-story">
+                    <p>في أحد الأيام، أراد رجل عاطل عن العمل التقدم لوظيفة في شركة مايكروسوفت كعامل نظافة. فقال له المدير: "أعطني بريدك الإلكتروني حتى أرسل لك نموذجاً لتعبئته وأخبرك بموعد بدء العمل". قال الرجل إنه لا يملك جهاز كمبيوتر أو عنوان بريد إلكتروني. فقال المدير: "حسناً، هذا يعني أنك فعلياً غير موجود وبالتالي لا يمكن توظيفك".</p>
+                    <p>نظر الرجل إلى آخر 10 جنيهات إسترلينية في محفظته وفكر في شراء طماطم بالجملة. في أقل من ساعتين، باع كل الطماطم بربح 100%. وبتكرار العملية عدة مرات في ذلك اليوم، أنهى يومه بما يقرب من 100 جنيه إسترليني قبل أن ينام تلك الليلة. وبالاستيقاظ مبكراً كل يوم والنوم متأخراً، ضاعف أرباحه بسرعة. وبعد فترة قصيرة اشترى عربة لنقل عدة صناديق من الطماطم.</p>
+                    <p>وبحلول نهاية العام الثاني، أصبح مالكاً لأسطول من الشاحنات ومديراً لطاقم مكون من مائة شخص كانوا عاطلين عن العمل، وجميعهم يبيعون الطماطم.</p>
+                    <p>وتخططاً لمستقبل زوجته وأطفاله، قرر شراء تأمين على الحياة. سأله المستشار عن بريده الإلكتروني لإرسال المستندات النهائية إلكترونياً. عندما رد الرجل بأنه لا يملك بريداً إلكترونياً، أُصيب المستشار بالذهول وقال: "كيف جمعت كل هذه الثروة بدون إنترنت وبريد إلكتروني؟ تخيل أين ستكون الآن لو كنت متصلاً بالإنترنت منذ البداية!"</p>
+                    <p>بعد لحظة من التفكير، أجاب مليونير الطماطم: "كنت سأكون عامل نظافة في مايكروسوفت!"</p>
+                    <p>حتى مع نقص التكنولوجيا، بالعزيمة والمهارات المطلوبة يمكن للمرء أن يصنع فرقاً.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Memory Game Section -->
+        <div id="game" class="section">
+            <div class="card">
+                <div class="game-header">
+                    <div>
+                        <h2 style="color: var(--primary);">لعبة الذاكرة (Memory Game)</h2>
+                        <p style="font-size: 0.9rem; color: var(--text-light);">طابق الكلمة الإنجليزية مع ترجمتها العربية. الكلمات تتجدد كل جولة!</p>
+                    </div>
+                    <div class="game-stats">
+                        <div class="stat-badge">المحاولات: <span id="movesCount">0</span></div>
+                        <div class="stat-badge">الأزواج: <span id="matchesCount">0</span>/6</div>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <button class="restart-btn" onclick="initGame()">
+                        <i class="fa-solid fa-rotate-right"></i> تجديد الكلمات ولعب جولة جديدة
+                    </button>
+                </div>
+
+                <div class="grid" id="gameGrid">
+                    <!-- سيتم توليد البطاقات هنا -->
+                </div>
+
+                <div class="win-message" id="winMessage">
+                    🎉 رائع! لقد أكملت اللعبة بنجاح! اضغط على "تجديد الكلمات" للعب مرة أخرى بكلمات جديدة.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ================= 1. بيانات القصة والكلمات =================
+        const storyText = `One day, an unemployed man went to apply for a job with Microsoft as a cleaner. The manager said: "Let me have your e-mail address, so that I can send you a form to complete and tell you when you can start." The man said that he had no computer or email address. The manager: "Well, then, that means that you virtually don't exist and therefore can't be employed."
+The man looked at the last £10 in his wallet and thought of buying tomatoes in bulk. Within less than 2 hours, he sold all the tomatoes at 100% profit. Repeating the process several times that day, he ended up with almost £100 before going to sleep that night. Getting up early every day and going to bed late, he multiplied his profits quickly. After a short time he bought a cart to transport several dozen boxes of tomatoes.
+By the end of the second year, he became the owner of a fleet of trucks and the manager of a staff of a hundred former unemployed people, all selling tomatoes.
+Planning for the future of his wife and children, he decided to buy life insurance. An adviser asked him for his e-mail address in order to send the final documents electronically. When the man replied that he has no e-mail, the adviser felt astonished and said: "How did you make such wealth without Internet and e-mail? Just imagine where you would be now, if you had been connected to the internet from the very start!"
+After a moment of thought, the tomato millionaire replied:
+"I would be a floor cleaner at Microsoft!"
+Even with the lack of technology, with determination and the required skills one can make a difference.`;
+
+        // قاموس الكلمات: الكلمة -> { ترجمة, مرادف (2-4 كلمات), ترجمة المرادف }
+        const dictionary = {
+            "unemployed": { trans: "عاطل عن العمل", syn: "out of work", synTrans: "بدون عمل" },
+            "apply": { trans: "يتقدم بطلب", syn: "make a request", synTrans: "يقدم طلباً" },
+            "cleaner": { trans: "عامل نظافة", syn: "cleaning person", synTrans: "شخص نظافة" },
+            "manager": { trans: "مدير", syn: "person in charge", synTrans: "الشخص المسؤول" },
+            "address": { trans: "عنوان", syn: "contact details", synTrans: "تفاصيل الاتصال" },
+            "form": { trans: "نموذج / استمارة", syn: "application paper", synTrans: "ورقة طلب" },
+            "complete": { trans: "يكمل / يعبئ", syn: "fill in", synTrans: "يملأ" },
+            "virtually": { trans: "فعلياً / تقريباً", syn: "almost entirely", synTrans: "تقريباً بالكامل" },
+            "exist": { trans: "موجود / يوجد", syn: "be present", synTrans: "يكون حاضراً" },
+            "therefore": { trans: "لذلك / بالتالي", syn: "as a result", synTrans: "كنتيجة لذلك" },
+            "employed": { trans: "موظف / مستخدم", syn: "having a job", synTrans: "يملك وظيفة" },
+            "wallet": { trans: "محفظة نقود", syn: "money holder", synTrans: "حافظة نقود" },
+            "bulk": { trans: "بالجملة / كمية كبيرة", syn: "in large quantities", synTrans: "بكميات كبيرة" },
+            "profit": { trans: "ربح", syn: "financial gain", synTrans: "كسب مالي" },
+            "process": { trans: "عملية", syn: "series of steps", synTrans: "سلسلة خطوات" },
+            "several": { trans: "عدة", syn: "more than two", synTrans: "أكثر من اثنين" },
+            "multiplied": { trans: "ضاعف / كاثر", syn: "increased greatly", synTrans: "زاد بشكل كبير" },
+            "profits": { trans: "الأرباح", syn: "earned money", synTrans: "الأموال المكتسبة" },
+            "cart": { trans: "عربة", syn: "small vehicle", synTrans: "مركبة صغيرة" },
+            "transport": { trans: "ينقل", syn: "carry goods", synTrans: "يحمل بضائع" },
+            "dozen": { trans: "دزينة (12)", syn: "group of twelve", synTrans: "مجموعة من 12" },
+            "owner": { trans: "مالك", syn: "person who owns", synTrans: "الشخص المالك" },
+            "fleet": { trans: "أسطول", syn: "group of vehicles", synTrans: "مجموعة مركبات" },
+            "trucks": { trans: "شاحنات", syn: "heavy vehicles", synTrans: "مركبات ثقيلة" },
+            "staff": { trans: "طاقم العمل", syn: "team of workers", synTrans: "فريق عمل" },
+            "former": { trans: "سابق", syn: "previous before", synTrans: "سابقاً قبل" },
+            "insurance": { trans: "تأمين", syn: "financial protection", synTrans: "حماية مالية" },
+            "adviser": { trans: "مستشار", syn: "expert guide", synTrans: "مرشد خبير" },
+            "documents": { trans: "مستندات", syn: "official papers", synTrans: "أوراق رسمية" },
+            "electronically": { trans: "إلكترونياً", syn: "by digital means", synTrans: "بوسائل رقمية" },
+            "replied": { trans: "أجاب / رد", syn: "answered back", synTrans: "أجاب مجدداً" },
+            "astonished": { trans: "مذهول / مندهش", syn: "very surprised", synTrans: "متفاجئ جداً" },
+            "wealth": { trans: "ثروة", syn: "large amount of money", synTrans: "كمية كبيرة من المال" },
+            "imagine": { trans: "يتخيل", syn: "think about", synTrans: "يفكر في" },
+            "connected": { trans: "متصل", syn: "linked together", synTrans: "مرتبط ببعضه" },
+            "millionaire": { trans: "مليونير", syn: "very rich person", synTrans: "شخص غني جداً" },
+            "determination": { trans: "عزيمة / إصرار", syn: "strong will", synTrans: "إرادة قوية" },
+            "required": { trans: "مطلوب / مطلوبة", syn: "needed for", synTrans: "ضرورية لـ" },
+            "skills": { trans: "مهارات", syn: "practical abilities", synTrans: "قدرات عملية" },
+            "difference": { trans: "فرق / تغيير", syn: "make a change", synTrans: "إحداث تغيير" }
+        };
+
+        // ================= 2. تهيئة النص القابل للنقر =================
+        let selectedWordText = "";
+        let selectedSynText = "";
+
+        function renderStory() {
+            const container = document.getElementById('storyContainer');
+            // تقسيم النص إلى كلمات مع الحفاظ على المسافات وعلامات الترقيم
+            const words = storyText.split(/(\s+)/);
+            
+            words.forEach(part => {
+                if (part.trim() === "") {
+                    container.appendChild(document.createTextNode(part));
+                } else {
+                    // فصل علامات الترقيم عن الكلمة للبحث في القاموس
+                    const cleanWord = part.toLowerCase().replace(/[^a-z-]/g, '');
+                    const span = document.createElement('span');
+                    span.className = 'word';
+                    span.textContent = part;
+                    
+                    if (dictionary[cleanWord]) {
+                        span.dataset.word = cleanWord;
+                        span.onclick = () => selectWord(span, cleanWord);
+                    } else {
+                        // كلمات غير موجودة في القاموس: نعطيها نطقاً عاماً فقط
+                        span.onclick = () => selectWord(span, cleanWord, true);
+                    }
+                    container.appendChild(span);
+                }
+            });
+        }
+
+        function selectWord(element, cleanWord, isFallback = false) {
+            // إزالة التحديد السابق
+            document.querySelectorAll('.word.selected').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+
+            const box = document.getElementById('translationBox');
+            box.classList.add('show');
+
+            selectedWordText = cleanWord;
+
+            if (!isFallback && dictionary[cleanWord]) {
+                const data = dictionary[cleanWord];
+                document.getElementById('selectedWord').textContent = cleanWord;
+                document.getElementById('selectedTranslation').textContent = data.trans;
+                document.getElementById('selectedSynonym').textContent = data.syn;
+                document.getElementById('selectedSynonymTrans').textContent = data.synTrans;
+                selectedSynText = data.syn;
+            } else {
+                document.getElementById('selectedWord').textContent = cleanWord;
+                document.getElementById('selectedTranslation').textContent = "كلمة من النص (اضغط للاستماع)";
+                document.getElementById('selectedSynonym').textContent = "No synonym listed";
+                document.getElementById('selectedSynonymTrans').textContent = "غير مدرج";
+                selectedSynText = cleanWord;
+            }
+
+            // نطق الكلمة تلقائياً
+            speakSelectedWord();
+        }
+
+        // ================= 3. النطق الصوتي (TTS) =================
+        let currentUtterance = null;
+        let speechRate = 0.9;
+
+        function changeSpeed(val) {
+            speechRate = parseFloat(val);
+            document.getElementById('speedVal').textContent = val + 'x';
+        }
+
+        function speakText(text, lang = 'en-US', rate = 0.95) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = lang;
+            utterance.rate = rate;
+            window.speechSynthesis.speak(utterance);
+            return utterance;
+        }
+
+        function playStory() {
+            window.speechSynthesis.cancel();
+            currentUtterance = new SpeechSynthesisUtterance(storyText);
+            currentUtterance.lang = 'en-US';
+            currentUtterance.rate = speechRate;
+            
+            const playBtn = document.getElementById('playBtn');
+            playBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i> جاري القراءة...';
+            
+            currentUtterance.onend = () => {
+                playBtn.innerHTML = '<i class="fa-solid fa-play"></i> استماع للنص كاملاً';
+            };
+            
+            window.speechSynthesis.speak(currentUtterance);
+        }
+
+        function stopStory() {
+            window.speechSynthesis.cancel();
+            document.getElementById('playBtn').innerHTML = '<i class="fa-solid fa-play"></i> استماع للنص كاملاً';
+        }
+
+        function speakSelectedWord() {
+            if (selectedWordText) {
+                speakText(selectedWordText, 'en-GB', 0.9);
+            }
+        }
+
+        function speakSelectedSynonym() {
+            if (selectedSynText) {
+                speakText(selectedSynText, 'en-GB', 0.9);
+            }
+        }
+
+        // ================= 4. التبويبات =================
+        function openTab(tabId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+
+            if (tabId === 'game' && document.querySelectorAll('.memory-card').length === 0) {
+                initGame();
+            }
+        }
+
+        // ================= 5. لعبة الذاكرة المتجددة =================
+        let moves = 0;
+        let matches = 0;
+        let firstCard = null;
+        let secondCard = null;
+        let lockBoard = false;
+
+        // قائمة الكلمات الصالحة للعبة (التي تحتوي على مرادفات وترجمة)
+        const gameWordsPool = Object.keys(dictionary).map(key => ({
+            en: key,
+            ar: dictionary[key].trans
+        }));
+
+        function shuffle(array) {
+            return array.sort(() => Math.random() - 0.5);
+        }
+
+        function initGame() {
+            const grid = document.getElementById('gameGrid');
+            grid.innerHTML = '';
+            moves = 0;
+            matches = 0;
+            firstCard = null;
+            secondCard = null;
+            lockBoard = false;
+
+            document.getElementById('movesCount').textContent = moves;
+            document.getElementById('matchesCount').textContent = matches;
+            document.getElementById('winMessage').style.display = 'none';
+
+            // اختيار 6 كلمات عشوائية في كل مرة
+            const shuffledPool = shuffle([...gameWordsPool]);
+            const selectedPairs = shuffledPool.slice(0, 6);
+
+            let cardsData = [];
+            selectedPairs.forEach(pair => {
+                cardsData.push({ id: pair.en, type: 'en', text: pair.en });
+                cardsData.push({ id: pair.en, type: 'ar', text: pair.ar });
+            });
+
+            cardsData = shuffle(cardsData);
+
+            cardsData.forEach((card, index) => {
+                const cardEl = document.createElement('div');
+                cardEl.className = `memory-card ${card.type}`;
+                cardEl.dataset.id = card.id;
+
+                cardEl.innerHTML = `
+                    <div class="card-inner">
+                        <div class="card-front">
+                            <i class="fa-solid fa-brain"></i>
+                        </div>
+                        <div class="card-back">
+                            ${card.text}
+                        </div>
+                    </div>
+                `;
+
+                cardEl.addEventListener('click', () => flipCard(cardEl, card.type));
+                grid.appendChild(cardEl);
+            });
+        }
+
+        function flipCard(cardEl, type) {
+            if (lockBoard) return;
+            if (cardEl === firstCard) return;
+            if (cardEl.classList.contains('flipped') || cardEl.classList.contains('matched')) return;
+
+            // نطق الكلمة إذا كانت إنجليزية عند كشف البطاقة
+            if (type === 'en') {
+                speakText(cardEl.dataset.id, 'en-GB', 0.9);
+            }
+
+            cardEl.classList.add('flipped');
+
+            if (!firstCard) {
+                firstCard = cardEl;
+                return;
+            }
+
+            secondCard = cardEl;
+            moves++;
+            document.getElementById('movesCount').textContent = moves;
+
+            checkForMatch();
+        }
+
+        function checkForMatch() {
+            const isMatch = firstCard.dataset.id === secondCard.dataset.id;
+
+            if (isMatch) {
+                disableCards();
+            } else {
+                unflipCards();
+            }
+        }
+
+        function disableCards() {
+            firstCard.classList.add('matched');
+            secondCard.classList.add('matched');
+            
+            // نطق الكلمة الإنجليزية مرة أخرى للتأكيد
+            const enWord = firstCard.classList.contains('english') ? firstCard : secondCard;
+            speakText(enWord.dataset.id, 'en-GB', 0.9);
+
+            matches++;
+            document.getElementById('matchesCount').textContent = matches;
+
+            resetBoard();
+
+            if (matches === 6) {
+                document.getElementById('winMessage').style.display = 'block';
+            }
+        }
+
+        function unflipCards() {
+            lockBoard = true;
+            setTimeout(() => {
+                firstCard.classList.remove('flipped');
+                secondCard.classList.remove('flipped');
+                resetBoard();
+            }, 1000);
+        }
+
+        function resetBoard() {
+            [firstCard, secondCard] = [null, null];
+            lockBoard = false;
+        }
+
+        // ================= التشغيل الأولي =================
+        window.onload = () => {
+            renderStory();
+            // تهيئة اللعبة مسبقاً في الخلفية
+            initGame();
+        };
+    </script>
+</body>
+</html>
