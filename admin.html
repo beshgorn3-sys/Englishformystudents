@@ -293,6 +293,42 @@ Which word means "كبير"?,big,small,red,fast,1</div>
           <button class="btn btn-success" onclick="savePassage()">+ حفظ النص وأسئلته في البنك</button>
           <div id="passageImportReport"></div>
 
+          <!-- Dedicated Passage Edit Box (main admin) -->
+          <div id="editPassageCard" class="hidden" style="background:#fffbeb; border:2px solid #f59e0b; border-radius:16px; padding:18px 20px; margin-top:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+              <h3 style="color:#92400e; margin:0;">✏️ تعديل النص وأسئلته ونقله إلى وحدة أخرى</h3>
+              <span class="pill" style="background:#fef3c7; color:#92400e;">وضع التعديل</span>
+            </div>
+
+            <div class="form-group" style="background:#fff; border:1px solid #fde68a; padding:12px 14px; border-radius:12px;">
+              <label for="editPassageUnitInput" style="color:#92400e;">الوحدة التابع لها النص (اختر من الوحدات الحالية أو اكتب اسم وحدة جديدة لنقله إليها)</label>
+              <input type="text" id="editPassageUnitInput" list="unitsDatalist" placeholder="مثال: الوحدة الثالثة" />
+              <div class="hint">💡 لنقل النص وأسئلته إلى وحدة أخرى: غيّر اسم الوحدة هنا ثم اضغط "حفظ التعديلات".</div>
+            </div>
+
+            <div class="form-group">
+              <label for="editPassageTitleInput">عنوان النص</label>
+              <input type="text" id="editPassageTitleInput" />
+            </div>
+            <div class="form-group">
+              <label for="editPassageTextInput">نص المقطع القرائي</label>
+              <textarea id="editPassageTextInput" style="min-height:130px;"></textarea>
+            </div>
+            <div class="form-group" style="background:#fff; border:1px solid #fde68a; padding:12px 14px; border-radius:12px;">
+              <label for="editPassageCsvInput">أسئلة النص كلها بصيغة CSV (يمكنك تعديل أي سؤال أو خيار أو رقم إجابة، حذف سطر، أو إضافة أسطر جديدة)</label>
+              <textarea id="editPassageCsvInput" oninput="updateEditQCount()" style="min-height:170px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace;"></textarea>
+              <div class="hint">كل سطر = سؤال واحد: <span class="mono">نص السؤال,الخيار1,الخيار2,الخيار3,الخيار4,رقم الإجابة (1-4)</span> — <strong id="editQCountLabel">0 سؤال صالح</strong></div>
+            </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-success" onclick="savePassageEdits()" id="saveEditPassageBtn">💾 حفظ التعديلات</button>
+              <button class="btn btn-outline" onclick="previewEditPassageQuestions()">👁️ معاينة الأسئلة قبل الحفظ</button>
+              <button class="btn btn-danger" onclick="cancelPassageEdit()" style="background:#f1f5f9; color:#334155;">إلغاء التعديل</button>
+            </div>
+            <div id="editPassagePreview" style="margin-top:12px;"></div>
+            <div id="editPassageReport"></div>
+          </div>
+
           <div class="divider"></div>
           <h3 style="margin-bottom:12px; color:#0f172a;">النصوص المضافة وأسئلتها</h3>
           <div id="passagesList" class="list"></div>
@@ -1203,9 +1239,136 @@ Which word means "كبير"?,big,small,red,fast,1</div>
                 </div>
               </details>
             </div>
-            <button class="btn btn-danger btn-sm" onclick="deletePassage('${esc(p.id)}')">حذف النص</button>
+            <div class="inline-actions" style="flex-direction:column; align-items:stretch;">
+              ${adminRole === 'main' ? `<button class="btn btn-primary btn-sm" onclick="startEditPassage('${esc(p.id)}')">✏️ تعديل النص وأسئلته</button>` : ''}
+              <button class="btn btn-danger btn-sm" onclick="deletePassage('${esc(p.id)}')">حذف النص</button>
+            </div>
           </div>`;
       }).join('');
+    };
+
+    // ==================== EDIT PASSAGE + ITS QUESTIONS + UNIT ====================
+    let editingPassageId = null;
+
+    function toCsvField(val) {
+      const s = String(val ?? '');
+      return /[",\n\r،]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }
+
+    function questionsToCsv(questions) {
+      return (Array.isArray(questions) ? questions : []).map(q => {
+        const opts = Array.isArray(q.options) ? q.options.slice(0, 4) : [];
+        while (opts.length < 4) opts.push('');
+        return [q.q || '', ...opts, Number(q.answer) || 1].map(toCsvField).join(',');
+      }).join('\n');
+    }
+
+    window.updateEditQCount = function () {
+      const raw = document.getElementById('editPassageCsvInput').value;
+      const { valid } = parseQuestionsCsv(raw);
+      const el = document.getElementById('editQCountLabel');
+      if (el) el.textContent = `${valid.length} سؤال صالح`;
+    };
+
+    window.startEditPassage = function (passageId) {
+      if (adminRole !== 'main') return showToast('⚠️ تعديل النصوص متاح للمدير الرئيسي فقط');
+      const p = getPassages().find(x => x.id === passageId);
+      if (!p) { showToast('⚠️ النص غير موجود'); return; }
+      editingPassageId = p.id;
+      switchBankTab('passage');
+      document.getElementById('editPassageUnitInput').value = p.unit || '';
+      document.getElementById('editPassageTitleInput').value = p.title || '';
+      document.getElementById('editPassageTextInput').value = p.text || '';
+      document.getElementById('editPassageCsvInput').value = questionsToCsv(p.questions);
+      document.getElementById('editPassageReport').innerHTML = '';
+      document.getElementById('editPassagePreview').innerHTML = '';
+      updateEditQCount();
+      document.getElementById('editPassageCard').classList.remove('hidden');
+      document.getElementById('editPassageCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    window.cancelPassageEdit = function () {
+      editingPassageId = null;
+      document.getElementById('editPassageCard').classList.add('hidden');
+      document.getElementById('editPassageReport').innerHTML = '';
+      document.getElementById('editPassagePreview').innerHTML = '';
+    };
+
+    window.previewEditPassageQuestions = function () {
+      const raw = document.getElementById('editPassageCsvInput').value;
+      const { valid, errors } = parseQuestionsCsv(raw);
+      let html = '';
+      if (valid.length) {
+        html += `<div style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:12px 14px;"><strong style="color:#0f172a;">معاينة (${valid.length} سؤال):</strong><div class="list" style="margin-top:10px;">` +
+          valid.map((q, i) => `
+            <div style="padding:8px 10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px;">
+              <strong dir="auto">${i + 1}. ${esc(q.q)}</strong>
+              <div class="q-opts">
+                ${q.options.map((o, oi) => `<div class="q-opt-item ${q.answer === oi + 1 ? 'correct' : ''}" dir="auto">${oi + 1}. ${esc(o)}</div>`).join('')}
+              </div>
+            </div>`).join('') + '</div></div>';
+      }
+      if (errors.length) {
+        html += `<div class="error-list"><strong>⚠️ أسطر بها أخطاء:</strong><br>` +
+          errors.map(e => `السطر ${e.line}: ${esc(e.reason)}`).join('<br>') + '</div>';
+      }
+      document.getElementById('editPassagePreview').innerHTML = html || '<div class="empty">لا توجد أسئلة للمعاينة.</div>';
+    };
+
+    window.savePassageEdits = async function () {
+      if (adminRole !== 'main') return showToast('⚠️ هذه الصلاحية للمدير الرئيسي فقط');
+      if (!editingPassageId) return;
+      const p = getPassages().find(x => x.id === editingPassageId);
+      if (!p) {
+        showToast('⚠️ هذا النص لم يعد موجوداً في قاعدة البيانات');
+        cancelPassageEdit();
+        return;
+      }
+
+      const unit = document.getElementById('editPassageUnitInput').value.trim();
+      const title = document.getElementById('editPassageTitleInput').value.trim();
+      const text = document.getElementById('editPassageTextInput').value.trim();
+      const { valid, errors } = parseQuestionsCsv(document.getElementById('editPassageCsvInput').value);
+      const reportEl = document.getElementById('editPassageReport');
+
+      if (!unit) { showToast('⚠️ اكتب الوحدة التابع لها النص'); document.getElementById('editPassageUnitInput').focus(); return; }
+      if (!title) { showToast('⚠️ اكتب عنوان النص'); document.getElementById('editPassageTitleInput').focus(); return; }
+      if (!text) { showToast('⚠️ أدخل نص المقطع القرائي'); document.getElementById('editPassageTextInput').focus(); return; }
+      if (!valid.length) {
+        reportEl.innerHTML = `<div class="error-list">⚠️ يجب أن يحتوي النص على سؤال واحد صحيح على الأقل.</div>`;
+        return;
+      }
+      // On edit, never silently drop malformed lines (that would accidentally delete user's questions)
+      if (errors.length) {
+        reportEl.innerHTML = `<div class="error-list"><strong>⚠️ لم يتم حفظ التعديلات لوجود أخطاء في صيغة بعض الأسطر (صحّحها أولاً حتى لا تضيع أي أسئلة):</strong><br>` +
+          errors.map(e => `السطر ${e.line}: ${esc(e.reason)}`).join('<br>') + '</div>';
+        reportEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      const btn = document.getElementById('saveEditPassageBtn');
+      btn.disabled = true;
+      try {
+        const movedUnit = (p.unit || '') !== unit;
+        await setDoc(doc(db, 'content', p.id), {
+          unit,
+          title,
+          text,
+          questions: valid
+        }, { merge: true });
+
+        const newUnit = unit;
+        cancelPassageEdit();
+        ensureSelectOption('passageUnitFilter', newUnit);
+        renderPassagesList();
+        renderImportReport('passageImportReport', valid.length, [], `نص "${title}" في وحدة "${newUnit}"${movedUnit ? ' (تم نقله بنجاح إلى الوحدة الجديدة)' : ' (تم تحديث النص وأسئلته)'}`);
+        showToast('✅ تم حفظ تعديلات النص وأسئلته');
+      } catch (e) {
+        console.error(e);
+        showToast('⚠️ تعذر حفظ التعديلات في Firestore');
+      } finally {
+        btn.disabled = false;
+      }
     };
 
     window.appendQuestionsToPassage = async function (passageId) {
