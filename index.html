@@ -51,11 +51,11 @@
 
     .form-group { margin-bottom: 16px; text-align: right; }
     .form-group label { display:block; margin-bottom:7px; font-weight:700; color:#334155; font-size:0.94rem; }
-    input, select {
+    input[type="text"], input[type="password"], select, textarea {
       width:100%; padding:12px 14px; border:1px solid var(--border); border-radius:12px;
       font-size:0.96rem; background:#fff; color:var(--text); outline:none; transition: border-color .18s, box-shadow .18s;
     }
-    input:focus, select:focus { border-color:#93c5fd; box-shadow:0 0 0 4px rgba(37,99,235,0.08); }
+    input:focus, select:focus, textarea:focus { border-color:#93c5fd; box-shadow:0 0 0 4px rgba(37,99,235,0.08); }
     .hint { font-size:0.82rem; color:var(--muted); margin-top:6px; }
 
     .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:11px 18px; border:none; border-radius:12px; font-size:0.94rem; font-weight:800; cursor:pointer; transition: transform .05s, background .18s, opacity .18s; white-space:nowrap; }
@@ -101,7 +101,7 @@
     .list-item { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px 16px; border:1px solid #e2e8f0; border-radius:14px; background:#fbfdff; flex-wrap:wrap; }
     .list-item-main { min-width:0; flex:1; }
     .list-item-title { font-weight:800; color:#0f172a; margin-bottom:4px; }
-    .list-item-meta { font-size:0.84rem; color:var(--muted); }
+    .list-item-meta { font-size:0.84rem; color:var(--muted); display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
     .empty { padding:28px 20px; text-align:center; color:var(--muted); border:1px dashed #cbd5e1; border-radius:14px; background:#f8fafc; }
     .empty .empty-icon { font-size:2rem; margin-bottom:8px; }
 
@@ -114,7 +114,24 @@
     .frame-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; background:#f8fafc; border-bottom:1px solid #e2e8f0; flex-wrap:wrap; }
     .frame-bar-title { font-weight:800; color:#0f172a; font-size:0.95rem; }
     .content-frame { width:100%; min-height:72vh; border:0; background:#fff; }
-    .notice { padding:12px 14px; border-radius:12px; background:var(--amber-light); color:#92400e; border:1px solid #fde68a; font-size:0.9rem; margin-bottom:14px; }
+
+    /* Quiz styles */
+    .passage-card { background:#f8fafc; border:1px solid #cbd5e1; border-right:4px solid var(--primary); border-radius:14px; padding:18px 20px; margin:20px 0 14px; }
+    .passage-card h4 { color:var(--primary-dark); margin-bottom:8px; font-size:1rem; }
+    .passage-text { white-space: pre-wrap; line-height: 1.9; font-size:1.05rem; color:#1e293b; }
+    .quiz-question { background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:18px; margin-bottom:14px; }
+    .quiz-question.unanswered { border-color:#ef4444; background:#fff5f5; }
+    .quiz-q-title { font-weight:800; color:#0f172a; margin-bottom:12px; font-size:1.02rem; }
+    .quiz-q-num { display:inline-flex; align-items:center; justify-content:center; min-width:28px; height:28px; border-radius:50%; background:var(--primary-light); color:var(--primary-dark); margin-left:8px; font-size:0.9rem; }
+    .quiz-options { display:flex; flex-direction:column; gap:8px; }
+    .quiz-opt { display:flex; align-items:center; gap:10px; padding:10px 14px; border:1px solid #e2e8f0; border-radius:10px; cursor:pointer; background:#fff; transition: background .15s, border-color .15s; }
+    .quiz-opt:hover { background:#f8fafc; }
+    .quiz-opt.selected { border-color:var(--primary); background:var(--primary-light); }
+    .quiz-opt.correct { border-color:var(--success); background:var(--success-light); color:#14532d; font-weight:700; }
+    .quiz-opt.wrong { border-color:var(--danger); background:var(--danger-light); color:#7f1d1d; }
+    .quiz-opt input { width:18px; height:18px; accent-color:var(--primary); flex-shrink:0; }
+    .quiz-result { padding:20px; border-radius:14px; text-align:center; margin-bottom:20px; background:linear-gradient(135deg, #eff6ff, #dcfce7); border:1px solid #bfdbfe; }
+    .quiz-result-score { font-size:2.2rem; font-weight:900; color:var(--primary-dark); margin:6px 0; }
 
     .loading { color:var(--muted); padding:10px 0; }
     .small-muted { font-size:0.84rem; color:var(--muted); }
@@ -198,7 +215,7 @@
         <div class="join-row">
           <div class="form-group">
             <label for="joinCodeInput">كود المجموعة</label>
-            <input type="text" id="joinCodeInput" class="mono" placeholder="أدخل كود المجموعة" style="direction:ltr; text-align:left;" onkeydown="if(event.key==='Enter') joinGroupByCode()" />
+            <input type="text" id="joinCodeInput" placeholder="أدخل كود المجموعة" style="direction:ltr; text-align:left;" onkeydown="if(event.key==='Enter') joinGroupByCode()" />
           </div>
           <button class="btn btn-primary" onclick="joinGroupByCode()">انضمام للمجموعة</button>
         </div>
@@ -260,7 +277,7 @@
           <div class="code-gate-row">
             <div class="form-group">
               <label for="testCodeInput">كود الاختبار</label>
-              <input type="text" id="testCodeInput" class="mono" placeholder="مثال: 123456AB" maxlength="8" style="direction:ltr; text-align:left;" onkeydown="if(event.key==='Enter') submitTestCode()" />
+              <input type="text" id="testCodeInput" placeholder="مثال: 123456AB" maxlength="8" style="direction:ltr; text-align:left;" onkeydown="if(event.key==='Enter') submitTestCode()" />
             </div>
             <button class="btn btn-primary" onclick="submitTestCode()">فتح الاختبار</button>
             <button class="btn btn-outline" onclick="closeTestGate()">إلغاء</button>
@@ -269,7 +286,25 @@
         </div>
       </div>
 
-      <!-- Content viewer -->
+      <!-- Built-in Quiz Card -->
+      <div id="quizCard" class="card hidden">
+        <div class="page-head">
+          <div>
+            <h2 class="section-title" id="quizTitle">الاختبار</h2>
+            <p class="section-desc" style="margin-bottom:0;" id="quizMeta"></p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="closeQuiz()">إغلاق الاختبار</button>
+        </div>
+        <div id="quizResultBox" class="quiz-result hidden"></div>
+        <div id="quizQuestionsWrap"></div>
+        <div id="quizMsg" class="msg msg-error hidden"></div>
+        <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-success" id="submitQuizBtn" onclick="submitQuiz()">تسليم الاختبار وعرض النتيجة</button>
+          <button class="btn btn-outline" onclick="closeQuiz()">رجوع</button>
+        </div>
+      </div>
+
+      <!-- Content viewer (external HTML pages) -->
       <div id="viewerCard" class="card hidden">
         <div class="frame-bar" style="border:1px solid #e2e8f0; border-radius:14px 14px 0 0; border-bottom:0;">
           <div class="frame-bar-title" id="viewerTitle">المحتوى</div>
@@ -291,8 +326,9 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
-      getFirestore, doc, setDoc, getDoc, addDoc,
-      collection, getDocs, onSnapshot, query, where, serverTimestamp
+      getFirestore, doc, setDoc, getDoc,
+      collection, getDocs, onSnapshot, query, where,
+      serverTimestamp, arrayUnion
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -309,13 +345,14 @@
     const db = getFirestore(app);
 
     const SESSION_KEY = 'student_session_v1';
-    let currentUser = null; // { usernameLower, username, name }
-    let myMemberships = []; // [{id, groupId, groupName, groupCode}]
-    let groupsMap = {};     // groupId -> group data
-    let activeGroup = null; // {id, name, code}
+    let currentUser = null;
+    let myMemberships = [];
+    let groupsMap = {};
+    let activeGroup = null;
     let activeTab = 'tests';
-    let groupContent = [];  // content items for active group
-    let pendingTest = null; // content item waiting for code
+    let groupContent = [];
+    let pendingTest = null;
+    let currentQuiz = null; // { test, submitted: bool, answers: {idx: answerNum} }
     let unsubMemberships = null;
     let unsubGroups = null;
     let unsubContent = null;
@@ -334,12 +371,8 @@
         .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
-    function normalizeUsername(u) {
-      return String(u || '').trim().toLowerCase();
-    }
-    function isValidUsername(u) {
-      return /^[a-zA-Z0-9._-]{3,30}$/.test(u);
-    }
+    function normalizeUsername(u) { return String(u || '').trim().toLowerCase(); }
+    function isValidUsername(u) { return /^[a-zA-Z0-9._-]{3,30}$/.test(u); }
 
     function showMsg(id, text, type) {
       const el = document.getElementById(id);
@@ -361,7 +394,6 @@
     }
     function clearSession() { localStorage.removeItem(SESSION_KEY); }
 
-    // Auth tab switching
     window.switchAuthTab = function (tab) {
       const isLogin = tab === 'login';
       document.getElementById('authTabLogin').classList.toggle('active', isLogin);
@@ -371,7 +403,6 @@
       hideMsg('loginMsg'); hideMsg('registerMsg');
     };
 
-    // Simple hash for password (not perfect security, but avoids plain text in DB)
     async function hashPassword(password) {
       const enc = new TextEncoder().encode(password);
       const buf = await crypto.subtle.digest('SHA-256', enc);
@@ -399,10 +430,7 @@
 
         const passwordHash = await hashPassword(pass);
         await setDoc(ref, {
-          name,
-          username: usernameRaw,
-          usernameLower,
-          passwordHash,
+          name, username: usernameRaw, usernameLower, passwordHash,
           createdAt: serverTimestamp(),
           createdAtText: new Date().toLocaleString('ar-EG')
         });
@@ -449,6 +477,7 @@
       activeGroup = null;
       groupContent = [];
       pendingTest = null;
+      currentQuiz = null;
       if (unsubMemberships) { unsubMemberships(); unsubMemberships = null; }
       if (unsubGroups) { unsubGroups(); unsubGroups = null; }
       if (unsubContent) { unsubContent(); unsubContent = null; }
@@ -460,6 +489,7 @@
       document.getElementById('loginPassword').value = '';
       closeViewer();
       closeTestGate();
+      closeQuiz();
       showToast('تم تسجيل الخروج');
     };
 
@@ -478,12 +508,10 @@
       if (unsubMemberships) unsubMemberships();
       if (unsubGroups) unsubGroups();
 
-      // Listen to groups (to resolve names/codes)
       unsubGroups = onSnapshot(collection(db, 'groups'), (snap) => {
         groupsMap = {};
         snap.forEach(d => { groupsMap[d.id] = { id: d.id, ...d.data() }; });
         renderMyGroups();
-        // refresh active group header if open
         if (activeGroup && groupsMap[activeGroup.id]) {
           activeGroup = { ...activeGroup, ...groupsMap[activeGroup.id] };
           document.getElementById('groupTitle').textContent = activeGroup.name || 'المجموعة';
@@ -491,15 +519,10 @@
         }
       });
 
-      // Listen to my memberships
       const qMem = query(collection(db, 'memberships'), where('usernameLower', '==', currentUser.usernameLower));
       unsubMemberships = onSnapshot(qMem, (snap) => {
         myMemberships = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderMyGroups();
-        // If active group was removed, go back
-        if (activeGroup && !myMemberships.find(m => m.groupId === activeGroup.id)) {
-          // keep viewing but warn softly; do not force
-        }
       }, (err) => {
         console.error(err);
         showToast('⚠️ تعذر تحميل المجموعات. تحقق من Firestore Rules.');
@@ -515,7 +538,6 @@
         return;
       }
       empty.classList.add('hidden');
-      // dedupe by groupId
       const seen = new Set();
       const unique = [];
       for (const m of myMemberships) {
@@ -548,14 +570,12 @@
       if (!currentUser) return showMsg('joinMsg', '⚠️ يجب تسجيل الدخول أولاً.', 'error');
 
       try {
-        // find group by code
         const q = query(collection(db, 'groups'), where('code', '==', code));
         const snap = await getDocs(q);
         if (snap.empty) return showMsg('joinMsg', '⚠️ كود المجموعة غير صحيح.', 'error');
         const gDoc = snap.docs[0];
         const g = { id: gDoc.id, ...gDoc.data() };
 
-        // check if already joined
         const memId = `${currentUser.usernameLower}__${g.id}`;
         const memRef = doc(db, 'memberships', memId);
         const memSnap = await getDoc(memRef);
@@ -586,7 +606,6 @@
     window.openGroup = function (groupId) {
       const g = groupsMap[groupId];
       if (!g) { showToast('⚠️ المجموعة غير متاحة'); return; }
-      // membership guard (client-side)
       const isMember = myMemberships.find(m => m.groupId === groupId);
       if (!isMember) { showToast('⚠️ يجب الانضمام للمجموعة أولاً بالكود'); return; }
 
@@ -597,6 +616,7 @@
       document.getElementById('groupPage').classList.remove('hidden');
       closeViewer();
       closeTestGate();
+      closeQuiz();
       switchTab('tests');
       subscribeGroupContent(groupId);
     };
@@ -606,8 +626,10 @@
       activeGroup = null;
       groupContent = [];
       pendingTest = null;
+      currentQuiz = null;
       closeViewer();
       closeTestGate();
+      closeQuiz();
       document.getElementById('groupPage').classList.add('hidden');
       document.getElementById('groupsPage').classList.remove('hidden');
     };
@@ -617,6 +639,7 @@
       const q = query(collection(db, 'content'), where('groupId', '==', groupId));
       unsubContent = onSnapshot(q, (snap) => {
         groupContent = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+          .filter(c => c.tab === 'tests' || c.tab === 'texts' || c.tab === 'exercises')
           .sort((a,b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
         renderActiveTab();
       }, (err) => {
@@ -631,9 +654,9 @@
         document.getElementById('tabBtn-' + t).classList.toggle('active', t === tab);
         document.getElementById('tabContent-' + t).classList.toggle('hidden', t !== tab);
       });
-      // hide viewer/gate when switching tabs
       closeViewer();
       closeTestGate();
+      closeQuiz();
       renderActiveTab();
     };
 
@@ -650,16 +673,23 @@
         el.innerHTML = '<div class="empty"><div class="empty-icon">📝</div><div>لا توجد اختبارات في هذه المجموعة حالياً.</div></div>';
         return;
       }
-      el.innerHTML = items.map((item, idx) => `
-        <div class="list-item">
-          <div class="list-item-main">
-            <div class="list-item-title">${idx + 1}. ${esc(item.title || 'اختبار')}</div>
-            <div class="list-item-meta">يتطلب كود اختبار للدخول</div>
-          </div>
-          <div>
-            <button class="btn btn-primary btn-sm" onclick="requestTestOpen('${esc(item.id)}')">دخول الاختبار</button>
-          </div>
-        </div>`).join('');
+      el.innerHTML = items.map((item, idx) => {
+        const isQuiz = Array.isArray(item.questions) && item.questions.length > 0;
+        const badge = isQuiz ? `اختبار إلكتروني (${item.questions.length} سؤال)` : 'صفحة اختبار خارجية';
+        return `
+          <div class="list-item">
+            <div class="list-item-main">
+              <div class="list-item-title">${idx + 1}. ${esc(item.title || 'اختبار')}</div>
+              <div class="list-item-meta">
+                <span class="group-code">${badge}</span>
+                <span>يتطلب كود اختبار للدخول</span>
+              </div>
+            </div>
+            <div>
+              <button class="btn btn-primary btn-sm" onclick="requestTestOpen('${esc(item.id)}')">دخول الاختبار</button>
+            </div>
+          </div>`;
+      }).join('');
     }
 
     function renderSimpleList(tab, containerId, label, icon) {
@@ -673,7 +703,7 @@
         <div class="list-item">
           <div class="list-item-main">
             <div class="list-item-title">${idx + 1}. ${esc(item.title || label)}</div>
-            <div class="list-item-meta">صفحة HTML</div>
+            <div class="list-item-meta">${item.kind === 'text_post' ? 'نص مضاف مباشرة' : 'صفحة HTML'}</div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="btn btn-primary btn-sm" onclick="openContentItem('${esc(item.id)}')">فتح</button>
@@ -690,6 +720,7 @@
       hideMsg('testGateMsg');
       document.getElementById('testGateCard').classList.remove('hidden');
       closeViewer();
+      closeQuiz();
       document.getElementById('testGateCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
       document.getElementById('testCodeInput').focus();
     };
@@ -710,8 +741,13 @@
       if (!expected) return showMsg('testGateMsg', '⚠️ هذا الاختبار لا يملك كوداً مضبوطاً. راجع المدير.', 'error');
       if (entered !== expected) return showMsg('testGateMsg', '⚠️ كود الاختبار غير صحيح.', 'error');
 
-      openViewer(pendingTest.title || 'اختبار', pendingTest.url);
+      const test = pendingTest;
       closeTestGate();
+      if (Array.isArray(test.questions) && test.questions.length > 0) {
+        startQuiz(test);
+      } else {
+        openViewer(test.title || 'اختبار', test.url);
+      }
       showToast('✅ تم فتح الاختبار');
     };
 
@@ -719,13 +755,39 @@
       const item = groupContent.find(c => c.id === itemId);
       if (!item) { showToast('⚠️ العنصر غير موجود'); return; }
       if (item.tab === 'tests') { requestTestOpen(itemId); return; }
+      if (item.kind === 'text_post') {
+        openTextPost(item);
+        return;
+      }
       openViewer(item.title || 'المحتوى', item.url);
     };
+
+    function openTextPost(item) {
+      // Show direct text content inside a modal-like viewer card without iframe
+      document.getElementById('viewerTitle').textContent = item.title || 'نص';
+      const frame = document.getElementById('contentFrame');
+      frame.src = 'about:blank';
+      // Replace iframe display with direct content container
+      closeViewer();
+      document.getElementById('viewerTitle').textContent = item.title || 'نص';
+      document.getElementById('viewerOpenNew').href = '#';
+      document.getElementById('viewerOpenNew').onclick = (e) => { e.preventDefault(); };
+      const wrap = document.querySelector('#viewerCard .frame-wrap');
+      wrap.innerHTML = `<div class="passage-card" style="margin:14px;"><div class="passage-text" dir="auto">${esc(item.textBody || '')}</div></div>`;
+      document.getElementById('viewerCard').classList.remove('hidden');
+      document.getElementById('viewerCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
 
     function openViewer(title, url) {
       const safeUrl = String(url || '').trim();
       if (!safeUrl) { showToast('⚠️ رابط الصفحة غير متوفر.'); return; }
+      const wrap = document.querySelector('#viewerCard .frame-wrap');
+      // restore iframe if replaced by direct text
+      if (!wrap.querySelector('iframe')) {
+        wrap.innerHTML = '<iframe id="contentFrame" class="content-frame" title="المحتوى" loading="lazy"></iframe>';
+      }
       document.getElementById('viewerTitle').textContent = title;
+      document.getElementById('viewerOpenNew').onclick = null;
       const frame = document.getElementById('contentFrame');
       frame.src = safeUrl;
       const openNew = document.getElementById('viewerOpenNew');
@@ -735,14 +797,161 @@
     }
 
     window.closeViewer = function () {
-      const frame = document.getElementById('contentFrame');
-      frame.src = 'about:blank';
+      const wrap = document.querySelector('#viewerCard .frame-wrap');
+      if (wrap) {
+        const frame = document.getElementById('contentFrame');
+        if (frame) frame.src = 'about:blank';
+        wrap.innerHTML = '<iframe id="contentFrame" class="content-frame" title="المحتوى" loading="lazy"></iframe>';
+      }
       document.getElementById('viewerCard').classList.add('hidden');
     };
 
-    // Expose needed functions
-    window.registerStudent = window.registerStudent;
-    window.loginStudent = window.loginStudent;
+    // ==================== QUIZ ENGINE ====================
+    function startQuiz(test) {
+      currentQuiz = { test, submitted: false, answers: {} };
+      document.getElementById('quizTitle').textContent = test.title || 'اختبار';
+      document.getElementById('quizMeta').textContent = `عدد الأسئلة: ${test.questions.length} سؤال — اختر إجابة واحدة لكل سؤال ثم اضغط تسليم الاختبار.`;
+      document.getElementById('quizResultBox').classList.add('hidden');
+      document.getElementById('submitQuizBtn').classList.remove('hidden');
+      hideMsg('quizMsg');
+      renderQuizQuestions();
+      document.getElementById('quizCard').classList.remove('hidden');
+      document.getElementById('quizCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderQuizQuestions() {
+      if (!currentQuiz) return;
+      const test = currentQuiz.test;
+      const passages = Array.isArray(test.passages) ? test.passages : [];
+      const passageMap = {};
+      passages.forEach(p => { passageMap[p.id] = p; });
+      const wrap = document.getElementById('quizQuestionsWrap');
+      let html = '';
+      let lastPassageKey = '__none__';
+
+      test.questions.forEach((q, idx) => {
+        const pid = q.passageId || '__general__';
+        if (pid !== '__general__' && pid !== lastPassageKey) {
+          const p = passageMap[pid];
+          if (p) {
+            html += `<div class="passage-card">
+              <h4 dir="auto">${esc(p.title || 'نص القراءة')}</h4>
+              <div class="passage-text" dir="auto">${esc(p.text || '')}</div>
+            </div>`;
+          }
+        }
+        lastPassageKey = pid;
+
+        const opts = Array.isArray(q.options) ? q.options : [];
+        html += `<div class="quiz-question" id="qbox_${idx}">
+          <div class="quiz-q-title" dir="auto"><span class="quiz-q-num">${idx + 1}</span>${esc(q.q || '')}</div>
+          <div class="quiz-options" id="qopts_${idx}">`;
+        opts.forEach((optText, oIdx) => {
+          const optNum = oIdx + 1; // 1..4
+          html += `<label class="quiz-opt" id="qopt_${idx}_${optNum}" dir="auto">
+            <input type="radio" name="quiz_q_${idx}" value="${optNum}" onchange="onQuizOptionChange(${idx}, ${optNum})" />
+            <span>${esc(optText)}</span>
+          </label>`;
+        });
+        html += `</div></div>`;
+      });
+      wrap.innerHTML = html;
+    }
+
+    window.onQuizOptionChange = function (qIdx, optNum) {
+      if (!currentQuiz || currentQuiz.submitted) return;
+      currentQuiz.answers[qIdx] = optNum;
+      const box = document.getElementById('qbox_' + qIdx);
+      if (box) box.classList.remove('unanswered');
+      const opts = document.querySelectorAll(`#qopts_${qIdx} .quiz-opt`);
+      opts.forEach(el => el.classList.remove('selected'));
+      const chosen = document.getElementById(`qopt_${qIdx}_${optNum}`);
+      if (chosen) chosen.classList.add('selected');
+    };
+
+    window.submitQuiz = async function () {
+      if (!currentQuiz || currentQuiz.submitted) return;
+      hideMsg('quizMsg');
+      const test = currentQuiz.test;
+      const total = test.questions.length;
+      const unanswered = [];
+      for (let i = 0; i < total; i++) {
+        if (!currentQuiz.answers[i]) unanswered.push(i);
+      }
+      if (unanswered.length) {
+        showMsg('quizMsg', `⚠️ يرجى الإجابة على جميع الأسئلة. بقيت ${unanswered.length} أسئلة بدون إجابة.`, 'error');
+        unanswered.forEach(i => document.getElementById('qbox_' + i)?.classList.add('unanswered'));
+        document.getElementById('qbox_' + unanswered[0])?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      currentQuiz.submitted = true;
+      let score = 0;
+      for (let i = 0; i < total; i++) {
+        const q = test.questions[i];
+        const selected = Number(currentQuiz.answers[i]);
+        const correct = Number(q.answer);
+        if (selected === correct) score++;
+        const qbox = document.getElementById('qbox_' + i);
+        if (qbox) {
+          qbox.querySelectorAll('input[type="radio"]').forEach(r => r.disabled = true);
+          qbox.querySelectorAll('.quiz-opt').forEach(el => el.classList.remove('selected'));
+        }
+        const correctEl = document.getElementById(`qopt_${i}_${correct}`);
+        if (correctEl) correctEl.classList.add('correct');
+        if (selected !== correct) {
+          const wrongEl = document.getElementById(`qopt_${i}_${selected}`);
+          if (wrongEl) wrongEl.classList.add('wrong');
+        }
+      }
+
+      const percent = total ? Math.round((score / total) * 100) : 0;
+      let msg = 'أحسنت!';
+      if (percent >= 90) msg = 'ممتاز! درجة رائعة 🌟';
+      else if (percent >= 75) msg = 'جيد جداً! 👏';
+      else if (percent >= 50) msg = 'جيد، يمكنك التحسن أكثر 💪';
+      else msg = 'حاول مرة أخرى واجتهد أكثر 📚';
+
+      const resBox = document.getElementById('quizResultBox');
+      resBox.innerHTML = `
+        <div style="font-weight:800; color:#334155;">${esc(msg)}</div>
+        <div class="quiz-result-score">${score} / ${total}</div>
+        <div style="font-weight:700; color:#1e40af;">النسبة المئوية: ${percent}%</div>
+        <div class="small-muted" style="margin-top:8px;">اللون الأخضر = الإجابة الصحيحة، اللون الأحمر = اختيارك الخاطئ.</div>`;
+      resBox.classList.remove('hidden');
+      document.getElementById('submitQuizBtn').classList.add('hidden');
+      resBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      // Save result to student's membership record (no extra Firestore rules needed)
+      try {
+        if (activeGroup && currentUser) {
+          const memId = `${currentUser.usernameLower}__${activeGroup.id}`;
+          const entry = {
+            testId: test.id,
+            testTitle: test.title || 'اختبار',
+            score,
+            total,
+            percent,
+            groupId: activeGroup.id,
+            groupName: activeGroup.name || '',
+            studentName: currentUser.name || '',
+            time: new Date().toLocaleString('ar-EG'),
+            timestamp: Date.now()
+          };
+          await setDoc(doc(db, 'memberships', memId), {
+            quizResults: arrayUnion(entry)
+          }, { merge: true });
+        }
+      } catch (e) {
+        console.error('Failed to save quiz result', e);
+      }
+    };
+
+    window.closeQuiz = function () {
+      currentQuiz = null;
+      document.getElementById('quizCard').classList.add('hidden');
+      document.getElementById('quizQuestionsWrap').innerHTML = '';
+    };
 
     // Auto-restore session
     async function boot() {
@@ -760,7 +969,6 @@
           }
         } catch (e) {
           console.error('Session restore failed', e);
-          // fall back to showing login (offline etc.)
         }
         clearSession();
       }
