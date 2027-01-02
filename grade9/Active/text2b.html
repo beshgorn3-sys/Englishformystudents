@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pay It Forward | Ultimate Interactive Pro Lesson</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #0ea5e9;
+            --primary-dark: #0284c7;
+            --secondary: #10b981;
+            --accent: #f43f5e;
+            --warning: #f59e0b;
+            --purple: #8b5cf6;
+            --bg: #f0f9ff;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --shadow: 0 10px 25px -5px rgba(14, 165, 233, 0.12);
+            --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            padding-bottom: 60px;
+            overflow-x: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 50%, #38bdf8 100%);
+            color: white;
+            text-align: center;
+            padding: 35px 20px 45px;
+            border-bottom-left-radius: 40px;
+            border-bottom-right-radius: 40px;
+            box-shadow: 0 10px 30px rgba(14, 165, 233, 0.3);
+        }
+
+        header h1 { font-family: 'Poppins', sans-serif; font-size: 2rem; font-weight: 700; }
+        header p { font-size: 1.05rem; opacity: 0.95; margin-top: 5px; }
+
+        .container { max-width: 1100px; margin: -25px auto 0; padding: 0 15px; position: relative; z-index: 2; }
+
+        /* Global Audio Bar */
+        .global-audio-bar {
+            background: white;
+            border-radius: 16px;
+            padding: 12px 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #bae6fd;
+        }
+
+        .audio-bar-left { display: flex; align-items: center; gap: 10px; color: var(--primary-dark); font-weight: 700; }
+
+        .speed-control { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 600; color: var(--primary-dark); }
+        .speed-control input[type="range"] { accent-color: var(--primary); cursor: pointer; width: 110px; }
+
+        /* Tabs */
+        .tabs { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 25px; }
+
+        .tab-btn {
+            background: var(--card-bg);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 16px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            font-size: 0.92rem;
+            color: var(--text);
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .tab-btn:hover { transform: translateY(-3px); color: var(--primary); }
+        .tab-btn.active { background: var(--primary); color: white; box-shadow: 0 10px 25px rgba(14, 165, 233, 0.4); }
+
+        .section { display: none; animation: fadeIn 0.4s ease; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card { background: var(--card-bg); border-radius: 24px; padding: 30px; box-shadow: var(--shadow); margin-bottom: 25px; }
+
+        .section-title {
+            font-family: 'Poppins', sans-serif;
+            color: var(--primary);
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 3px solid #e0f2fe;
+            padding-bottom: 12px;
+        }
+
+        /* Reading Controls & Text */
+        .audio-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            background: linear-gradient(135deg, #e0f2fe, #f0f9ff);
+            padding: 18px 25px;
+            border-radius: 18px;
+            margin-bottom: 25px;
+            border: 1px solid #bae6fd;
+        }
+
+        .audio-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+
+        .audio-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.25s;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+        }
+
+        .audio-btn:hover { background: var(--primary-dark); transform: translateY(-2px); }
+        .audio-btn.stop { background: var(--accent); }
+        .audio-btn.stop:hover { background: #e11d48; }
+
+        .story-text {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.18rem;
+            line-height: 2.3;
+            text-align: justify;
+            direction: ltr;
+            color: #334155;
+        }
+
+        .word {
+            cursor: pointer;
+            padding: 2px 5px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            display: inline-block;
+        }
+
+        .word:hover { background: #bae6fd; color: var(--primary-dark); transform: translateY(-1px); }
+        .word.selected { background: var(--primary) !important; color: white !important; font-weight: 600; }
+
+        /* Key words mini cards */
+        .kw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px; margin-top: 20px; }
+        .kw-card { background: #f0f9ff; border: 2px solid #bae6fd; border-radius: 16px; padding: 15px; cursor: pointer; transition: 0.2s; }
+        .kw-card:hover { transform: translateY(-3px); border-color: var(--primary); }
+        .kw-word { font-family: 'Poppins', sans-serif; font-weight: 700; color: var(--primary-dark); font-size: 1.2rem; direction: ltr; }
+        .kw-def { font-family: 'Poppins', sans-serif; font-size: 0.9rem; color: var(--text-light); direction: ltr; margin: 5px 0; }
+        .kw-ar { font-weight: 700; color: var(--secondary); background: #ecfdf5; padding: 4px 10px; border-radius: 8px; display: inline-block; font-size: 0.95rem; }
+
+        /* Popup Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            padding: 20px;
+        }
+
+        .modal-overlay.show { opacity: 1; pointer-events: auto; }
+
+        .word-modal {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 28px;
+            width: 100%;
+            max-width: 520px;
+            padding: 30px;
+            box-shadow: var(--shadow-lg);
+            transform: translateY(40px) scale(0.95);
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+        }
+
+        .modal-overlay.show .word-modal { transform: translateY(0) scale(1); }
+
+        .word-modal::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--primary), #ec4899, var(--secondary));
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 16px; left: 16px;
+            background: #f1f5f9;
+            border: none;
+            width: 38px; height: 38px;
+            border-radius: 50%;
+            cursor: pointer;
+            color: var(--text-light);
+            font-size: 1.1rem;
+        }
+
+        .modal-close:hover { background: var(--accent); color: white; transform: rotate(90deg); }
+
+        .modal-word-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; direction: ltr; padding-top: 10px; }
+        .modal-word-title { font-family: 'Poppins', sans-serif; font-size: 2rem; font-weight: 700; color: var(--primary); }
+        .modal-translation { font-size: 1.5rem; font-weight: 700; color: var(--secondary); background: #ecfdf5; padding: 12px 20px; border-radius: 14px; text-align: center; margin-bottom: 18px; border: 1px solid #a7f3d0; }
+        .modal-synonym-box { background: #f8fafc; border-right: 4px solid var(--warning); padding: 15px 18px; border-radius: 12px; margin-bottom: 20px; }
+        .modal-synonym-box .label { font-size: 0.85rem; color: var(--text-light); margin-bottom: 4px; }
+        .modal-synonym-box .syn-en { font-family: 'Poppins', sans-serif; font-size: 1.2rem; font-weight: 600; color: var(--text); direction: ltr; }
+        .modal-synonym-box .syn-ar { font-size: 1.05rem; color: var(--primary); font-weight: 600; }
+        .modal-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+        .modal-btn { flex: 1; min-width: 130px; padding: 12px 18px; border: none; border-radius: 12px; font-family: 'Cairo', sans-serif; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .modal-btn.speak-word { background: var(--primary); color: white; }
+        .modal-btn.speak-syn { background: #e0f2fe; color: var(--primary-dark); }
+
+        /* Matching & Exercises Styles */
+        .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+        @media (max-width: 700px) { .match-grid { grid-template-columns: 1fr; } }
+
+        .match-col-header {
+            background: var(--primary);
+            color: white;
+            text-align: center;
+            padding: 10px;
+            border-radius: 12px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .match-item {
+            background: white;
+            border: 2px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.95rem;
+            transition: 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .match-item.ltr { direction: ltr; text-align: left; }
+        .match-item:hover:not(.matched) { border-color: var(--primary); background: #f0f9ff; }
+        .match-item.selected { background: #e0f2fe; border-color: var(--primary); box-shadow: 0 4px 12px rgba(14,165,233,0.2); }
+        .match-item.matched { background: #d1fae5; border-color: var(--secondary); color: #065f46; pointer-events: none; }
+        .match-item.error { border-color: var(--accent); background: #fee2e2; animation: shake 0.4s; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        /* True / False Styles */
+        .tf-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 18px 22px;
+            margin-bottom: 16px;
+        }
+
+        .tf-sentence {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.08rem;
+            direction: ltr;
+            text-align: left;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .tf-ar {
+            font-size: 0.98rem;
+            color: var(--text-light);
+            margin-bottom: 12px;
+            background: #e0f2fe;
+            padding: 6px 12px;
+            border-radius: 8px;
+        }
+
+        .tf-btns { display: flex; gap: 12px; }
+
+        .tf-btn {
+            padding: 8px 24px;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            background: white;
+            transition: 0.2s;
+        }
+
+        .tf-btn:hover:not(.disabled) { border-color: var(--primary); background: #f0f9ff; }
+        .tf-btn.correct { background: #d1fae5; border-color: var(--secondary); color: #065f46; }
+        .tf-btn.wrong { background: #fee2e2; border-color: var(--accent); color: #991b1b; }
+        .tf-btn.disabled { pointer-events: none; }
+
+        .feedback-box { margin-top: 12px; padding: 10px 14px; border-radius: 10px; font-size: 0.95rem; font-weight: 600; display: none; }
+        .feedback-box.ok { background: #d1fae5; color: #065f46; display: block; }
+        .feedback-box.err { background: #fee2e2; color: #991b1b; display: block; }
+
+        /* Sentence Builder */
+        .target-sentence-box {
+            min-height: 80px;
+            background: white;
+            border: 2px dashed var(--primary);
+            border-radius: 16px;
+            padding: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            direction: ltr;
+            margin-bottom: 20px;
+        }
+        .target-sentence-box.correct { border-color: var(--secondary); background: #ecfdf5; }
+
+        .word-bank { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; direction: ltr; margin-bottom: 20px; }
+
+        .word-chip {
+            background: white;
+            border: 2px solid var(--primary);
+            color: var(--primary-dark);
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 10px rgba(14, 165, 233, 0.15);
+        }
+
+        .word-chip:hover { transform: translateY(-3px); background: var(--primary); color: white; }
+        .word-chip.placed { background: #e0f2fe; border-color: var(--primary-dark); }
+
+        /* Quiz Styles */
+        .quiz-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 20px; }
+        .quiz-progress-bar { width: 100%; height: 10px; background: #e2e8f0; border-radius: 10px; overflow: hidden; margin-bottom: 25px; }
+        .quiz-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--secondary)); transition: width 0.4s ease; }
+
+        .question-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 20px; padding: 25px; margin-bottom: 20px; }
+        .q-number { display: inline-block; background: var(--primary); color: white; padding: 4px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 700; margin-bottom: 12px; }
+        .q-text-en { font-family: 'Poppins', sans-serif; font-size: 1.15rem; font-weight: 600; color: var(--text); direction: ltr; text-align: left; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .q-text-ar { font-size: 1.05rem; color: var(--text-light); margin-bottom: 18px; background: #e0f2fe; padding: 8px 14px; border-radius: 10px; }
+
+        .options-list { display: flex; flex-direction: column; gap: 12px; }
+        .option-btn { background: white; border: 2px solid #e2e8f0; border-radius: 14px; padding: 12px 16px; cursor: pointer; text-align: right; transition: all 0.2s; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-family: 'Cairo', sans-serif; font-size: 1rem; }
+        .option-btn:hover:not(.disabled) { border-color: var(--primary); background: #f0f9ff; }
+        .option-btn.disabled { cursor: default; pointer-events: none; }
+        .option-btn.correct { background: #d1fae5; border-color: var(--secondary); color: #065f46; }
+        .option-btn.wrong { background: #fee2e2; border-color: var(--accent); color: #991b1b; }
+        .option-content { display: flex; flex-direction: column; text-align: left; direction: ltr; flex: 1; }
+        .option-en { font-family: 'Poppins', sans-serif; font-weight: 600; color: var(--text); }
+        .option-ar { font-size: 0.9rem; color: var(--text-light); direction: rtl; text-align: right; margin-top: 2px; }
+
+        .speak-q-btn, .speak-opt-btn, .speak-btn {
+            background: #e0f2fe;
+            color: var(--primary-dark);
+            border: none;
+            width: 34px; height: 34px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+        .speak-q-btn:hover, .speak-opt-btn:hover, .speak-btn:hover { background: var(--primary); color: white; }
+
+        .quiz-summary { text-align: center; padding: 30px; background: linear-gradient(135deg, #e0f2fe, #ecfdf5); border-radius: 20px; display: none; }
+        .summary-score { font-size: 3rem; font-weight: 800; color: var(--primary); margin: 10px 0; }
+
+        .restart-btn { background: var(--secondary); color: white; border: none; padding: 12px 24px; border-radius: 12px; font-family: 'Cairo', sans-serif; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); }
+        .restart-btn:hover { background: #059669; transform: translateY(-2px); }
+
+        /* Memory Game */
+        .game-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; }
+        .game-stats { display: flex; gap: 12px; flex-wrap: wrap; }
+        .stat-badge { background: #e0f2fe; color: var(--primary-dark); padding: 8px 16px; border-radius: 12px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+        .game-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; max-width: 750px; margin: 0 auto; }
+        .memory-card { height: 110px; perspective: 1000px; cursor: pointer; }
+        .card-inner { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 16px; box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+        .memory-card.flipped .card-inner, .memory-card.matched .card-inner { transform: rotateY(180deg); }
+        .card-front, .card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 16px; display: flex; align-items: center; justify-content: center; padding: 10px; text-align: center; font-weight: 700; }
+        .card-front { background: linear-gradient(135deg, #0ea5e9, #38bdf8); color: white; font-size: 1.6rem; }
+        .card-back { background: #ffffff; border: 2px solid var(--primary); color: var(--text); transform: rotateY(180deg); font-size: 1rem; }
+        .memory-card.english .card-back { font-family: 'Poppins', sans-serif; direction: ltr; color: var(--primary-dark); }
+        .memory-card.matched .card-back { background: #d1fae5; border-color: var(--secondary); color: #065f46; }
+        .win-message { text-align: center; font-size: 1.3rem; color: var(--secondary); font-weight: 800; margin-top: 25px; padding: 20px; background: #ecfdf5; border-radius: 16px; border: 2px dashed var(--secondary); display: none; }
+
+        .arabic-story { font-size: 1.15rem; line-height: 2; text-align: justify; }
+        .arabic-story p { margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px dashed #e2e8f0; }
+
+        @media (max-width: 600px) {
+            header h1 { font-size: 1.5rem; }
+            .story-text { font-size: 1rem; }
+            .game-grid { gap: 10px; }
+            .memory-card { height: 90px; }
+            .card-back { font-size: 0.85rem; }
+            .card { padding: 20px; }
+            .audio-controls { flex-direction: column; align-items: stretch; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Creativity & Initiatives</h1>
+        <p>Module 1 - Unit 2 | Pay It Forward (Ultimate Interactive)</p>
+    </header>
+
+    <div class="container">
+        <!-- Global Audio Bar -->
+        <div class="global-audio-bar">
+            <div class="audio-bar-left">
+                <i class="fa-solid fa-headphones"></i>
+                <span>اضغط على أي كلمة أو جملة أو خيار لسماع نطقه</span>
+            </div>
+            <div class="speed-control">
+                <label for="speedRange"><i class="fa-solid fa-gauge-high"></i> سرعة النطق:</label>
+                <input type="range" id="speedRange" min="0.5" max="1.5" step="0.1" value="0.9" oninput="changeSpeed(this.value)">
+                <span id="speedVal">0.9x</span>
+                <button class="audio-btn stop" style="padding: 6px 12px; font-size: 0.85rem;" onclick="stopSpeech()">
+                    <i class="fa-solid fa-stop"></i> إيقاف
+                </button>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="openTab('reading', this)">
+                <i class="fa-solid fa-book-open"></i> النص والاستماع
+            </button>
+            <button class="tab-btn" onclick="openTab('matching', this)">
+                <i class="fa-solid fa-link"></i> نشاط التوصيل
+            </button>
+            <button class="tab-btn" onclick="openTab('truefalse', this)">
+                <i class="fa-solid fa-scale-balanced"></i> صح أم خطأ (T/F)
+            </button>
+            <button class="tab-btn" onclick="openTab('sentenceGame', this)">
+                <i class="fa-solid fa-puzzle-piece"></i> ترتيب الجمل
+            </button>
+            <button class="tab-btn" onclick="openTab('memory', this)">
+                <i class="fa-solid fa-brain"></i> لعبة الذاكرة (4×4)
+            </button>
+            <button class="tab-btn" onclick="openTab('quiz', this)">
+                <i class="fa-solid fa-clipboard-question"></i> الاختبار (50 سؤالاً)
+            </button>
+            <button class="tab-btn" onclick="openTab('translation', this)">
+                <i class="fa-solid fa-language"></i> الترجمة الكاملة
+            </button>
+        </div>
+
+        <!-- 1. Reading Section -->
+        <div id="reading" class="section active">
+            <div class="card">
+                <div class="audio-controls">
+                    <div class="audio-btns">
+                        <button class="audio-btn" id="playBtn" onclick="playStory()">
+                            <i class="fa-solid fa-play"></i> استماع للنص كاملاً
+                        </button>
+                        <button class="audio-btn stop" onclick="stopSpeech()">
+                            <i class="fa-solid fa-stop"></i> إيقاف
+                        </button>
+                    </div>
+                </div>
+
+                <h2 class="section-title" style="direction: ltr; font-family: 'Poppins';">Pay It Forward</h2>
+                <div class="story-text" id="storyContainer"></div>
+
+                <h3 style="color: var(--primary-dark); margin-top: 30px; margin-bottom: 10px;">Key Words (الكلمات المفتاحية - اضغط للاستماع)</h3>
+                <div class="kw-grid" id="keywordsGrid"></div>
+            </div>
+        </div>
+
+        <!-- 2. Matching Section (Words + Sentence Halves) -->
+        <div id="matching" class="section">
+            <div class="card">
+                <h2 class="section-title"><i class="fa-solid fa-link"></i> نشاط التوصيل (Matching Activities)</h2>
+                
+                <h3 style="color: var(--primary-dark); margin-bottom: 12px;">1) طابق الكلمة الإنجليزية مع معناها العربي:</h3>
+                <div class="match-grid">
+                    <div>
+                        <div class="match-col-header">English Words</div>
+                        <div id="matchWordsEn"></div>
+                    </div>
+                    <div>
+                        <div class="match-col-header">المعاني العربية</div>
+                        <div id="matchWordsAr"></div>
+                    </div>
+                </div>
+                <div style="text-align: center; margin-top: 15px;">
+                    <button class="restart-btn" onclick="initWordMatch()"><i class="fa-solid fa-rotate-right"></i> إعادة خلط الكلمات</button>
+                </div>
+
+                <hr style="margin: 35px 0; border: 1px dashed #bae6fd;">
+
+                <h3 style="color: var(--primary-dark); margin-bottom: 12px;">2) صل بداية الجملة من النص بتتمتها الصحيحة:</h3>
+                <div class="match-grid">
+                    <div>
+                        <div class="match-col-header">Sentence Beginnings (A)</div>
+                        <div id="matchSentA"></div>
+                    </div>
+                    <div>
+                        <div class="match-col-header">Sentence Endings (B)</div>
+                        <div id="matchSentB"></div>
+                    </div>
+                </div>
+                <div style="text-align: center; margin-top: 15px;">
+                    <button class="restart-btn" onclick="initSentenceMatch()"><i class="fa-solid fa-rotate-right"></i> إعادة خلط الجمل</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. True / False Section -->
+        <div id="truefalse" class="section">
+            <div class="card">
+                <h2 class="section-title"><i class="fa-solid fa-scale-balanced"></i> أسئلة صح أم خطأ (True / False)</h2>
+                <p style="color: var(--text-light); margin-bottom: 20px;">اقرأ العبارة واستمع لها، ثم اختر True (صحيح) أو False (خطأ).</p>
+                <div id="tfContainer"></div>
+                <div class="quiz-summary" id="tfSummary" style="margin-top:20px;">
+                    <h3>نتيجة نشاط صح أم خطأ</h3>
+                    <div class="summary-score" id="tfScore">0 / 10</div>
+                    <button class="restart-btn" style="margin: 0 auto;" onclick="renderTrueFalse()">
+                        <i class="fa-solid fa-rotate-right"></i> إعادة النشاط
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Sentence Builder Game -->
+        <div id="sentenceGame" class="section">
+            <div class="card">
+                <h2 class="section-title"><i class="fa-solid fa-puzzle-piece"></i> لعبة ترتيب الجمل (Sentence Builder)</h2>
+                <p style="color: var(--text-light); margin-bottom: 15px;">رتّب الكلمات لتكوين جملة صحيحة من النص. اضغط على الكلمة في البنك لإضافتها، أو في الأعلى لإزالتها.</p>
+                
+                <div style="background:#f0f9ff; border:2px solid #bae6fd; border-radius:14px; padding:12px 16px; margin-bottom:15px; text-align:center;">
+                    <span style="font-weight:700; color:var(--primary-dark);">💡 الترجمة المساعدة: </span>
+                    <span id="sbHintAr" style="font-weight:700; color:var(--secondary);"></span>
+                </div>
+
+                <div class="target-sentence-box" id="targetSentenceBox"></div>
+                <div class="word-bank" id="wordBank"></div>
+
+                <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+                    <button class="restart-btn" onclick="checkSentenceBuilder()"><i class="fa-solid fa-check"></i> تحقق من الإجابة</button>
+                    <button class="restart-btn" style="background:var(--warning);" onclick="clearSentenceBuilder()"><i class="fa-solid fa-eraser"></i> مسح</button>
+                    <button class="restart-btn" style="background:var(--primary);" onclick="nextSentenceBuilder()"><i class="fa-solid fa-forward"></i> جملة جديدة</button>
+                </div>
+                <div id="sbFeedback" style="text-align:center; font-weight:700; font-size:1.15rem; margin-top:15px; min-height:30px;"></div>
+            </div>
+        </div>
+
+        <!-- 5. Memory Game Section -->
+        <div id="memory" class="section">
+            <div class="card">
+                <div class="game-header">
+                    <div>
+                        <h2 style="color: var(--primary);">لعبة الذاكرة (Memory Game 4×4)</h2>
+                        <p style="font-size: 0.9rem; color: var(--text-light);">16 مربعاً (4×4) — طابق الكلمة الإنجليزية مع ترجمتها. الكلمات تتجدد كل جولة!</p>
+                    </div>
+                    <div class="game-stats">
+                        <div class="stat-badge"><i class="fa-solid fa-hand-pointer"></i> المحاولات: <span id="movesCount">0</span></div>
+                        <div class="stat-badge"><i class="fa-solid fa-check-double"></i> الأزواج: <span id="matchesCount">0</span>/8</div>
+                        <div class="stat-badge"><i class="fa-solid fa-clock"></i> الوقت: <span id="timerCount">00:00</span></div>
+                    </div>
+                </div>
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <button class="restart-btn" onclick="initGame()"><i class="fa-solid fa-rotate-right"></i> تجديد الكلمات وجولة جديدة</button>
+                </div>
+                <div class="game-grid" id="gameGrid"></div>
+                <div class="win-message" id="winMessage">🎉 رائع! أكملت جميع الأزواج الثمانية بنجاح!</div>
+            </div>
+        </div>
+
+        <!-- 6. Quiz Section (50 Questions, 5 per round) -->
+        <div id="quiz" class="section">
+            <div class="card">
+                <div class="quiz-header">
+                    <div>
+                        <h2 style="color: var(--primary);">الاختبار التفاعلي الشامل (50 سؤالاً)</h2>
+                        <p style="font-size: 0.9rem; color: var(--text-light);">5 أسئلة عشوائية متجددة في كل مرة — الخيارات مخلوطة عشوائياً بالكامل مع النطق والترجمة.</p>
+                    </div>
+                    <button class="restart-btn" onclick="initQuiz()"><i class="fa-solid fa-rotate-right"></i> اختبار جديد (5 أسئلة)</button>
+                </div>
+                <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizProgressFill"></div></div>
+                <div id="quizContainer"></div>
+                <div class="quiz-summary" id="quizSummary">
+                    <h3>نتيجة الاختبار</h3>
+                    <div class="summary-score" id="summaryScore">0 / 5</div>
+                    <p id="summaryMessage" style="font-size: 1.1rem; margin-bottom: 20px;"></p>
+                    <button class="restart-btn" style="margin: 0 auto;" onclick="initQuiz()"><i class="fa-solid fa-rotate-right"></i> اختبار جديد</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. Translation Section -->
+        <div id="translation" class="section">
+            <div class="card">
+                <h2 class="section-title" style="font-family: 'Cairo';">ادفعها للأمام (Pay It Forward) - الترجمة الكاملة</h2>
+                <div class="arabic-story">
+                    <p>في 27 مارس 2013، أطلق جون سويني، وهو سباك من أيرلندا، صفحة على فيسبوك تُدعى "قهوة معلّقة" (Suspended Coffees). كانت رسالته بسيطة: اشترِ فنجان قهوة لشخص غريب، لأن فعل اللطف يمكن أن يغيّر حياة ويُحدث فرقاً. بعد ثماني ساعات، حظيت الصفحة بأكثر من 20,000 إعجاب.</p>
+                    <p>القهوة المعلّقة هي تقليد قادم من نابولي بإيطاليا، ويعود تاريخه إلى القرن العشرين. عندما يشتري العملاء قهوة، فإنهم يدفعون أيضاً مقدماً مقابل فنجان قهوة ليُقدَّم لشخص آخر؛ عادةً شخص لا يستطيع تحمّل تكلفته. نُسيَت هذه المبادرة، لكنها أُعيد إحياؤها في عام 2011. وهكذا بدأ "يوم القهوة المعلّقة" يُحتفل به كل شهر ديسمبر.</p>
+                    <p>يمكنك شراؤها لأي شخص محتاج. يمكن أن تكون للشخص المشرد الذي تمر به كل يوم في الشارع، أو لطالب مرهق في منتصف امتحاناته. قد يكون رجلاً حسن المظهر لا تظن من مظهره أنه محتاج، لكنه ربما في شهره الثالث من البحث عن عمل. ليس من شأننا الحكم - إذا طلب أحدهم، فهو إذاً في حاجة - ولا حاجة لسيرة ذاتية!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popup Modal -->
+    <div class="modal-overlay" id="wordModalOverlay" onclick="closeModalOnOverlay(event)">
+        <div class="word-modal">
+            <button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+            <div class="modal-word-header">
+                <span class="modal-word-title" id="modalWord">Word</span>
+                <button class="modal-btn speak-word" style="flex: 0 0 auto; min-width: auto; padding: 10px 16px;" onclick="speakModalWord()">
+                    <i class="fa-solid fa-volume-high"></i> نطق الكلمة
+                </button>
+            </div>
+            <div class="modal-translation" id="modalTranslation">الترجمة</div>
+            <div class="modal-synonym-box">
+                <div class="label">المرادف (Synonym) وترجمته:</div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <div>
+                        <div class="syn-en" id="modalSynonym">Synonym</div>
+                        <div class="syn-ar" id="modalSynonymTrans">ترجمة المرادف</div>
+                    </div>
+                    <button class="modal-btn speak-syn" style="flex: 0 0 auto; min-width: auto; padding: 8px 14px;" onclick="speakModalSynonym()">
+                        <i class="fa-solid fa-volume-high"></i> نطق المرادف
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ================= 1. Story & Dictionary =================
+        const storyText = `On March 27, 2013, John Sweeney, a plumber from Ireland, started a Facebook page called Suspended Coffees. His message was simple: Buy a cup of coffee for a stranger, because an act of kindness can change a life and make a difference. Eight hours later, the page had attracted more than 20,000 likes.
+Suspended coffee is a tradition that comes from Naples, Italy, and dates back to the 20th century. When customers buy coffee, they also pay in advance for a cup to be given to somebody else; usually someone who otherwise couldn't afford it. This initiative was forgotten, but then it revived again in 2011. That's when "Suspended Coffee Day" started to be celebrated each December.
+You can buy it for anyone in need. It can be for the homeless person you pass by every day on the street, a stressed student in the middle of exams. It may be a well-dressed man whom you may not think from his appearance that he's in need but he may be in his third month of job hunting. It's not up to us to judge - if someone asks, then they're in need - no CV required.`;
+
+        const dictionary = {
+            "march": { trans: "مارس (شهر)", syn: "third month", synTrans: "الشهر الثالث" },
+            "plumber": { trans: "سباك", syn: "pipe repairer", synTrans: "مصلح أنابيب" },
+            "ireland": { trans: "أيرلندا", syn: "European island", synTrans: "جزيرة أوروبية" },
+            "started": { trans: "بدأ / أطلق", syn: "set up", synTrans: "أنشأ" },
+            "facebook": { trans: "فيسبوك", syn: "social network", synTrans: "شبكة تواصل" },
+            "page": { trans: "صفحة", syn: "web page", synTrans: "صفحة ويب" },
+            "called": { trans: "تُدعى / تسمى", syn: "named as", synTrans: "باسم" },
+            "suspended": { trans: "معلّق", syn: "paused for a while", synTrans: "متوقف لفترة" },
+            "coffees": { trans: "قهوة (أكواب)", syn: "hot drinks", synTrans: "مشروبات ساخنة" },
+            "message": { trans: "رسالة", syn: "main idea", synTrans: "فكرة رئيسية" },
+            "simple": { trans: "بسيط", syn: "easy to understand", synTrans: "سهل الفهم" },
+            "buy": { trans: "يشتري", syn: "pay for", synTrans: "يدفع مقابل" },
+            "cup": { trans: "فنجان / كوب", syn: "small container", synTrans: "وعاء صغير" },
+            "coffee": { trans: "قهوة", syn: "hot beverage", synTrans: "مشروب ساخن" },
+            "stranger": { trans: "غريب", syn: "unknown person", synTrans: "شخص غير معروف" },
+            "act": { trans: "فعل / عمل", syn: "deed done", synTrans: "عمل تم" },
+            "kindness": { trans: "لطف", syn: "good treatment", synTrans: "معاملة طيبة" },
+            "change": { trans: "يغيّر", syn: "make different", synTrans: "يجعل مختلفاً" },
+            "life": { trans: "حياة", syn: "living state", synTrans: "حالة معيشة" },
+            "make": { trans: "يصنع / يُحدث", syn: "create with", synTrans: "ينشئ بـ" },
+            "difference": { trans: "فرق", syn: "make a change", synTrans: "إحداث تغيير" },
+            "eight": { trans: "ثمانية", syn: "number eight", synTrans: "الرقم ثمانية" },
+            "hours": { trans: "ساعات", syn: "time periods", synTrans: "فترات زمنية" },
+            "later": { trans: "لاحقاً", syn: "after that", synTrans: "بعد ذلك" },
+            "attracted": { trans: "جذبت", syn: "drew attention", synTrans: "لفتت الانتباه" },
+            "more": { trans: "أكثر", syn: "greater amount", synTrans: "كمية أكبر" },
+            "than": { trans: "من (للمقارنة)", syn: "compared to", synTrans: "مقارنة بـ" },
+            "likes": { trans: "إعجابات", syn: "positive reactions", synTrans: "ردود فعل إيجابية" },
+            "tradition": { trans: "تقليد", syn: "custom followed", synTrans: "عرف متبع" },
+            "comes": { trans: "يأتي", syn: "originates from", synTrans: "ينشأ من" },
+            "naples": { trans: "نابولي", syn: "Italian city", synTrans: "مدينة إيطالية" },
+            "italy": { trans: "إيطاليا", syn: "European country", synTrans: "دولة أوروبية" },
+            "dates": { trans: "يعود تاريخه", syn: "goes back", synTrans: "يرجع للوراء" },
+            "back": { trans: "يعود / خلف", syn: "return to", synTrans: "عودة إلى" },
+            "century": { trans: "قرن", syn: "hundred years", synTrans: "مائة عام" },
+            "customers": { trans: "عملاء", syn: "buyers of goods", synTrans: "مشترو البضائع" },
+            "pay": { trans: "يدفع", syn: "give money", synTrans: "يعطي مالاً" },
+            "advance": { trans: "مقدماً", syn: "beforehand payment", synTrans: "دفع مسبق" },
+            "given": { trans: "يُعطى", syn: "handed over", synTrans: "يُسلّم" },
+            "somebody": { trans: "شخص ما", syn: "someone else", synTrans: "شخص آخر" },
+            "else": { trans: "آخر", syn: "other than", synTrans: "غير" },
+            "usually": { trans: "عادةً", syn: "most of the time", synTrans: "معظم الوقت" },
+            "someone": { trans: "شخص ما", syn: "a person", synTrans: "إنسان ما" },
+            "otherwise": { trans: "وإلا / خلاف ذلك", syn: "if not so", synTrans: "إن لم يكن كذلك" },
+            "couldn't": { trans: "لم يستطع", syn: "was unable to", synTrans: "كان غير قادر" },
+            "afford": { trans: "يتحمل التكلفة", syn: "have enough money", synTrans: "يملك مالاً كافياً" },
+            "initiative": { trans: "مبادرة", syn: "new plan", synTrans: "خطة جديدة" },
+            "forgotten": { trans: "منسي", syn: "left behind", synTrans: "متروك خلف" },
+            "revived": { trans: "أُعيد إحياؤه", syn: "brought back to life", synTrans: "أُعيد للحياة" },
+            "again": { trans: "مرة أخرى", syn: "once more", synTrans: "مرة إضافية" },
+            "celebrated": { trans: "يُحتفل به", syn: "honored with events", synTrans: "يُكرم بفعاليات" },
+            "each": { trans: "كل", syn: "every one", synTrans: "كل واحد" },
+            "december": { trans: "ديسمبر", syn: "last month", synTrans: "الشهر الأخير" },
+            "anyone": { trans: "أي شخص", syn: "any person", synTrans: "أي إنسان" },
+            "need": { trans: "حاجة", syn: "in need of help", synTrans: "بحاجة للمساعدة" },
+            "homeless": { trans: "مشرد", syn: "without a home", synTrans: "بدون منزل" },
+            "person": { trans: "شخص", syn: "human being", synTrans: "إنسان" },
+            "pass": { trans: "يمر", syn: "go by", synTrans: "يمضي بجانب" },
+            "every": { trans: "كل", syn: "each single", synTrans: "كل فرد" },
+            "street": { trans: "شارع", syn: "public road", synTrans: "طريق عام" },
+            "stressed": { trans: "مرهق / متوتر", syn: "under pressure", synTrans: "تحت ضغط" },
+            "student": { trans: "طالب", syn: "learner at school", synTrans: "متعلم في مدرسة" },
+            "middle": { trans: "منتصف", syn: "center part", synTrans: "الجزء الأوسط" },
+            "exams": { trans: "امتحانات", syn: "official tests", synTrans: "اختبارات رسمية" },
+            "well-dressed": { trans: "حسن المظهر", syn: "neatly clothed", synTrans: "يرتدي ملابس أنيقة" },
+            "appearance": { trans: "مظهر", syn: "outward look", synTrans: "نظرة ظاهرية" },
+            "third": { trans: "الثالث", syn: "number three", synTrans: "الرقم ثلاثة" },
+            "month": { trans: "شهر", syn: "period of weeks", synTrans: "فترة أسابيع" },
+            "job": { trans: "وظيفة", syn: "work position", synTrans: "منصب عمل" },
+            "hunting": { trans: "بحث / صيد", syn: "looking for", synTrans: "البحث عن" },
+            "judge": { trans: "يحكم", syn: "form an opinion", synTrans: "يكوّن رأياً" },
+            "asks": { trans: "يطلب / يسأل", syn: "requests help", synTrans: "يطلب مساعدة" },
+            "cv": { trans: "سيرة ذاتية", syn: "resume document", synTrans: "مستند سيرة ذاتية" },
+            "required": { trans: "مطلوب", syn: "needed for", synTrans: "ضروري لـ" }
+        };
+
+        const pageKeyWords = [
+            { word: "pay forward", def: "pay in advance", ar: "يدفع مقدماً / يدفعها للأمام" },
+            { word: "plumber", def: "a person whose job is to repair water pipes, toilets, etc", ar: "سباك" },
+            { word: "suspended", def: "stopped for a while", ar: "معلّق / متوقف لفترة" },
+            { word: "afford", def: "to have enough money to pay for something", ar: "يتحمل التكلفة" },
+            { word: "revive", def: "to bring something back after it has not been used or existed for a period of time", ar: "يُعيد إحياء" },
+            { word: "job hunting", def: "the act of looking for work", ar: "البحث عن عمل" }
+        ];
+
+        // ================= 2. Fisher-Yates Shuffle =================
+        function shuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // ================= 3. Speech & Modal =================
+        let speechRate = 0.9;
+        let selectedWordText = "";
+        let selectedSynText = "";
+
+        function changeSpeed(val) { speechRate = parseFloat(val); document.getElementById('speedVal').textContent = val + 'x'; }
+        function stopSpeech() { window.speechSynthesis.cancel(); document.getElementById('playBtn').innerHTML = '<i class="fa-solid fa-play"></i> استماع للنص كاملاً'; }
+
+        function speakText(text, lang = 'en-GB', rate = null) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = lang;
+            u.rate = rate || speechRate;
+            window.speechSynthesis.speak(u);
+            return u;
+        }
+
+        function openModal(element, cleanWord, isFallback = false) {
+            document.querySelectorAll('.word.selected').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedWordText = cleanWord;
+
+            if (!isFallback && dictionary[cleanWord]) {
+                const data = dictionary[cleanWord];
+                document.getElementById('modalWord').textContent = cleanWord;
+                document.getElementById('modalTranslation').textContent = data.trans;
+                document.getElementById('modalSynonym').textContent = data.syn;
+                document.getElementById('modalSynonymTrans').textContent = data.synTrans;
+                selectedSynText = data.syn;
+            } else {
+                document.getElementById('modalWord').textContent = cleanWord;
+                document.getElementById('modalTranslation').textContent = "كلمة من النص";
+                document.getElementById('modalSynonym').textContent = "No synonym listed";
+                document.getElementById('modalSynonymTrans').textContent = "غير مدرج";
+                selectedSynText = cleanWord;
+            }
+
+            document.getElementById('wordModalOverlay').classList.add('show');
+            speakText(selectedWordText, 'en-GB', 0.9);
+        }
+
+        function closeModal() {
+            document.getElementById('wordModalOverlay').classList.remove('show');
+            document.querySelectorAll('.word.selected').forEach(el => el.classList.remove('selected'));
+        }
+
+        function closeModalOnOverlay(event) { if (event.target.id === 'wordModalOverlay') closeModal(); }
+        function speakModalWord() { if (selectedWordText) speakText(selectedWordText, 'en-GB', 0.9); }
+        function speakModalSynonym() { if (selectedSynText) speakText(selectedSynText, 'en-GB', 0.9); }
+
+        function showPageModal(word, trans, def) {
+            selectedWordText = word;
+            document.getElementById('modalWord').textContent = word;
+            document.getElementById('modalTranslation').textContent = trans;
+            document.getElementById('modalSynonym').textContent = def;
+            document.getElementById('modalSynonymTrans').textContent = "(Definition / تعريف)";
+            selectedSynText = word;
+            document.getElementById('wordModalOverlay').classList.add('show');
+        }
+
+        // ================= 4. Render Story & Key Words =================
+        function renderStory() {
+            const container = document.getElementById('storyContainer');
+            container.innerHTML = '';
+            const words = storyText.split(/(\s+)/);
+            
+            words.forEach(part => {
+                if (part.trim() === "") {
+                    container.appendChild(document.createTextNode(part));
+                } else {
+                    const cleanWord = part.toLowerCase().replace(/[^a-z-]/g, '');
+                    const span = document.createElement('span');
+                    span.className = 'word';
+                    span.textContent = part;
+                    
+                    if (dictionary[cleanWord]) {
+                        span.dataset.word = cleanWord;
+                        span.onclick = () => openModal(span, cleanWord);
+                    } else {
+                        span.onclick = () => openModal(span, cleanWord, true);
+                    }
+                    container.appendChild(span);
+                }
+            });
+        }
+
+        function renderKeyWords() {
+            const grid = document.getElementById('keywordsGrid');
+            grid.innerHTML = '';
+            pageKeyWords.forEach(kw => {
+                const card = document.createElement('div');
+                card.className = 'kw-card';
+                card.innerHTML = `
+                    <div class="kw-word">${kw.word} <i class="fa-solid fa-volume-high" style="font-size:0.9rem;"></i></div>
+                    <div class="kw-def">${kw.def}</div>
+                    <div class="kw-ar">${kw.ar}</div>
+                `;
+                card.onclick = () => {
+                    showPageModal(kw.word, kw.ar, kw.def);
+                    speakText(kw.word, 'en-GB');
+                };
+                grid.appendChild(card);
+            });
+        }
+
+        function playStory() {
+            const btn = document.getElementById('playBtn');
+            btn.innerHTML = '<i class="fa-solid fa-volume-high"></i> جاري القراءة...';
+            const u = speakText(storyText, 'en-GB');
+            u.onend = () => { btn.innerHTML = '<i class="fa-solid fa-play"></i> استماع للنص كاملاً'; };
+        }
+
+        // ================= 5. Tabs =================
+        function openTab(tabId, btn) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            if (btn) btn.classList.add('active');
+            if (tabId === 'memory' && document.querySelectorAll('.memory-card').length === 0) initGame();
+        }
+
+        // ================= 6. Matching Activities =================
+        const wordMatchData = [
+            { en: "plumber", ar: "سباك" },
+            { en: "suspended", ar: "معلّق" },
+            { en: "afford", ar: "يتحمل التكلفة" },
+            { en: "revived", ar: "أُعيد إحياؤه" },
+            { en: "initiative", ar: "مبادرة" },
+            { en: "stranger", ar: "غريب" },
+            { en: "stressed", ar: "مرهق / متوتر" },
+            { en: "homeless", ar: "مشرد" }
+        ];
+
+        let selWordEn = null, selWordAr = null;
+        function initWordMatch() {
+            const colEn = document.getElementById('matchWordsEn');
+            const colAr = document.getElementById('matchWordsAr');
+            colEn.innerHTML = ''; colAr.innerHTML = '';
+            selWordEn = null; selWordAr = null;
+
+            shuffle(wordMatchData).forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'match-item ltr';
+                div.innerHTML = `<span>${item.en}</span><i class="fa-solid fa-volume-high" style="color:var(--primary);"></i>`;
+                div.dataset.key = item.en;
+                div.onclick = () => {
+                    speakText(item.en, 'en-GB');
+                    if (selWordEn) selWordEn.classList.remove('selected');
+                    selWordEn = div; div.classList.add('selected');
+                    checkWordMatch();
+                };
+                colEn.appendChild(div);
+            });
+
+            shuffle(wordMatchData).forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'match-item';
+                div.textContent = item.ar;
+                div.dataset.key = item.en;
+                div.onclick = () => {
+                    if (selWordAr) selWordAr.classList.remove('selected');
+                    selWordAr = div; div.classList.add('selected');
+                    checkWordMatch();
+                };
+                colAr.appendChild(div);
+            });
+        }
+
+        function checkWordMatch() {
+            if (!selWordEn || !selWordAr) return;
+            const en = selWordEn, ar = selWordAr;
+            if (en.dataset.key === ar.dataset.key) {
+                en.classList.remove('selected'); ar.classList.remove('selected');
+                en.classList.add('matched'); ar.classList.add('matched');
+                speakText(en.dataset.key, 'en-GB');
+            } else {
+                en.classList.add('error'); ar.classList.add('error');
+                setTimeout(() => { en.classList.remove('error', 'selected'); ar.classList.remove('error', 'selected'); }, 500);
+            }
+            selWordEn = null; selWordAr = null;
+        }
+
+        const sentenceMatchData = [
+            { a: "John Sweeney started a Facebook page", b: "called Suspended Coffees.", fullAr: "أطلق جون سويني صفحة فيسبوك تُدعى القهوة المعلقة." },
+            { a: "Suspended coffee is a tradition", b: "that comes from Naples, Italy.", fullAr: "القهوة المعلقة تقليد قادم من نابولي بإيطاليا." },
+            { a: "The initiative was forgotten,", b: "but it revived again in 2011.", fullAr: "نُسيت المبادرة، لكنها أُعيد إحياؤها في 2011." },
+            { a: "It's not up to us to judge -", b: "if someone asks, then they're in need.", fullAr: "ليس من شأننا الحكم - إذا طلب أحدهم فهو محتاج." },
+            { a: "You can buy it for anyone in need,", b: "like a homeless person or a stressed student.", fullAr: "يمكنك شراؤها لأي شخص محتاج، مثل مشرد أو طالب مرهق." }
+        ];
+
+        let selSentA = null, selSentB = null;
+        function initSentenceMatch() {
+            const colA = document.getElementById('matchSentA');
+            const colB = document.getElementById('matchSentB');
+            colA.innerHTML = ''; colB.innerHTML = '';
+            selSentA = null; selSentB = null;
+
+            shuffle(sentenceMatchData).forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'match-item ltr';
+                div.innerHTML = `<span>${item.a}</span><i class="fa-solid fa-volume-high" style="color:var(--primary);"></i>`;
+                div.dataset.key = item.a;
+                div.onclick = () => {
+                    speakText(item.a, 'en-GB');
+                    if (selSentA) selSentA.classList.remove('selected');
+                    selSentA = div; div.classList.add('selected');
+                    checkSentMatch();
+                };
+                colA.appendChild(div);
+            });
+
+            shuffle(sentenceMatchData).forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'match-item ltr';
+                div.innerHTML = `<span>${item.b}</span><i class="fa-solid fa-volume-high" style="color:var(--primary);"></i>`;
+                div.dataset.key = item.a;
+                div.dataset.fullAr = item.fullAr;
+                div.onclick = () => {
+                    if (selSentB) selSentB.classList.remove('selected');
+                    selSentB = div; div.classList.add('selected');
+                    checkSentMatch();
+                };
+                colB.appendChild(div);
+            });
+        }
+
+        function checkSentMatch() {
+            if (!selSentA || !selSentB) return;
+            const a = selSentA, b = selSentB;
+            if (a.dataset.key === b.dataset.key) {
+                a.classList.remove('selected'); b.classList.remove('selected');
+                a.classList.add('matched'); b.classList.add('matched');
+                const fullSentence = a.textContent + " " + b.textContent;
+                speakText(fullSentence, 'en-GB');
+            } else {
+                a.classList.add('error'); b.classList.add('error');
+                setTimeout(() => { a.classList.remove('error', 'selected'); b.classList.remove('error', 'selected'); }, 500);
+            }
+            selSentA = null; selSentB = null;
+        }
+
+        // ================= 7. True / False Activity =================
+        const tfData = [
+            { en: "John Sweeney was a plumber from Ireland.", ar: "كان جون سويني سباكاً من أيرلندا.", correct: true, exp: "صحيح: ذُكر في بداية النص أنه سباك من أيرلندا." },
+            { en: "John Sweeney started the Facebook page in 2011.", ar: "أطلق جون سويني صفحة الفيسبوك في عام 2011.", correct: false, exp: "خطأ: أطلقها في 27 مارس 2013." },
+            { en: "The page attracted more than 20,000 likes in eight hours.", ar: "جذبت الصفحة أكثر من 20,000 إعجاب خلال ثماني ساعات.", correct: true, exp: "صحيح: بعد ثماني ساعات وصلت إلى أكثر من 20,000 إعجاب." },
+            { en: "Suspended coffee comes from Naples, Italy.", ar: "القهوة المعلقة قادمة من نابولي بإيطاليا.", correct: true, exp: "صحيح: النص يذكر أنها تقليد من نابولي بإيطاليا." },
+            { en: "The tradition of suspended coffee dates back to the 21st century.", ar: "يعود تقليد القهوة المعلقة إلى القرن الحادي والعشرين.", correct: false, exp: "خطأ: يعود إلى القرن العشرين (20th century)." },
+            { en: "Suspended Coffee Day is celebrated each December.", ar: "يُحتفل بيوم القهوة المعلقة كل شهر ديسمبر.", correct: true, exp: "صحيح: النص يذكر الاحتفال به كل ديسمبر." },
+            { en: "You must have a CV to ask for suspended coffee.", ar: "يجب أن تملك سيرة ذاتية لتطلب القهوة المعلقة.", correct: false, exp: "خطأ: النص يقول (no CV required) أي لا حاجة لسيرة ذاتية." },
+            { en: "A well-dressed man can never be in need of help.", ar: "الرجل حسن المظهر لا يمكن أبداً أن يكون محتاجاً للمساعدة.", correct: false, exp: "خطأ: قد يكون في شهره الثالث من البحث عن عمل رغم مظهره." },
+            { en: "The initiative was forgotten before it was revived in 2011.", ar: "نُسيت المبادرة قبل أن تُحيا مرة أخرى في 2011.", correct: true, exp: "صحيح: النص يذكر أنها نُسيت ثم أُعيد إحياؤها في 2011." },
+            { en: "It is up to us to judge who deserves suspended coffee.", ar: "من شأننا أن نحكم على من يستحق القهوة المعلقة.", correct: false, exp: "خطأ: النص يقول (It's not up to us to judge)." }
+        ];
+
+        let tfScore = 0;
+        function renderTrueFalse() {
+            const container = document.getElementById('tfContainer');
+            container.innerHTML = '';
+            tfScore = 0;
+            document.getElementById('tfSummary').style.display = 'none';
+
+            tfData.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = 'tf-card';
+                card.innerHTML = `
+                    <div class="tf-sentence">
+                        <span>${idx + 1}. ${item.en}</span>
+                        <button class="speak-btn" onclick="speakText(${JSON.stringify(item.en).replace(/"/g, '&quot;')}, 'en-GB')">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                    </div>
+                    <div class="tf-ar">${item.ar}</div>
+                    <div class="tf-btns" id="tf-btns-${idx}">
+                        <button class="tf-btn" onclick="checkTF(${idx}, true)">True (T) ✔</button>
+                        <button class="tf-btn" onclick="checkTF(${idx}, false)">False (F) ✘</button>
+                    </div>
+                    <div class="feedback-box" id="tf-fb-${idx}"></div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function checkTF(idx, userAnswer) {
+            const item = tfData[idx];
+            const btns = document.getElementById(`tf-btns-${idx}`).querySelectorAll('.tf-btn');
+            btns.forEach(b => b.classList.add('disabled'));
+
+            const fb = document.getElementById(`tf-fb-${idx}`);
+            const isCorrect = userAnswer === item.correct;
+
+            btns[userAnswer ? 0 : 1].classList.add(isCorrect ? 'correct' : 'wrong');
+
+            if (isCorrect) {
+                fb.className = 'feedback-box ok';
+                fb.innerHTML = `✅ إجابة صحيحة! <br> ${item.exp}`;
+                tfScore++;
+            } else {
+                fb.className = 'feedback-box err';
+                fb.innerHTML = `❌ إجابة خاطئة. الصحيح: <strong>${item.correct ? 'True' : 'False'}</strong> <br> ${item.exp}`;
+            }
+            speakText(item.en, 'en-GB');
+
+            if (idx === tfData.length - 1) {
+                setTimeout(() => {
+                    document.getElementById('tfSummary').style.display = 'block';
+                    document.getElementById('tfScore').textContent = `${tfScore} / ${tfData.length}`;
+                }, 500);
+            }
+        }
+
+        // ================= 8. Sentence Builder Game =================
+        const sbSentences = [
+            { en: "Buy a cup of coffee for a stranger.", ar: "اشترِ فنجان قهوة لشخص غريب." },
+            { en: "An act of kindness can change a life.", ar: "فعل اللطف يمكن أن يغير حياة." },
+            { en: "Suspended coffee comes from Naples, Italy.", ar: "القهوة المعلقة تأتي من نابولي بإيطاليا." },
+            { en: "The initiative revived again in 2011.", ar: "أُعيد إحياء المبادرة مرة أخرى في 2011." },
+            { en: "Suspended Coffee Day is celebrated each December.", ar: "يُحتفل بيوم القهوة المعلقة كل ديسمبر." },
+            { en: "It's not up to us to judge.", ar: "ليس من شأننا أن نحكم." },
+            { en: "You can buy it for anyone in need.", ar: "يمكنك شراؤها لأي شخص محتاج." },
+            { en: "No CV required.", ar: "لا حاجة لسيرة ذاتية." }
+        ];
+
+        let currentSB = null;
+        function nextSentenceBuilder() {
+            document.getElementById('sbFeedback').textContent = '';
+            const box = document.getElementById('targetSentenceBox');
+            box.classList.remove('correct');
+            box.innerHTML = '';
+
+            let next;
+            do { next = sbSentences[Math.floor(Math.random() * sbSentences.length)]; }
+            while (currentSB && next.en === currentSB.en && sbSentences.length > 1);
+
+            currentSB = next;
+            document.getElementById('sbHintAr').textContent = currentSB.ar;
+
+            const bank = document.getElementById('wordBank');
+            bank.innerHTML = '';
+            shuffle(currentSB.en.split(" ")).forEach(w => {
+                const chip = document.createElement('div');
+                chip.className = 'word-chip';
+                chip.textContent = w;
+                chip.onclick = () => {
+                    const placed = document.createElement('div');
+                    placed.className = 'word-chip placed';
+                    placed.textContent = w;
+                    placed.onclick = () => {
+                        const back = document.createElement('div');
+                        back.className = 'word-chip';
+                        back.textContent = w;
+                        back.onclick = () => chip.onclick();
+                        bank.appendChild(back);
+                        placed.remove();
+                    };
+                    box.appendChild(placed);
+                    chip.remove();
+                    speakText(w, 'en-GB');
+                };
+                bank.appendChild(chip);
+            });
+        }
+
+        function clearSentenceBuilder() {
+            const box = document.getElementById('targetSentenceBox');
+            const bank = document.getElementById('wordBank');
+            box.querySelectorAll('.placed').forEach(pc => {
+                const chip = document.createElement('div');
+                chip.className = 'word-chip';
+                chip.textContent = pc.textContent;
+                chip.onclick = () => {
+                    const placed = document.createElement('div');
+                    placed.className = 'word-chip placed';
+                    placed.textContent = chip.textContent;
+                    placed.onclick = () => { chip.onclick(); placed.remove(); };
+                    box.appendChild(placed);
+                    chip.remove();
+                };
+                bank.appendChild(chip);
+                pc.remove();
+            });
+            box.classList.remove('correct');
+            document.getElementById('sbFeedback').textContent = '';
+        }
+
+        function checkSentenceBuilder() {
+            const box = document.getElementById('targetSentenceBox');
+            const userSentence = Array.from(box.querySelectorAll('.placed')).map(c => c.textContent).join(' ');
+            const fb = document.getElementById('sbFeedback');
+
+            if (!userSentence) { fb.style.color = 'var(--warning)'; fb.textContent = "⚠️ رتب الكلمات أولاً!"; return; }
+
+            if (userSentence === currentSB.en) {
+                box.classList.add('correct');
+                fb.style.color = 'var(--secondary)';
+                fb.textContent = `🎉 ممتاز! الجملة صحيحة: ${currentSB.en}`;
+                speakText(currentSB.en, 'en-GB');
+            } else {
+                fb.style.color = 'var(--accent)';
+                fb.textContent = "❌ ترتيب غير صحيح، حاول مرة أخرى!";
+            }
+        }
+
+        // ================= 9. Quiz (50 Questions) =================
+        const questionBank = [
+            { q: "Who started the Facebook page 'Suspended Coffees'?", qAr: "من أطلق صفحة فيسبوك 'قهوة معلقة'؟", options: [{en:"John Sweeney", ar:"جون سويني"},{en:"A homeless man", ar:"رجل مشرد"},{en:"An Italian student", ar:"طالب إيطالي"},{en:"A stressed student", ar:"طالب مرهق"}], correct: 0 },
+            { q: "What was John Sweeney's job?", qAr: "ما كانت مهنة جون سويني؟", options: [{en:"A plumber", ar:"سباك"},{en:"A teacher", ar:"معلم"},{en:"A manager", ar:"مدير"},{en:"A student", ar:"طالب"}], correct: 0 },
+            { q: "Where was John Sweeney from?", qAr: "من أين كان جون سويني؟", options: [{en:"Ireland", ar:"أيرلندا"},{en:"Italy", ar:"إيطاليا"},{en:"England", ar:"إنجلترا"},{en:"France", ar:"فرنسا"}], correct: 0 },
+            { q: "When did John Sweeney start the Facebook page?", qAr: "متى أطلق جون سويني صفحة الفيسبوك؟", options: [{en:"On March 27, 2013", ar:"في 27 مارس 2013"},{en:"On December 25, 2011", ar:"في 25 ديسمبر 2011"},{en:"On March 27, 2020", ar:"في 27 مارس 2020"},{en:"On January 1, 2013", ar:"في 1 يناير 2013"}], correct: 0 },
+            { q: "What was the message of the Suspended Coffees page?", qAr: "ما كانت رسالة صفحة القهوة المعلقة؟", options: [{en:"Buy a cup of coffee for a stranger", ar:"اشترِ فنجان قهوة لشخص غريب"},{en:"Sell coffee at a high price", ar:"بع القهوة بسعر مرتفع"},{en:"Drink coffee every morning", ar:"اشرب القهوة كل صباح"},{en:"Open a coffee shop in Ireland", ar:"افتح مقهى في أيرلندا"}], correct: 0 },
+            { q: "Why should you buy a cup of coffee for a stranger according to the text?", qAr: "لماذا يجب شراء فنجان قهوة لغريب حسب النص؟", options: [{en:"Because an act of kindness can change a life", ar:"لأن فعل اللطف يمكن أن يغير حياة"},{en:"Because coffee is cheap", ar:"لأن القهوة رخيصة"},{en:"Because strangers are rich", ar:"لأن الغرباء أغنياء"},{en:"Because shops need money", ar:"لأن المحلات تحتاج مالاً"}], correct: 0 },
+            { q: "How many likes did the page attract after eight hours?", qAr: "كم إعجاباً جذبت الصفحة بعد ثماني ساعات؟", options: [{en:"More than 20,000 likes", ar:"أكثر من 20,000 إعجاب"},{en:"About 2,000 likes", ar:"حوالي 2,000 إعجاب"},{en:"Less than 1,000 likes", ar:"أقل من 1,000 إعجاب"},{en:"More than 200,000 likes", ar:"أكثر من 200,000 إعجاب"}], correct: 0 },
+            { q: "Where does the tradition of suspended coffee come from?", qAr: "من أين يأتي تقليد القهوة المعلقة؟", options: [{en:"Naples, Italy", ar:"نابولي، إيطاليا"},{en:"Dublin, Ireland", ar:"دبلن، أيرلندا"},{en:"London, England", ar:"لندن، إنجلترا"},{en:"Paris, France", ar:"باريس، فرنسا"}], correct: 0 },
+            { q: "When does the tradition of suspended coffee date back to?", qAr: "إلى أي قرن يعود تقليد القهوة المعلقة؟", options: [{en:"The 20th century", ar:"القرن العشرين"},{en:"The 18th century", ar:"القرن الثامن عشر"},{en:"The 19th century", ar:"القرن التاسع عشر"},{en:"The 21st century", ar:"القرن الحادي والعشرين"}], correct: 0 },
+            { q: "What do customers do when they buy suspended coffee?", qAr: "ماذا يفعل العملاء عند شراء القهوة المعلقة؟", options: [{en:"They pay in advance for a cup for somebody else", ar:"يدفعون مقدماً لفنجان لشخص آخر"},{en:"They take two cups home", ar:"يأخذون فنجانين للمنزل"},{en:"They throw the coffee away", ar:"يرمون القهوة بعيداً"},{en:"They sell it online", ar:"يبيعونها عبر الإنترنت"}], correct: 0 },
+            { q: "Who usually receives suspended coffee?", qAr: "من عادةً يتلقى القهوة المعلقة؟", options: [{en:"Someone who couldn't afford it", ar:"شخص لا يستطيع تحمل تكلفتها"},{en:"A rich businessman", ar:"رجل أعمال غني"},{en:"The coffee shop owner", ar:"صاحب المقهى"},{en:"A famous person", ar:"شخص مشهور"}], correct: 0 },
+            { q: "What happened to the initiative before it was revived?", qAr: "ماذا حدث للمبادرة قبل إحيائها؟", options: [{en:"It was forgotten", ar:"نُسيت"},{en:"It became illegal", ar:"أصبحت غير قانونية"},{en:"It was sold", ar:"بيعت"},{en:"It moved to Ireland", ar:"انتقلت إلى أيرلندا"}], correct: 0 },
+            { q: "When was the initiative revived again?", qAr: "متى أُعيد إحياء المبادرة؟", options: [{en:"In 2011", ar:"في عام 2011"},{en:"In 2013", ar:"في عام 2013"},{en:"In 2001", ar:"في عام 2001"},{en:"In 2020", ar:"في عام 2020"}], correct: 0 },
+            { q: "What started to be celebrated each December?", qAr: "ما الذي بدأ الاحتفال به كل ديسمبر؟", options: [{en:"Suspended Coffee Day", ar:"يوم القهوة المعلقة"},{en:"National Coffee Day", ar:"اليوم الوطني للقهوة"},{en:"Kindness Week", ar:"أسبوع اللطف"},{en:"Italian Coffee Day", ar:"يوم القهوة الإيطالية"}], correct: 0 },
+            { q: "Who can you buy suspended coffee for?", qAr: "لمن يمكنك شراء القهوة المعلقة؟", options: [{en:"Anyone in need", ar:"أي شخص محتاج"},{en:"Only friends", ar:"الأصدقاء فقط"},{en:"Only family", ar:"العائلة فقط"},{en:"Only rich people", ar:"الأغنياء فقط"}], correct: 0 },
+            { q: "Which example of a person in need is mentioned first in paragraph 3?", qAr: "أي مثال لشخص محتاج ذُكر أولاً في الفقرة الثالثة؟", options: [{en:"A homeless person on the street", ar:"شخص مشرد في الشارع"},{en:"A rich businessman", ar:"رجل أعمال غني"},{en:"A doctor in hospital", ar:"طبيب في المستشفى"},{en:"A famous singer", ar:"مغني مشهور"}], correct: 0 },
+            { q: "What is another example of someone in need?", qAr: "ما مثال آخر لشخص محتاج؟", options: [{en:"A stressed student in the middle of exams", ar:"طالب مرهق في منتصف الامتحانات"},{en:"A teacher on holiday", ar:"معلم في عطلة"},{en:"A truck driver", ar:"سائق شاحنة"},{en:"A coffee shop owner", ar:"صاحب مقهى"}], correct: 0 },
+            { q: "Who might be a well-dressed man in need according to the text?", qAr: "من قد يكون الرجل حسن المظهر المحتاج حسب النص؟", options: [{en:"Someone in his third month of job hunting", ar:"شخص في شهره الثالث من البحث عن عمل"},{en:"A rich manager", ar:"مدير غني"},{en:"A tourist on vacation", ar:"سائح في عطلة"},{en:"A famous actor", ar:"ممثل مشهور"}], correct: 0 },
+            { q: "What does the writer say about judging people?", qAr: "ماذا يقول الكاتب عن الحكم على الناس؟", options: [{en:"It's not up to us to judge", ar:"ليس من شأننا أن نحكم"},{en:"We must always judge by appearance", ar:"يجب أن نحكم دائماً بالمظهر"},{en:"Only rich people can judge", ar:"الأغنياء فقط يمكنهم الحكم"},{en:"Judging is easy", ar:"الحكم سهل"}], correct: 0 },
+            { q: "What is required from someone who asks for suspended coffee?", qAr: "ما المطلوب من الشخص الذي يطلب القهوة المعلقة؟", options: [{en:"No CV required", ar:"لا حاجة لسيرة ذاتية"},{en:"A CV and an email", ar:"سيرة ذاتية وبريد إلكتروني"},{en:"Proof of unemployment", ar:"إثبات البطالة"},{en:"A Facebook account", ar:"حساب فيسبوك"}], correct: 0 },
+            { q: "What does 'plumber' mean?", qAr: "ماذا تعني كلمة 'plumber'؟", options: [{en:"A person who repairs water pipes", ar:"شخص يصلح أنابيب المياه"},{en:"A person who sells coffee", ar:"شخص يبيع القهوة"},{en:"A person who drives trucks", ar:"شخص يقود الشاحنات"},{en:"A student in exams", ar:"طالب في امتحانات"}], correct: 0 },
+            { q: "What does 'suspended' mean in 'Suspended Coffees'?", qAr: "ماذا تعني 'suspended' في 'Suspended Coffees'؟", options: [{en:"Paid in advance for someone else", ar:"مدفوعة مقدماً لشخص آخر"},{en:"Stopped forever", ar:"متوقفة للأبد"},{en:"Cold coffee", ar:"قهوة باردة"},{en:"Expensive coffee", ar:"قهوة غالية"}], correct: 0 },
+            { q: "What does 'afford' mean?", qAr: "ماذا تعني 'afford'؟", options: [{en:"Have enough money to pay for something", ar:"يملك مالاً كافياً للدفع"},{en:"Forget something", ar:"ينسى شيئاً"},{en:"Repair pipes", ar:"يصلح الأنابيب"},{en:"Attract likes", ar:"يجذب الإعجابات"}], correct: 0 },
+            { q: "What does 'revive' mean?", qAr: "ماذا تعني 'revive'؟", options: [{en:"Bring something back to life or use", ar:"إعادة شيء للحياة أو الاستخدام"},{en:"Stop something forever", ar:"إيقاف شيء للأبد"},{en:"Sell something cheap", ar:"بيع شيء رخيص"},{en:"Judge someone", ar:"الحكم على شخص"}], correct: 0 },
+            { q: "What does 'initiative' mean?", qAr: "ماذا تعني 'initiative'؟", options: [{en:"A new plan or action to help", ar:"خطة أو مبادرة جديدة للمساعدة"},{en:"A type of coffee", ar:"نوع من القهوة"},{en:"A street in Naples", ar:"شارع في نابولي"},{en:"A Facebook like", ar:"إعجاب على فيسبوك"}], correct: 0 },
+            { q: "What does 'job hunting' mean?", qAr: "ماذا تعني 'job hunting'؟", options: [{en:"The act of looking for work", ar:"فعل البحث عن عمل"},{en:"A job in a coffee shop", ar:"وظيفة في مقهى"},{en:"Hunting animals", ar:"صيد الحيوانات"},{en:"Buying a CV", ar:"شراء سيرة ذاتية"}], correct: 0 },
+            { q: "What does 'pay forward' mean?", qAr: "ماذا تعني 'pay forward'؟", options: [{en:"Pay in advance for someone else", ar:"الدفع مقدماً لشخص آخر"},{en:"Pay a high tax", ar:"دفع ضريبة عالية"},{en:"Pay for a computer", ar:"الدفع مقابل حاسوب"},{en:"Pay after a year", ar:"الدفع بعد عام"}], correct: 0 },
+            { q: "What is the synonym of 'stranger'?", qAr: "ما مرادف كلمة 'stranger'؟", options: [{en:"Unknown person", ar:"شخص غير معروف"},{en:"Close friend", ar:"صديق مقرب"},{en:"Family member", ar:"فرد من العائلة"},{en:"Manager", ar:"مدير"}], correct: 0 },
+            { q: "What is the synonym of 'kindness'?", qAr: "ما مرادف كلمة 'kindness'؟", options: [{en:"Good treatment of others", ar:"معاملة طيبة للآخرين"},{en:"Anger and hate", ar:"غضب وكراهية"},{en:"Wealth and money", ar:"ثروة ومال"},{en:"Fast travel", ar:"سفر سريع"}], correct: 0 },
+            { q: "What is the synonym of 'attracted'?", qAr: "ما مرادف كلمة 'attracted'؟", options: [{en:"Drew attention", ar:"لفتت الانتباه"},{en:"Pushed away", ar:"دفعت بعيداً"},{en:"Forgot about", ar:"نسيت بشأن"},{en:"Sold out", ar:"بيعت بالكامل"}], correct: 0 },
+            { q: "What is the synonym of 'stressed'?", qAr: "ما مرادف كلمة 'stressed'؟", options: [{en:"Under great pressure", ar:"تحت ضغط كبير"},{en:"Very relaxed", ar:"مرتاح جداً"},{en:"Very rich", ar:"غني جداً"},{en:"Very tall", ar:"طويل جداً"}], correct: 0 },
+            { q: "What is the synonym of 'surprised'?", qAr: "ما مرادف كلمة 'surprised'؟", options: [{en:"Very amazed", ar:"مندهش جداً"},{en:"Very bored", ar:"ملول جداً"},{en:"Very angry", ar:"غاضب جداً"},{en:"Very tired", ar:"متعب جداً"}], correct: 0 },
+            { q: "What is the synonym of 'celebrated'?", qAr: "ما مرادف كلمة 'celebrated'؟", options: [{en:"Honored with events", ar:"يُكرم بفعاليات"},{en:"Hidden in secret", ar:"مخفي في السر"},{en:"Forgotten quickly", ar:"منسي بسرعة"},{en:"Sold in bulk", ar:"مباع بالجملة"}], correct: 0 },
+            { q: "What is the opposite of 'simple'?", qAr: "ما عكس كلمة 'simple'؟", options: [{en:"Complicated", ar:"معقد"},{en:"Easy", ar:"سهل"},{en:"Clear", ar:"واضح"},{en:"Quick", ar:"سريع"}], correct: 0 },
+            { q: "What is the opposite of 'forgotten'?", qAr: "ما عكس كلمة 'forgotten'؟", options: [{en:"Remembered", ar:"متذكّر"},{en:"Lost", ar:"مفقود"},{en:"Broken", ar:"مكسور"},{en:"Sold", ar:"مباع"}], correct: 0 },
+            { q: "What is the opposite of 'in need'?", qAr: "ما عكس عبارة 'in need'؟", options: [{en:"Rich and comfortable", ar:"غني ومرتاح"},{en:"Poor", ar:"فقير"},{en:"Homeless", ar:"مشرد"},{en:"Stressed", ar:"مرهق"}], correct: 0 },
+            { q: "Why did the page attract so many likes quickly?", qAr: "لماذا جذبت الصفحة كل هذه الإعجابات بسرعة؟", options: [{en:"Because the message of kindness touched people", ar:"لأن رسالة اللطف لمست الناس"},{en:"Because it gave free computers", ar:"لأنها أعطت حواسيب مجانية"},{en:"Because it was about football", ar:"لأنها كانت عن كرة القدم"},{en:"Because it was a Microsoft page", ar:"لأنها صفحة مايكروسوفت"}], correct: 0 },
+            { q: "What happens when you buy a cup of coffee at a participating café?", qAr: "ماذا يحدث عندما تشتري فنجان قهوة في مقهى مشارك؟", options: [{en:"You can pay for an extra cup for someone else", ar:"يمكنك الدفع لفنجان إضافي لشخص آخر"},{en:"You get a free computer", ar:"تحصل على حاسوب مجاني"},{en:"You must write a CV", ar:"يجب أن تكتب سيرة ذاتية"},{en:"You must go to Naples", ar:"يجب أن تذهب إلى نابولي"}], correct: 0 },
+            { q: "Which month is 'Suspended Coffee Day' celebrated in?", qAr: "في أي شهر يُحتفل بـ 'يوم القهوة المعلقة'؟", options: [{en:"December", ar:"ديسمبر"},{en:"March", ar:"مارس"},{en:"January", ar:"يناير"},{en:"July", ar:"يوليو"}], correct: 0 },
+            { q: "Who is a 'well-dressed man' in need according to the text?", qAr: "من هو الرجل حسن المظهر المحتاج حسب النص؟", options: [{en:"A man who has been looking for a job for three months", ar:"رجل يبحث عن عمل منذ ثلاثة أشهر"},{en:"A man who sells coffee", ar:"رجل يبيع القهوة"},{en:"A man who owns a big company", ar:"رجل يملك شركة كبيرة"},{en:"A man who refuses help", ar:"رجل يرفض المساعدة"}], correct: 0 },
+            { q: "What does 'It's not up to us to judge' mean?", qAr: "ماذا تعني عبارة 'ليس من شأننا أن نحكم'؟", options: [{en:"We should not judge people by appearance", ar:"يجب ألا نحكم على الناس بالمظهر"},{en:"We must judge everyone quickly", ar:"يجب أن نحكم على الجميع بسرعة"},{en:"Judging is our job", ar:"الحكم هو عملنا"},{en:"We should ask for a CV", ar:"يجب أن نطلب سيرة ذاتية"}], correct: 0 },
+            { q: "What does 'no CV required' mean in the context?", qAr: "ماذا تعني 'لا حاجة لسيرة ذاتية' في السياق؟", options: [{en:"No proof of need is needed", ar:"لا حاجة لإثبات الحاجة"},{en:"You must bring a CV", ar:"يجب إحضار سيرة ذاتية"},{en:"You need a job first", ar:"تحتاج وظيفة أولاً"},{en:"You need an email", ar:"تحتاج بريداً إلكترونياً"}], correct: 0 },
+            { q: "What is the main goal of 'Pay It Forward' according to the text?", qAr: "ما الهدف الرئيسي لـ 'ادفعها للأمام' حسب النص؟", options: [{en:"Encouraging kindness and helping people in need", ar:"تشجيع اللطف ومساعدة المحتاجين"},{en:"Selling more coffee", ar:"بيع المزيد من القهوة"},{en:"Teaching people how to be plumbers", ar:"تعليم الناس كيف يصبحون سباكين"},{en:"Promoting Facebook", ar:"الترويج لفيسبوك"}], correct: 0 },
+            { q: "Which of the following is NOT mentioned as someone who might need coffee?", qAr: "أي مما يلي لم يُذكر كشخص قد يحتاج القهوة؟", options: [{en:"A wealthy businessman on vacation", ar:"رجل أعمال ثري في عطلة"},{en:"A homeless person", ar:"شخص مشرد"},{en:"A stressed student", ar:"طالب مرهق"},{en:"An unemployed man", ar:"رجل عاطل عن العمل"}], correct: 0 },
+            { q: "When did John Sweeney start the Facebook page?", qAr: "متى أطلق جون سويني صفحة الفيسبوك؟", options: [{en:"In 2013", ar:"في 2013"},{en:"In 2011", ar:"في 2011"},{en:"In 2001", ar:"في 2001"},{en:"In 2023", ar:"في 2023"}], correct: 0 },
+            { q: "What did John Sweeney do before starting the page?", qAr: "ماذا كان يعمل جون سويني قبل إطلاق الصفحة؟", options: [{en:"He was a plumber", ar:"كان سباكاً"},{en:"He was a manager", ar:"كان مديراً"},{en:"He was a teacher", ar:"كان معلماً"},{en:"He was a student", ar:"كان طالباً"}], correct: 0 },
+            { q: "How long did it take the page to attract 20,000 likes?", qAr: "كم استغرقت الصفحة لجذب 20,000 إعجاب؟", options: [{en:"Eight hours", ar:"ثماني ساعات"},{en:"Eight days", ar:"ثمانية أيام"},{en:"Eight weeks", ar:"ثمانية أسابيع"},{en:"Eight minutes", ar:"ثماني دقائق"}], correct: 0 },
+            { q: "What does the word 'revived' mean in the text?", qAr: "ماذا تعني كلمة 'revived' في النص؟", options: [{en:"Brought back to life or use", ar:"أُعيد إحياؤها أو استخدامها"},{en:"Stopped forever", ar:"أوقفت للأبد"},{en:"Sold to Italy", ar:"بيعت لإيطاليا"},{en:"Changed color", ar:"تغير لونها"}], correct: 0 },
+            { q: "Where is Naples located?", qAr: "أين تقع نابولي؟", options: [{en:"In Italy", ar:"في إيطاليا"},{en:"In Ireland", ar:"في أيرلندا"},{en:"In England", ar:"في إنجلترا"},{en:"In Sweden", ar:"في السويد"}], correct: 0 }
+        ];
+
+        let answeredCount = 0, correctCount = 0;
+
+        function initQuiz() {
+            const container = document.getElementById('quizContainer');
+            const summary = document.getElementById('quizSummary');
+            const progressFill = document.getElementById('quizProgressFill');
+            container.innerHTML = ''; summary.style.display = 'none'; progressFill.style.width = '0%';
+            answeredCount = 0; correctCount = 0;
+
+            const selected = shuffle(questionBank).slice(0, 5);
+
+            selected.forEach((qData, index) => {
+                const qCard = document.createElement('div');
+                qCard.className = 'question-card';
+
+                const correctOptionObj = qData.options[qData.correct];
+                const shuffledOptions = shuffle(qData.options);
+                const newCorrectIndex = shuffledOptions.findIndex(opt => opt.en === correctOptionObj.en);
+
+                qCard.innerHTML = `
+                    <span class="q-number">السؤال ${index + 1} من 5</span>
+                    <div class="q-text-en">
+                        <span>${qData.q}</span>
+                        <button class="speak-q-btn" onclick="speakText(${JSON.stringify(qData.q).replace(/"/g, '&quot;')}, 'en-US', 0.9)">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                    </div>
+                    <div class="q-text-ar">${qData.qAr}</div>
+                    <div class="options-list" id="options-${index}"></div>
+                `;
+                container.appendChild(qCard);
+                const optionsList = qCard.querySelector(`#options-${index}`);
+
+                shuffledOptions.forEach((opt, optIdx) => {
+                    const optBtn = document.createElement('button');
+                    optBtn.className = 'option-btn';
+                    optBtn.innerHTML = `
+                        <div class="option-content">
+                            <span class="option-en">${opt.en}</span>
+                            <span class="option-ar">${opt.ar}</span>
+                        </div>
+                        <button class="speak-opt-btn" onclick="event.stopPropagation(); speakText(${JSON.stringify(opt.en).replace(/"/g, '&quot;')}, 'en-US', 0.9)">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                    `;
+                    optBtn.onclick = () => selectAnswer(optBtn, optIdx === newCorrectIndex, index, optionsList, qData);
+                    optionsList.appendChild(optBtn);
+                });
+            });
+
+            setTimeout(() => { if (selected.length > 0) speakText(selected[0].q, 'en-US', 0.9); }, 400);
+        }
+
+        function selectAnswer(btn, isCorrect, qIndex, optionsList, qData) {
+            const allBtns = optionsList.querySelectorAll('.option-btn');
+            allBtns.forEach(b => { b.classList.add('disabled'); b.style.pointerEvents = 'none'; });
+
+            if (isCorrect) {
+                btn.classList.add('correct');
+                correctCount++;
+                speakText("Correct!", 'en-US', 1);
+            } else {
+                btn.classList.add('wrong');
+                speakText("Wrong!", 'en-US', 1);
+                allBtns.forEach(b => {
+                    if (b.querySelector('.option-en') && b.querySelector('.option-en').textContent === qData.options[qData.correct].en) {
+                        b.classList.add('correct');
+                    }
+                });
+            }
+
+            setTimeout(() => { speakText(qData.options[qData.correct].en, 'en-US', 0.9); }, 600);
+            answeredCount++;
+            document.getElementById('quizProgressFill').style.width = `${(answeredCount / 5) * 100}%`;
+
+            if (answeredCount === 5) setTimeout(showQuizSummary, 1200);
+        }
+
+        function showQuizSummary() {
+            const summary = document.getElementById('quizSummary');
+            summary.style.display = 'block';
+            document.getElementById('summaryScore').textContent = `${correctCount} / 5`;
+            const msgEl = document.getElementById('summaryMessage');
+            if (correctCount === 5) msgEl.textContent = "🎉 ممتاز! لقد أجبت على جميع الأسئلة بشكل صحيح!";
+            else if (correctCount >= 3) msgEl.textContent = "👍 جيد جداً! يمكنك تحسين نتيجتك في الجولة القادمة.";
+            else msgEl.textContent = "📚 لا بأس، راجع النص وحاول مرة أخرى بأسئلة جديدة!";
+            summary.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ================= 10. Memory Game (4x4) =================
+        let moves = 0, matches = 0, firstCard = null, secondCard = null, lockBoard = false, timerInterval = null, secondsElapsed = 0;
+        const gameWordsPool = Object.keys(dictionary).map(key => ({ en: key, ar: dictionary[key].trans }));
+
+        function startTimer() {
+            clearInterval(timerInterval); secondsElapsed = 0;
+            document.getElementById('timerCount').textContent = '00:00';
+            timerInterval = setInterval(() => {
+                secondsElapsed++;
+                const mins = String(Math.floor(secondsElapsed / 60)).padStart(2, '0');
+                const secs = String(secondsElapsed % 60).padStart(2, '0');
+                document.getElementById('timerCount').textContent = `${mins}:${secs}`;
+            }, 1000);
+        }
+
+        function initGame() {
+            const grid = document.getElementById('gameGrid');
+            grid.innerHTML = ''; moves = 0; matches = 0; firstCard = null; secondCard = null; lockBoard = false;
+            document.getElementById('movesCount').textContent = moves;
+            document.getElementById('matchesCount').textContent = matches;
+            document.getElementById('winMessage').style.display = 'none';
+            startTimer();
+
+            const selectedPairs = shuffle(gameWordsPool).slice(0, 8);
+            let cardsData = [];
+            selectedPairs.forEach(pair => {
+                cardsData.push({ id: pair.en, type: 'en', text: pair.en });
+                cardsData.push({ id: pair.en, type: 'ar', text: pair.ar });
+            });
+            cardsData = shuffle(cardsData);
+
+            cardsData.forEach(card => {
+                const cardEl = document.createElement('div');
+                cardEl.className = `memory-card ${card.type === 'en' ? 'english' : 'arabic'}`;
+                cardEl.dataset.id = card.id;
+                cardEl.innerHTML = `<div class="card-inner"><div class="card-front"><i class="fa-solid fa-brain"></i></div><div class="card-back">${card.text}</div></div>`;
+                cardEl.addEventListener('click', () => flipCard(cardEl, card.type));
+                grid.appendChild(cardEl);
+            });
+        }
+
+        function flipCard(cardEl, type) {
+            if (lockBoard || cardEl === firstCard) return;
+            if (cardEl.classList.contains('flipped') || cardEl.classList.contains('matched')) return;
+            if (type === 'en') speakText(cardEl.dataset.id, 'en-GB', 0.9);
+            cardEl.classList.add('flipped');
+            if (!firstCard) { firstCard = cardEl; return; }
+            secondCard = cardEl; moves++;
+            document.getElementById('movesCount').textContent = moves;
+            if (firstCard.dataset.id === secondCard.dataset.id) {
+                firstCard.classList.add('matched'); secondCard.classList.add('matched');
+                speakText(firstCard.dataset.id, 'en-GB', 0.9);
+                matches++;
+                document.getElementById('matchesCount').textContent = matches;
+                resetBoard();
+                if (matches === 8) { clearInterval(timerInterval); document.getElementById('winMessage').style.display = 'block'; }
+            } else {
+                lockBoard = true;
+                setTimeout(() => { firstCard.classList.remove('flipped'); secondCard.classList.remove('flipped'); resetBoard(); }, 900);
+            }
+        }
+
+        function resetBoard() { [firstCard, secondCard] = [null, null]; lockBoard = false; }
+
+        // ================= Init =================
+        window.onload = () => {
+            renderStory();
+            renderKeyWords();
+            initWordMatch();
+            initSentenceMatch();
+            renderTrueFalse();
+            nextSentenceBuilder();
+            initQuiz();
+        };
+    </script>
+</body>
+</html>
