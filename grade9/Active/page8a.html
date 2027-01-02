@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit 2 Page 8 | Reading, Vocabulary & Present Perfect Interactive</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #0ea5e9;
+            --primary-dark: #0284c7;
+            --secondary: #10b981;
+            --accent: #f43f5e;
+            --warning: #f59e0b;
+            --purple: #8b5cf6;
+            --bg: #f0f9ff;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --shadow: 0 10px 25px -5px rgba(14, 165, 233, 0.12);
+            --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            padding-bottom: 60px;
+            overflow-x: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 50%, #38bdf8 100%);
+            color: white;
+            text-align: center;
+            padding: 35px 20px 45px;
+            border-bottom-left-radius: 40px;
+            border-bottom-right-radius: 40px;
+            box-shadow: 0 10px 30px rgba(14, 165, 233, 0.3);
+        }
+
+        header h1 { font-family: 'Poppins', sans-serif; font-size: 2rem; font-weight: 700; }
+        header p { font-size: 1.05rem; opacity: 0.95; margin-top: 5px; }
+
+        .container { max-width: 1100px; margin: -25px auto 0; padding: 0 15px; position: relative; z-index: 2; }
+
+        /* Global Audio Bar */
+        .global-audio-bar {
+            background: white;
+            border-radius: 16px;
+            padding: 12px 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #bae6fd;
+        }
+
+        .audio-bar-left { display: flex; align-items: center; gap: 10px; color: var(--primary-dark); font-weight: 700; }
+        .speed-control { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 600; color: var(--primary-dark); }
+        .speed-control input[type="range"] { accent-color: var(--primary); cursor: pointer; width: 110px; }
+
+        /* Tabs */
+        .tabs { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 25px; }
+
+        .tab-btn {
+            background: var(--card-bg);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 16px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            font-size: 0.92rem;
+            color: var(--text);
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .tab-btn:hover { transform: translateY(-3px); color: var(--primary); }
+        .tab-btn.active { background: var(--primary); color: white; box-shadow: 0 10px 25px rgba(14, 165, 233, 0.4); }
+
+        .section { display: none; animation: fadeIn 0.4s ease; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card { background: var(--card-bg); border-radius: 24px; padding: 30px; box-shadow: var(--shadow); margin-bottom: 25px; }
+
+        .section-title {
+            font-family: 'Poppins', sans-serif;
+            color: var(--primary);
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 3px solid #e0f2fe;
+            padding-bottom: 12px;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: 0.2s;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-secondary { background: var(--secondary); color: white; }
+        .btn-secondary:hover { background: #059669; }
+        .btn-warning { background: var(--warning); color: white; }
+        .btn-accent { background: var(--accent); color: white; }
+        .btn-purple { background: var(--purple); color: white; }
+
+        /* Reading Q&A Styles */
+        .qa-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 18px 22px;
+            margin-bottom: 16px;
+        }
+
+        .q-row {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.08rem;
+            font-weight: 600;
+            direction: ltr;
+            text-align: left;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .q-ar {
+            font-size: 0.95rem;
+            color: var(--text-light);
+            background: #e0f2fe;
+            padding: 6px 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .answer-box {
+            background: #ecfdf5;
+            border-right: 4px solid var(--secondary);
+            padding: 12px 16px;
+            border-radius: 10px;
+            display: none;
+            direction: ltr;
+            text-align: left;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.98rem;
+        }
+
+        .answer-box.show { display: block; animation: fadeIn 0.3s ease; }
+
+        .answer-ar {
+            direction: rtl;
+            text-align: right;
+            font-family: 'Cairo', sans-serif;
+            color: var(--text-light);
+            font-size: 0.92rem;
+            margin-top: 6px;
+            border-top: 1px dashed #a7f3d0;
+            padding-top: 4px;
+        }
+
+        .speak-btn {
+            background: #e0f2fe;
+            color: var(--primary-dark);
+            border: none;
+            width: 34px; height: 34px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+        .speak-btn:hover { background: var(--primary); color: white; }
+
+        /* Vocabulary Table */
+        .vocab-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 2px solid #bae6fd;
+        }
+
+        .vocab-table th {
+            background: var(--primary);
+            color: white;
+            padding: 14px;
+            font-size: 1.05rem;
+            text-align: center;
+        }
+
+        .vocab-table td {
+            padding: 14px 18px;
+            border-top: 1px solid #e0f2fe;
+            background: white;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .vocab-select {
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 2px solid #cbd5e1;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            width: 100%;
+            max-width: 260px;
+            direction: ltr;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .vocab-select.correct { border-color: var(--secondary); background: #d1fae5; color: #065f46; }
+        .vocab-select.wrong { border-color: var(--accent); background: #fee2e2; color: #991b1b; }
+
+        /* Grammar Tables */
+        .grammar-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 2px solid #bae6fd;
+            margin-bottom: 20px;
+        }
+
+        .grammar-table th { background: var(--primary); color: white; padding: 12px; font-size: 1.05rem; text-align: center; }
+        .grammar-table td { padding: 15px; background: white; border-top: 1px solid #e0f2fe; vertical-align: top; }
+
+        .grammar-example {
+            font-family: 'Poppins', sans-serif;
+            direction: ltr;
+            text-align: left;
+            background: #f0f9ff;
+            padding: 10px 14px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            border-right: 3px solid var(--primary);
+            font-size: 0.98rem;
+        }
+        .grammar-example:hover { background: #e0f2fe; transform: translateX(-4px); }
+        .grammar-example .ar { display: block; direction: rtl; text-align: right; font-family: 'Cairo', sans-serif; color: var(--text-light); font-size: 0.88rem; margin-top: 4px; }
+
+        /* Quiz Styles */
+        .question-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 20px; padding: 22px; margin-bottom: 18px; }
+        .q-number { display: inline-block; background: var(--primary); color: white; padding: 4px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 700; margin-bottom: 12px; }
+        .q-text-en { font-family: 'Poppins', sans-serif; font-size: 1.12rem; font-weight: 600; color: var(--text); direction: ltr; text-align: left; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .q-text-ar { font-size: 1rem; color: var(--text-light); margin-bottom: 15px; background: #e0f2fe; padding: 8px 14px; border-radius: 10px; }
+
+        .options-list { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn { background: white; border: 2px solid #e2e8f0; border-radius: 14px; padding: 12px 16px; cursor: pointer; text-align: right; transition: all 0.2s; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-family: 'Cairo', sans-serif; font-size: 1rem; }
+        .option-btn:hover:not(.disabled) { border-color: var(--primary); background: #f0f9ff; }
+        .option-btn.disabled { cursor: default; pointer-events: none; }
+        .option-btn.correct { background: #d1fae5; border-color: var(--secondary); color: #065f46; }
+        .option-btn.wrong { background: #fee2e2; border-color: var(--accent); color: #991b1b; }
+
+        .option-content { display: flex; flex-direction: column; text-align: left; direction: ltr; flex: 1; }
+        .option-en { font-family: 'Poppins', sans-serif; font-weight: 600; color: var(--text); }
+        .option-ar { font-size: 0.9rem; color: var(--text-light); direction: rtl; text-align: right; margin-top: 2px; }
+
+        .feedback-box { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 0.95rem; font-weight: 600; display: none; }
+        .feedback-box.ok { background: #d1fae5; color: #065f46; display: block; }
+        .feedback-box.err { background: #fee2e2; color: #991b1b; display: block; }
+
+        /* Memory Game */
+        .game-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; max-width: 750px; margin: 0 auto; }
+        .memory-card { height: 110px; perspective: 1000px; cursor: pointer; }
+        .card-inner { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 16px; box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+        .memory-card.flipped .card-inner, .memory-card.matched .card-inner { transform: rotateY(180deg); }
+        .card-front, .card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 16px; display: flex; align-items: center; justify-content: center; padding: 10px; text-align: center; font-weight: 700; }
+        .card-front { background: linear-gradient(135deg, #0ea5e9, #38bdf8); color: white; font-size: 1.6rem; }
+        .card-back { background: #ffffff; border: 2px solid var(--primary); color: var(--text); transform: rotateY(180deg); font-size: 1rem; font-family: 'Poppins', sans-serif; direction: ltr; }
+        .memory-card.matched .card-back { background: #d1fae5; border-color: var(--secondary); color: #065f46; }
+
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(6px);
+            display: flex; align-items: center; justify-content: center; z-index: 1000;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s ease; padding: 20px;
+        }
+        .modal-overlay.show { opacity: 1; pointer-events: auto; }
+        .word-modal { background: rgba(255,255,255,0.96); border-radius: 28px; width: 100%; max-width: 480px; padding: 30px; box-shadow: var(--shadow-lg); transform: translateY(40px) scale(0.95); transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); position: relative; text-align: center; }
+        .modal-overlay.show .word-modal { transform: translateY(0) scale(1); }
+        .modal-close { position: absolute; top: 16px; left: 16px; background: #f1f5f9; border: none; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; color: var(--text-light); font-size: 1.1rem; }
+        .modal-word-title { font-family: 'Poppins', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--primary-dark); direction: ltr; margin: 12px 0; }
+        .modal-translation { font-size: 1.35rem; font-weight: 700; color: var(--secondary); background: #ecfdf5; padding: 12px; border-radius: 14px; margin-bottom: 18px; }
+
+        @media (max-width: 600px) {
+            header h1 { font-size: 1.5rem; }
+            .card { padding: 20px; }
+            .game-grid { gap: 10px; }
+            .memory-card { height: 90px; }
+            .card-back { font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Reading, Vocabulary & Grammar</h1>
+        <p>Module 1 - Unit 2 | Page 8 Interactive Pro (Present Perfect)</p>
+    </header>
+
+    <div class="container">
+        <!-- Global Audio Bar -->
+        <div class="global-audio-bar">
+            <div class="audio-bar-left">
+                <i class="fa-solid fa-headphones"></i>
+                <span>اضغط على أي جملة أو كلمة لسماع نطقها</span>
+            </div>
+            <div class="speed-control">
+                <label for="speedRange"><i class="fa-solid fa-gauge-high"></i> سرعة النطق:</label>
+                <input type="range" id="speedRange" min="0.5" max="1.5" step="0.1" value="0.9" oninput="changeSpeed(this.value)">
+                <span id="speedVal">0.9x</span>
+                <button class="btn btn-accent" style="padding: 6px 12px; font-size: 0.85rem;" onclick="stopSpeech()">
+                    <i class="fa-solid fa-stop"></i> إيقاف
+                </button>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="openTab('readingQ', this)">
+                <i class="fa-solid fa-clipboard-question"></i> أسئلة النص (A & B)
+            </button>
+            <button class="tab-btn" onclick="openTab('vocab', this)">
+                <i class="fa-solid fa-arrows-left-right"></i> المفردات (الأضداد)
+            </button>
+            <button class="tab-btn" onclick="openTab('grammar', this)">
+                <i class="fa-solid fa-book"></i> القواعد + اختبار
+            </button>
+            <button class="tab-btn" onclick="openTab('game', this)">
+                <i class="fa-solid fa-brain"></i> لعبة الذاكرة (4×4)
+            </button>
+        </div>
+
+        <!-- 1. Reading Questions Section -->
+        <div id="readingQ" class="section active">
+            <!-- Part A -->
+            <div class="card">
+                <h2 class="section-title"><i class="fa-solid fa-pen"></i> A. Answer the following questions</h2>
+                <div id="partAContainer"></div>
+            </div>
+
+            <!-- Part B -->
+            <div class="card">
+                <h2 class="section-title"><i class="fa-solid fa-scale-balanced"></i> B. Decide if the following sentences are True (T) or False (F)</h2>
+                <div id="partBContainer"></div>
+            </div>
+        </div>
+
+        <!-- 2. Vocabulary Opposites Section -->
+        <div id="vocab" class="section">
+            <div class="card">
+                <h2 class="section-title"><i class="fa-solid fa-arrows-left-right"></i> Vocabulary: Find the opposites in the text</h2>
+                <p style="color: var(--text-light); margin-bottom: 18px;">اختر الضد الصحيح لكل كلمة من الكلمات التالية كما وردت في النص.</p>
+                <table class="vocab-table">
+                    <thead>
+                        <tr>
+                            <th>Word (الكلمة)</th>
+                            <th>Opposite (الضد)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="vocabTableBody"></tbody>
+                </table>
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="btn btn-secondary" onclick="checkVocabTable()">
+                        <i class="fa-solid fa-check"></i> تحقق من جميع الإجابات
+                    </button>
+                </div>
+                <div id="vocabFeedback" style="text-align:center; font-weight:700; font-size:1.1rem; margin-top:15px;"></div>
+            </div>
+        </div>
+
+        <!-- 3. Grammar Section -->
+        <div id="grammar" class="section">
+            <div class="card">
+                <h2 class="section-title"><i class="fa-solid fa-book"></i> Grammar: Revision of Present Perfect</h2>
+                
+                <h3 style="color: var(--primary-dark); margin-bottom: 10px;">1. Form (التكوين)</h3>
+                <table class="grammar-table">
+                    <thead>
+                        <tr>
+                            <th>Form</th>
+                            <th>Example (اضغط للاستماع)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <strong>Affirmative (الإثبات)</strong><br>
+                                <span style="direction:ltr; display:block; font-family:'Poppins';">s + have/has + past participle</span>
+                            </td>
+                            <td>
+                                <div class="grammar-example" onclick="speakAndModal('I have tried sushi.', 'لقد جربت السوشي.')">
+                                    I have tried sushi.
+                                    <span class="ar">لقد جربت السوشي.</span>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <strong>Negative (النفي)</strong><br>
+                                <span style="direction:ltr; display:block; font-family:'Poppins';">s + have not (haven't)/has not (hasn't) + past participle</span>
+                            </td>
+                            <td>
+                                <div class="grammar-example" onclick="speakAndModal('I have not tried sushi.', 'لم أجرب السوشي.')">
+                                    I have not tried sushi.
+                                    <span class="ar">لم أجرب السوشي.</span>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <strong>Question (السؤال)</strong><br>
+                                <span style="direction:ltr; display:block; font-family:'Poppins';">Have/Has + subject + past participle</span>
+                            </td>
+                            <td>
+                                <div class="grammar-example" onclick="speakAndModal('Have you tried sushi?', 'هل جربت السوشي؟')">
+                                    Have you tried sushi?
+                                    <span class="ar">هل جربت السوشي؟</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3 style="color: var(--primary-dark); margin-bottom: 10px; margin-top: 25px;">2. Use (الاستخدام)</h3>
+                <table class="grammar-table">
+                    <thead>
+                        <tr>
+                            <th>Use</th>
+                            <th>Examples</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>— to talk about actions that happened at an indefinite time in the past.</td>
+                            <td>
+                                <div class="grammar-example" onclick="speakAndModal('She has already seen this film.', 'لقد شاهدت هذا الفيلم بالفعل.')">
+                                    She has already seen this film.
+                                    <span class="ar">لقد شاهدت هذا الفيلم بالفعل.</span>
+                                </div>
+                                <div class="grammar-example" onclick="speakAndModal('They have won several awards.', 'لقد فازوا بعدة جوائز.')">
+                                    They have won several awards.
+                                    <span class="ar">لقد فازوا بعدة جوائز.</span>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>— with "since" and "for" to talk about actions that began in the past and continue up to now.</td>
+                            <td>
+                                <div class="grammar-example" onclick="speakAndModal('I have been in this city since last year.', 'لقد كنت في هذه المدينة منذ العام الماضي.')">
+                                    I have been in this city since last year.
+                                    <span class="ar">لقد كنت في هذه المدينة منذ العام الماضي.</span>
+                                </div>
+                                <div class="grammar-example" onclick="speakAndModal('Mr. Smith has been a teacher for nine years.', 'الأستاذ سميث معلم منذ تسع سنوات.')">
+                                    Mr. Smith has been a teacher for nine years.
+                                    <span class="ar">الأستاذ سميث معلم منذ تسع سنوات.</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Grammar Quiz -->
+            <div class="card">
+                <h2 class="section-title"><i class="fa-solid fa-circle-question"></i> اختبار القواعد التفاعلي (Present Perfect)</h2>
+                <div id="grammarQuizContainer"></div>
+                <div style="text-align:center; margin-top:15px; font-weight:700; font-size:1.1rem;" id="gqScore"></div>
+            </div>
+        </div>
+
+        <!-- 4. Memory Game Section -->
+        <div id="game" class="section">
+            <div class="card">
+                <h2 class="section-title"><i class="fa-solid fa-brain"></i> لعبة الذاكرة: الكلمة وضدها (4×4)</h2>
+                <div style="text-align: center; margin-bottom: 15px;">
+                    <button class="btn btn-secondary" onclick="initGame()">
+                        <i class="fa-solid fa-rotate-right"></i> جولة جديدة
+                    </button>
+                </div>
+                <div class="game-grid" id="gameGrid"></div>
+                <div id="winMessage" style="display:none; text-align:center; font-weight:800; color:var(--secondary); margin-top:20px; font-size:1.2rem;">🎉 ممتاز! أكملت جميع الأزواج!</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="wordModalOverlay" onclick="closeModalOnOverlay(event)">
+        <div class="word-modal">
+            <button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+            <div class="modal-word-title" id="modalWord">Sentence</div>
+            <div class="modal-translation" id="modalTranslation">الترجمة</div>
+            <button class="btn btn-primary" onclick="speakText(currentModalText, 'en-GB')">
+                <i class="fa-solid fa-volume-high"></i> إعادة النطق
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ================= Speech & Modal =================
+        let speechRate = 0.9;
+        let currentModalText = "";
+
+        function changeSpeed(val) { speechRate = parseFloat(val); document.getElementById('speedVal').textContent = val + 'x'; }
+        function stopSpeech() { window.speechSynthesis.cancel(); }
+
+        function speakText(text, lang = 'en-GB', rate = null) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = lang;
+            u.rate = rate || speechRate;
+            window.speechSynthesis.speak(u);
+            return u;
+        }
+
+        function showModal(text, trans) {
+            currentModalText = text;
+            document.getElementById('modalWord').textContent = text;
+            document.getElementById('modalTranslation').textContent = trans;
+            document.getElementById('wordModalOverlay').classList.add('show');
+        }
+
+        function closeModal() { document.getElementById('wordModalOverlay').classList.remove('show'); }
+        function closeModalOnOverlay(e) { if (e.target.id === 'wordModalOverlay') closeModal(); }
+        function speakAndModal(text, trans) { speakText(text, 'en-GB'); showModal(text, trans); }
+
+        // ================= 1. Reading Part A & B =================
+        const partAData = [
+            {
+                q: "1. Explain the idea of suspended coffee.",
+                qAr: "اشرح فكرة القهوة المعلقة.",
+                ans: "It means paying in advance for an extra cup of coffee to be given to someone in need who cannot afford it.",
+                ansAr: "تعني الدفع مقدماً لفنجان قهوة إضافي ليُعطى لشخص محتاج لا يستطيع تحمل تكلفته."
+            },
+            {
+                q: "2. Where did this idea start?",
+                qAr: "من أين بدأت هذه الفكرة؟",
+                ans: "It started in Naples, Italy.",
+                ansAr: "بدأت في نابولي بإيطاليا."
+            },
+            {
+                q: "3. When did it revive again?",
+                qAr: "متى أُعيد إحياؤها مرة أخرى؟",
+                ans: "It revived again in 2011.",
+                ansAr: "أُعيد إحياؤها في عام 2011."
+            },
+            {
+                q: "4. Do you know a café in Syria which offers such services?",
+                qAr: "هل تعرف مقهى في سوريا يقدم مثل هذه الخدمات؟",
+                ans: "Yes, many cafés in Syria participate in similar charity initiatives like 'Suspended Coffee' to help those in need.",
+                ansAr: "نعم، هناك مقاهٍ في سوريا تشارك في مبادرات خيرية مشابهة مثل 'القهوة المعلقة' لمساعدة المحتاجين."
+            }
+        ];
+
+        function renderPartA() {
+            const container = document.getElementById('partAContainer');
+            container.innerHTML = '';
+            partAData.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = 'qa-item';
+                div.innerHTML = `
+                    <div class="q-row">
+                        <span>${item.q}</span>
+                        <button class="speak-btn" onclick="speakText(${JSON.stringify(item.q).replace(/"/g, '&quot;')}, 'en-GB')">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                    </div>
+                    <div class="q-ar">${item.qAr}</div>
+                    <button class="btn btn-primary" style="padding: 6px 14px; font-size: 0.9rem;" onclick="toggleAnswer(${idx})">
+                        <i class="fa-solid fa-eye"></i> إظهار الإجابة النموذجية
+                    </button>
+                    <div class="answer-box" id="ans-${idx}">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span>${item.ans}</span>
+                            <button class="speak-btn" onclick="speakText(${JSON.stringify(item.ans).replace(/"/g, '&quot;')}, 'en-GB')">
+                                <i class="fa-solid fa-volume-high"></i>
+                            </button>
+                        </div>
+                        <div class="answer-ar">${item.ansAr}</div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function toggleAnswer(idx) {
+            const box = document.getElementById(`ans-${idx}`);
+            box.classList.toggle('show');
+            if (box.classList.contains('show')) {
+                speakText(partAData[idx].ans, 'en-GB');
+            }
+        }
+
+        const partBData = [
+            { s: "1. Many people liked John's initiative.", ar: "أعجب الكثير من الناس بمبادرة جون.", correct: true, exp: "صحيح: الصفحة جذبت أكثر من 20,000 إعجاب في 8 ساعات." },
+            { s: "2. Suspended Coffee Day is celebrated in January.", ar: "يُحتفل بيوم القهوة المعلقة في شهر يناير.", correct: false, exp: "خطأ: يُحتفل به كل شهر ديسمبر (December)." },
+            { s: "3. The person who needs suspended coffee must prove that he is poor.", ar: "يجب على الشخص الذي يحتاج القهوة المعلقة أن يثبت أنه فقير.", correct: false, exp: "خطأ: النص يقول (no CV required) ولا يحتاج لإثبات." }
+        ];
+
+        function renderPartB() {
+            const container = document.getElementById('partBContainer');
+            container.innerHTML = '';
+            partBData.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = 'qa-item';
+                div.innerHTML = `
+                    <div class="q-row">
+                        <span>${item.s}</span>
+                        <button class="speak-btn" onclick="speakText(${JSON.stringify(item.s).replace(/"/g, '&quot;')}, 'en-GB')">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                    </div>
+                    <div class="q-ar">${item.ar}</div>
+                    <div style="display:flex; gap:10px;">
+                        <button class="btn btn-secondary" onclick="checkPartB(${idx}, true, this)">True (T) ✔</button>
+                        <button class="btn btn-accent" onclick="checkPartB(${idx}, false, this)">False (F) ✘</button>
+                    </div>
+                    <div class="feedback-box" id="fbB-${idx}"></div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function checkPartB(idx, ans, btn) {
+            const item = partBData[idx];
+            const parent = btn.parentElement;
+            parent.querySelectorAll('button').forEach(b => b.disabled = true);
+            const fb = document.getElementById(`fbB-${idx}`);
+            const ok = ans === item.correct;
+
+            fb.className = `feedback-box ${ok ? 'ok' : 'err'}`;
+            fb.innerHTML = ok ? `✅ إجابة صحيحة! ${item.exp}` : `❌ إجابة خاطئة. الصحيح: <strong>${item.correct ? 'True' : 'False'}</strong> — ${item.exp}`;
+            speakText(item.s, 'en-GB');
+        }
+
+        // ================= 2. Vocabulary Opposites =================
+        const vocabData = [
+            { word: "finish / end / stop", ar: "ينهي / يوقف", opposite: "start", oppAr: "يبدأ" },
+            { word: "complicated", ar: "معقد", opposite: "simple", oppAr: "بسيط" },
+            { word: "similarity", ar: "تشابه", opposite: "difference", oppAr: "اختلاف / فرق" },
+            { word: "sell", ar: "يبيع", opposite: "buy", oppAr: "يشتري" },
+            { word: "remember", ar: "يتذكر", opposite: "forgotten", oppAr: "منسي" },
+            { word: "relaxed / unstressed", ar: "مرتاح / غير مرهق", opposite: "stressed", oppAr: "مرهق / متوتر" }
+        ];
+
+        const allOpposites = ["start", "simple", "difference", "buy", "forgotten", "stressed", "stop", "complicated", "similarity", "sell", "remember", "relaxed"];
+
+        function renderVocabTable() {
+            const tbody = document.getElementById('vocabTableBody');
+            tbody.innerHTML = '';
+            vocabData.forEach((item, idx) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>
+                        <div style="display:flex; justify-content:space-between; align-items:center; direction:ltr;">
+                            <span><strong>${item.word}</strong> <small style="color:var(--text-light); font-family:'Cairo';">(${item.ar})</small></span>
+                            <button class="speak-btn" onclick="speakText('${item.word}', 'en-GB')"><i class="fa-solid fa-volume-high"></i></button>
+                        </div>
+                    </td>
+                    <td>
+                        <select class="vocab-select" id="vocab-sel-${idx}">
+                            <option value="">-- اختر الضد --</option>
+                            ${allOpposites.map(o => `<option value="${o}">${o}</option>`).join('')}
+                        </select>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function checkVocabTable() {
+            let correct = 0;
+            vocabData.forEach((item, idx) => {
+                const sel = document.getElementById(`vocab-sel-${idx}`);
+                sel.classList.remove('correct', 'wrong');
+                if (sel.value === item.opposite) {
+                    correct++;
+                    sel.classList.add('correct');
+                } else if (sel.value !== "") {
+                    sel.classList.add('wrong');
+                }
+            });
+            const fb = document.getElementById('vocabFeedback');
+            fb.textContent = `النتيجة: ${correct} / ${vocabData.length}`;
+            fb.style.color = correct === vocabData.length ? 'var(--secondary)' : 'var(--primary-dark)';
+        }
+
+        // ================= 3. Grammar Quiz =================
+        const gqData = [
+            { s: "I ____ sushi before.", ar: "لقد جربت السوشي من قبل.", opts: ["have tried", "has tried", "tried"], correct: "have tried", exp: "مع I نستخدم have + past participle (tried)." },
+            { s: "She ____ already seen this film.", ar: "لقد شاهدت هذا الفيلم بالفعل.", opts: ["have", "has", "is"], correct: "has", exp: "مع She نستخدم has." },
+            { s: "They ____ won several awards.", ar: "لقد فازوا بعدة جوائز.", opts: ["has", "have", "are"], correct: "have", exp: "مع They نستخدم have." },
+            { s: "I have been in this city ____ last year.", ar: "لقد كنت في هذه المدينة منذ العام الماضي.", opts: ["for", "since", "ago"], correct: "since", exp: "نستخدم since مع نقطة زمنية محددة (last year)." },
+            { s: "Mr. Smith has been a teacher ____ nine years.", ar: "الأستاذ سميث معلم منذ تسع سنوات.", opts: ["since", "for", "from"], correct: "for", exp: "نستخدم for مع فترة زمنية (nine years)." },
+            { s: "____ you tried sushi?", ar: "هل جربت السوشي؟", opts: ["Did", "Have", "Has"], correct: "Have", exp: "السؤال في المضارع التام: Have + subject + past participle." },
+            { s: "I ____ not tried sushi.", ar: "لم أجرب السوشي.", opts: ["has", "have", "am"], correct: "have", exp: "النفي مع I: have not (haven't)." },
+            { s: "He ____ finished his homework yet.", ar: "لم ينتهِ من واجبه بعد.", opts: ["hasn't", "haven't", "didn't"], correct: "hasn't", exp: "النفي مع He: has not (hasn't)." },
+            { s: "We have lived here ____ 2015.", ar: "نحن نعيش هنا منذ 2015.", opts: ["for", "since", "in"], correct: "since", exp: "since مع سنة محددة (2015)." },
+            { s: "____ she ever visited London?", ar: "هل زارت لندن يوماً ما؟", opts: ["Have", "Has", "Does"], correct: "Has", exp: "السؤال مع She: Has + she + past participle." }
+        ];
+
+        function renderGrammarQuiz() {
+            const container = document.getElementById('grammarQuizContainer');
+            container.innerHTML = '';
+            let score = 0;
+
+            gqData.forEach((q, idx) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.innerHTML = `
+                    <div class="q-text-en">
+                        <span>${idx + 1}. ${q.s}</span>
+                        <button class="speak-btn" onclick="speakText(${JSON.stringify(q.s).replace(/"/g, '&quot;')}, 'en-GB')">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                    </div>
+                    <div class="q-text-ar">${q.ar}</div>
+                    <div class="options-list" id="gq-opts-${idx}"></div>
+                    <div class="feedback-box" id="gq-fb-${idx}"></div>
+                `;
+                container.appendChild(card);
+
+                const optsList = card.querySelector(`#gq-opts-${idx}`);
+                q.opts.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.innerHTML = `<div class="option-content"><span class="option-en">${opt}</span></div>`;
+                    btn.onclick = () => {
+                        optsList.querySelectorAll('.option-btn').forEach(b => b.classList.add('disabled'));
+                        const fb = document.getElementById(`gq-fb-${idx}`);
+                        if (opt === q.correct) {
+                            btn.classList.add('correct');
+                            fb.className = 'feedback-box ok';
+                            fb.innerHTML = `✅ صحيح! ${q.exp}`;
+                            score++;
+                        } else {
+                            btn.classList.add('wrong');
+                            optsList.querySelectorAll('.option-btn').forEach(b => {
+                                if (b.textContent.trim() === q.correct) b.classList.add('correct');
+                            });
+                            fb.className = 'feedback-box err';
+                            fb.innerHTML = `❌ خطأ. الصحيح: <strong>${q.correct}</strong> — ${q.exp}`;
+                        }
+                        document.getElementById('gqScore').textContent = `النتيجة الحالية: ${score} / ${gqData.length}`;
+                        speakText(q.s.replace('____', q.correct), 'en-GB');
+                    };
+                    optsList.appendChild(btn);
+                });
+            });
+        }
+
+        // ================= 4. Memory Game (4x4 Opposites) =================
+        let firstCard = null, secondCard = null, lockBoard = false;
+
+        function shuffle(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function initGame() {
+            const grid = document.getElementById('gameGrid');
+            grid.innerHTML = '';
+            document.getElementById('winMessage').style.display = 'none';
+            firstCard = null; secondCard = null; lockBoard = false;
+
+            // 8 أزواج من الكلمات وأضدادها
+            const pairs = vocabData.map(v => ({ word: v.word.split('/')[0].trim(), opp: v.opposite }));
+            // إضافة زوجين إضافيين من القواعد/النص
+            pairs.push({ word: "have tried", opp: "negative: haven't tried" });
+            pairs.push({ word: "for", opp: "since" });
+
+            let cards = [];
+            pairs.forEach(p => {
+                cards.push({ id: p.word, text: p.word });
+                cards.push({ id: p.word, text: p.opp });
+            });
+            cards = shuffle(cards);
+
+            cards.forEach(c => {
+                const el = document.createElement('div');
+                el.className = 'memory-card';
+                el.dataset.id = c.id;
+                el.innerHTML = `
+                    <div class="card-inner">
+                        <div class="card-front"><i class="fa-solid fa-brain"></i></div>
+                        <div class="card-back">${c.text}</div>
+                    </div>
+                `;
+                el.onclick = () => flip(el);
+                grid.appendChild(el);
+            });
+        }
+
+        function flip(el) {
+            if (lockBoard || el === firstCard || el.classList.contains('flipped') || el.classList.contains('matched')) return;
+            speakText(el.querySelector('.card-back').textContent, 'en-GB');
+            el.classList.add('flipped');
+            if (!firstCard) { firstCard = el; return; }
+            secondCard = el;
+            if (firstCard.dataset.id === secondCard.dataset.id) {
+                firstCard.classList.add('matched');
+                secondCard.classList.add('matched');
+                firstCard = null; secondCard = null;
+                if (document.querySelectorAll('.memory-card.matched').length === 16) {
+                    document.getElementById('winMessage').style.display = 'block';
+                }
+            } else {
+                lockBoard = true;
+                setTimeout(() => {
+                    firstCard.classList.remove('flipped');
+                    secondCard.classList.remove('flipped');
+                    firstCard = null; secondCard = null; lockBoard = false;
+                }, 900);
+            }
+        }
+
+        // ================= Tabs =================
+        function openTab(tabId, btn) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            if (btn) btn.classList.add('active');
+            if (tabId === 'game' && document.querySelectorAll('.memory-card').length === 0) initGame();
+        }
+
+        // ================= Init =================
+        window.onload = () => {
+            renderPartA();
+            renderPartB();
+            renderVocabTable();
+            renderGrammarQuiz();
+        };
+    </script>
+</body>
+</html>
